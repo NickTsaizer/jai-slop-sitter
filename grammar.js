@@ -514,12 +514,29 @@ module.exports = grammar({
       field('binding', $._block_binding),
     ),
 
+    // `push_context ctx { ... }`, `push_context { ... }` with the current
+    // context, and the one-line form that only changes the context for the
+    // rest of the block: `push_context,defer_pop ctx;`.
     push_context_statement: $ => seq(
       'push_context',
       optional(seq(',defer_pop', optional($.parenthesized_list))),
-      optional(field('context', $._context_expression)),
-      field('body', $.block),
+      choice(
+        prec(2, seq(
+          field('context', $._push_context_target),
+          field('body', $.block),
+        )),
+        prec(1, field('context', $._push_context_target)),
+        prec(2, field('body', $.block)),
+      ),
     ),
+
+    // A context path is greedy: in `push_context ctx.* { ... }` the `.*` belongs
+    // to the context, it does not start a deref statement.
+    _push_context_target: $ => prec.right(2, seq(
+      field('name', $.identifier),
+      repeat(seq('.', field('member', $.identifier))),
+      optional('.*'),
+    )),
 
     break_statement: $ => seq('break', optional(field('label', $.identifier))),
     continue_statement: $ => seq('continue', optional(field('label', $.identifier))),
@@ -956,8 +973,9 @@ module.exports = grammar({
         optional(choice('$$', '$')),
         field('name', alias(choice($.named_argument_identifier, $.declaration_identifier), $.identifier)),
         optional(seq(':', field('type', choice($.procedure_type, $._expression)))),
-        optional(seq(choice('=', ':='), field('default', $._expression))),
+        // `R: $I/interface T = default` puts the constraint before the default.
         optional(seq('/', optional('interface'), field('constraint', $._expression))),
+        optional(seq(choice('=', ':='), field('default', $._expression))),
       ),
       field('value', choice($.procedure_literal, $._expression)),
     )),

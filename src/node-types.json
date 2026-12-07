@@ -13368,7 +13368,7 @@
     "fields": {
       "body": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "block",
@@ -13404,18 +13404,10 @@
           }
         ]
       },
-      "object": {
-        "multiple": true,
+      "name": {
+        "multiple": false,
         "required": false,
         "types": [
-          {
-            "type": ".",
-            "named": false
-          },
-          {
-            "type": ".*",
-            "named": false
-          },
           {
             "type": "identifier",
             "named": true
