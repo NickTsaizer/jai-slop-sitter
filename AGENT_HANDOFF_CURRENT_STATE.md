@@ -21,18 +21,18 @@
 | Node.js | v26.14.0 |
 | GCC | 16.2.1 |
 | Tree-sitter corpus | **82/82 проходят** |
-| Jai SDK | **650/718 файлов без ERROR/MISSING (90.5%)** |
-| Проект Jay (без `.build`) | **157/190 файлов чисто (82.6%)** |
-| Parser STATE_COUNT | **16 522** |
-| Parser LARGE_STATE_COUNT | **12 088** |
+| Jai SDK | **659/718 файлов без ERROR/MISSING (91.8%)** |
+| Проект Jay (без `.build`) | **161/190 файлов чисто (84.7%)** |
+| Parser STATE_COUNT | **18 389** |
+| Parser LARGE_STATE_COUNT | **13 430** |
 | Parser SYMBOL_COUNT | **356** |
-| src/parser.c | **63 434 153 bytes** |
+| src/parser.c | **71 404 683 bytes** |
 | src/scanner.c | **14 144 bytes** |
-| grammar.js | **40 762 bytes** |
+| grammar.js | **41 354 bytes** |
 | src/grammar.json | **184 920 bytes** |
 | src/node-types.json | **449 671 bytes** |
 
-Последняя успешная генерация закончилась за **72.76 s**, peak RSS **7025 MiB**.
+Последняя успешная генерация закончилась за **101.17 s**, peak RSS **7025 MiB**.
 `/usr/bin/time` в системе отсутствует, поэтому пик RSS измерен через
 `resource.getrusage(RUSAGE_CHILDREN)` для дочернего процесса генерации.
 Повторная генерация на тех же исходниках дала те же md5 для `src/parser.c`
@@ -709,31 +709,32 @@ CLI может завершиться с exit code 0, даже если в де�
 
 ## 8. Рекомендуемый следующий шаг
 
-Последняя контрольная точка: 650/718 в SDK (90.5%), 157/190 в проекте Jay,
-corpus 82/82, STATE_COUNT 16 522, parser.c 63.43 MB.
+Последняя контрольная точка: 659/718 в SDK (91.8%), 161/190 в проекте Jay,
+corpus 82/82, STATE_COUNT 18 389, parser.c 71.40 MB.
 
-Остаток по группам (`/tmp/jai-sdk-validation-13.txt`, `/tmp/jay-13.txt`):
+Остаток SDK (48 строк ошибок в /tmp/jai-sdk-validation-17.txt):
 
-1. `#insert` (6 SDK + 2 Jay): `#insert #run () -> string {`, remapping
+1. `#insert` remapping (5 файлов): `#insert,scope(s) (break=break y) body;`,
    `#insert(break = break arch, remove = #assert(false)) body;`.
-2. `#module_parameters` (4 SDK + 2 Jay) — разобрать каждую форму отдельно.
-3. `for i: a+1..b-1 stmt` (4 файла): парсер заканчивает iterable на первом
-   имени; static prec на iterable не помог (автомат падал, но форма не
-   починилась) — нужен разбор конфликта через parse --debug.
-4. Note-аргументы с селекторами ObjC: `@selector(a:b:)` (3 файла).
-5. Возвращаемый процедурный тип и `#c_call`: `_func: (...) -> () #c_call;`
-   (Metal), `-> ((a: s32) -> void #c_call)` (POSIX macos/linux).
-6. Три модификатора перед обязательным: `-> Surface #cpp_method
-   #cpp_return_type_is_non_pod #foreign libnvtt "sym";` (3 файла nvtt) и
-   `() #no_context #elsewhere Helper;` (1 файл).
-7. Мелочи: `#assert cond;` в отдельных контекстах, `_float64 = x;`
-   в modules/Math/cephes.jai.
+   **Замерено и отклонено:** remapping_list с кодом справа даёт 48 152 states
+   и 306 s; `_value_expression` в `run_statement` — 46 421 states. Отдельная
+   альтернатива `#insert #run (params) -> T { }` стоит +592 states и не
+   исправляет ни одного файла (600_insert.jai падает дальше, на `#insert -> Code`).
+   Возвращаться только с новой идеей: вероятно, нужен отдельный узел для
+   «кода» (Code), а не переиспользование statement-грамматики.
+2. `for i: a+1..b-1 stmt` (4 файла): парсер заканчивает iterable на первом
+   имени. static prec на iterable не помог; нужен разбор S/R через
+   parse --debug и, возможно, отдельная форма с range_expression.
+3. `#c_call` и возвращаемый процедурный тип (Metal, POSIX macos/linux).
+4. Три модификатора перед обязательным: `#cpp_method
+   #cpp_return_type_is_non_pod #foreign libnvtt "sym"` (nvtt, 3 файла).
+5. Мелочи: `_float64 = x;` в cephes.jai, `#assert` в отдельных контекстах.
 
 Перед каждой новой серией: `pgrep -af '[t]ree-sitter (generate|test|parse)'`,
 потом одна генерация, `tree-sitter test --rebuild` (норма — 82/82), SDK scan
 по `/tmp/jai-sdk-paths-current.txt` и Jay scan по `/tmp/jay-real-paths.txt`,
-сравнение против 647/718 и 157/190.
+сравнение против 659/718 и 161/190.
 
-**Текущая задача не завершена:** 68 из 718 файлов SDK и 33 из 190 файлов Jay
+**Текущая задача не завершена:** 59 из 718 файлов SDK и 29 из 190 файлов Jay
 ещё содержат ошибки разбора. Не сообщай о готовности языка, пока эти ошибки
 не классифицированы и не проверены.
