@@ -20,20 +20,20 @@
 | Tree-sitter CLI | 0.25.10 |
 | Node.js | v26.14.0 |
 | GCC | 16.2.1 |
-| Tree-sitter corpus | **62/62 проходят** |
-| Jai SDK | **578/718 файлов без ERROR/MISSING** |
-| SDK-файлы с ошибками | **140** |
-| Чистые файлы в SDK | **80.5%** |
-| Parser STATE_COUNT | **15 843** |
-| Parser LARGE_STATE_COUNT | **11 807** |
-| Parser SYMBOL_COUNT | **349** |
-| src/parser.c | **60 439 761 bytes** |
+| Tree-sitter corpus | **64/64 проходят** |
+| Jai SDK | **580/718 файлов без ERROR/MISSING** |
+| SDK-файлы с ошибками | **138** |
+| Чистые файлы в SDK | **80.8%** |
+| Parser STATE_COUNT | **16 101** |
+| Parser LARGE_STATE_COUNT | **11 954** |
+| Parser SYMBOL_COUNT | **350** |
+| src/parser.c | **61 211 984 bytes** |
 | src/scanner.c | **12 821 bytes** |
-| grammar.js | **35 515 bytes** |
-| src/grammar.json | **168 994 bytes** |
-| src/node-types.json | **427 492 bytes** |
+| grammar.js | **36 064 bytes** |
+| src/grammar.json | **169 992 bytes** |
+| src/node-types.json | **428 750 bytes** |
 
-Последняя успешная генерация закончилась за **78.71 s**, peak RSS **7141 MiB**.
+Последняя успешная генерация закончилась за **79.38 s**, peak RSS **7170 MiB**.
 `/usr/bin/time` в системе отсутствует, поэтому пик RSS измерен через
 `resource.getrusage(RUSAGE_CHILDREN)` для дочернего процесса генерации.
 Повторная генерация на тех же исходниках дала те же md5 для `src/parser.c`
@@ -41,15 +41,15 @@
 
 Последний corpus-прогон:
 
-    Total parses: 62
-    successful parses: 62
+    Total parses: 64
+    successful parses: 64
     failed parses: 0
     success percentage: 100.00%
 
 Последний SDK-прогон:
 
-    parsed=718 failed=140 clean=578
-    failure dirs: modules=117, examples=12, how_to=11
+    parsed=718 failed=138 clean=580
+    failure dirs: modules=117, examples=11, how_to=10
 
 **Активных процессов** tree-sitter generate/test/parse не было при последней проверке 2026-12-07. Перед новой генерацией проверь это снова.
 
@@ -58,34 +58,27 @@
 - /tmp/jai-test-block-forms-final.log — предыдущий полный corpus, 55/55.
 - /tmp/jai-sdk-validation-block-forms.txt — предыдущий полный SDK scan, 718 файлов, 153 с ошибками.
 - /tmp/jai-sdk-paths-current.txt — список файлов, использованный для SDK scan.
-- /tmp/jai-sdk-validation-p1.txt — текущий полный SDK scan, 718 файлов, 140 с ошибками.
+- /tmp/jai-sdk-validation-p1.txt — предыдущий полный SDK scan, 718 файлов, 140 с ошибками.
+- /tmp/jai-sdk-validation-1b.txt — текущий полный SDK scan, 718 файлов, 138 с ошибками.
 
 Предыдущие результаты для сравнения:
 - /tmp/jai-sdk-validation-block-forms.txt: 565 чистых из 718.
 - /tmp/jai-sdk-validation-expressions.txt: 540 чистых из 718.
 - Предшествующий этап: 502 чистых из 718.
 
-Текущий результат — лучший из этих последовательных контрольных точек: 578/718.
+Текущий результат — лучший из этих последовательных контрольных точек: 580/718.
 
 ## 3. Git-состояние и изменённые файлы
 
 На момент подготовки документа:
 
     ## main
-     D AGENT_HANDOFF_GRAMMAR_OPTIMIZATION.md
-     D GENERATION_DIAGNOSTIC_REPORT.md
-     M grammar.js
-     M src/grammar.json
-     M src/node-types.json
-     M src/parser.c
-     M src/scanner.c
-    ?? AGENT_HANDOFF_CURRENT_STATE.md
-    ?? queries/
-    ?? test/
 
-Ветка не содержит зафиксированного коммита с текущими изменениями. Не делай reset/checkout и не удаляй изменения.
+Коммит 7b24d7b содержит grammar/scanner/queries/corpus на момент 62/62 и 578/718.
+Изменения Приоритета 1b (code_declaration) идут следующим коммитом.
 
-В test/ сейчас находятся пять corpus-файлов:
+В test/ сейчас находятся шесть corpus-файлов:
+- test/corpus/code-directive.txt
 - test/corpus/compound-features.txt
 - test/corpus/directives.txt
 - test/corpus/heredoc.txt
@@ -213,16 +206,15 @@ Scanner тоже исправлен: тип compound literal — одиночн�
 comma-список, поэтому `using,except .[...]` больше не ловится как
 `literal_type_identifier` на слове `using`.
 
-Отложено: поддержка общей declaration-формы после #code намеренно не включена. Прямое
-подключение $.declaration в code_directive (экспериментальная ветка также
-добавляла $.add_context_statement) раздувает автомат с базовых 15 843 до
-42 709–44 334 states, требует 16–18.5 GiB RSS и даёт parser.c размером
-164–171 MB вместо 60 MB. Это неприемлемая цена для двух оставшихся примеров.
+Широкая declaration-форма после #code не включена: прямое подключение $.declaration
+в code_directive (экспериментальная ветка также добавляла $.add_context_statement)
+раздувает автомат с базовых 15 843 до 42 709–44 334 states, требует 16–18.5 GiB RSS
+и даёт parser.c размером 164–171 MB вместо 60 MB.
 
-Экспериментальный широкий вариант сохранён, если файлы ещё существуют:
-/tmp/grammar-p1-all.js и /tmp/parser-p1-all.c. Последний содержит
-STATE_COUNT 44334 и занимает 171 469 420 bytes. Не восстанавливай этот
-вариант и не запускай его генерацию повторно.
+Вместо неё работает узкое правило `code_declaration` (см. Приоритет 1b).
+Экспериментальный широкий вариант лежит в /tmp/grammar-p1-all.js и
+/tmp/parser-p1-all.c (STATE_COUNT 44334, 171 469 420 bytes). Не восстанавливай его
+и не запускай его генерацию повторно.
 
 Проблемные места:
 - how_to/490_browsing_by_module/target.jai: return #code Banana :: 5;
@@ -235,7 +227,20 @@ STATE_COUNT 44334 и занимает 171 469 420 bytes. Не восстанав
 синтаксический случай; возвращайся к нему только если отдельный parse probe
 подтвердит проблему.
 
-### Приоритет 1b — ограниченная declaration-позиция внутри #code
+### Приоритет 1b — ограниченная declaration-позиция внутри #code — сделано
+
+Результат: узел `code_declaration`
+(`field('name', alias($.declaration_identifier, $.identifier))`,
+`field('operator', choice('::', ':='))`, `field('value', $._expression)`)
+добавлен в value-поле `code_directive` рядом с `$.block` и `$._expression`.
+Тесты: `test/corpus/code-directive.txt`, две формы (`#code a := ...`,
+`return #code Banana :: 5;`).
+
+Цена: 16 101 states (было 15 843), 11 954 large states, parser.c 61 211 984 bytes,
+79.38 s, peak RSS 7170 MiB. Эксперимент в отдельной копии /tmp/jai-exp1b дал те же
+md5 для parser.c и node-types.json. Оба целевых файла теперь чистые, регрессий 0.
+
+Ниже сохранены ограничения эксперимента: они всё ещё задают границы правила.
 
 Это следующий рекомендуемый шаг перед named multi-return. Нужны только две
 подтверждённые формы: одиночный identifier с := или :: и expression справа.
@@ -451,7 +456,7 @@ SDK использует postfix notes после закрывающей ско�
 - nested procedure signatures;
 - отдельные необычные foreign declarations.
 
-Не нужно пытаться закрыть все 153 файла за одну правку. Сгруппируй ошибки по одной языковой конструкции, возьми 2–4 представительных SDK-примера, добавь минимальный corpus, исправь rule, после чего снова проверь весь corpus.
+Не нужно пытаться закрыть все 138 файлов за одну правку. Сгруппируй ошибки по одной языковой конструкции, возьми 2–4 представительных SDK-примера, добавь минимальный corpus, исправь rule, после чего снова проверь весь corpus.
 
 ## 6. Точная процедура работы
 
@@ -563,22 +568,17 @@ CLI может завершиться с exit code 0, даже если в де�
 3. **Не смешивай AST-only diff и синтаксическую ошибку.** Они требуют разных действий.
 4. **Не расширяй общее _expression**, пока не проверил, не создаст ли это новый путь для block/procedure ambiguity.
 5. **Не используй глобальный _modifier в каждом месте.** В Jai есть разные контексты modifier: procedure, prototype, loop, aggregate, block.
-6. **Проверяй реальный SDK после каждого концептуального изменения.** Успешные 62 corpus cases не означают, что покрыт весь язык.
+6. **Проверяй реальный SDK после каждого концептуального изменения.** Успешные 64 corpus cases не означают, что покрыт весь язык.
 7. **Сохраняй benchmark и контрольные числа.** Для новой версии сравнивай генерацию и SDK scan на одном и том же списке файлов.
 8. Не меняй scanner без отдельных тестов на whitespace, comments, lookahead, mark_end, token boundaries и serialization.
 
 ## 8. Рекомендуемый следующий шаг
 
-Приоритет 1 (using/#as/#overlay) закрыт; последняя контрольная точка —
-578/718 чистых файлов. Следующая задача — узкая declaration-форма внутри
-#code (Приоритет 1b): начать с отдельного code_declaration для
-identifier := expression и identifier :: expression. Не подключать
-обычную declaration и не возвращать широкую экспериментальную ветку:
-она увеличивает parser до 42–44k states и требует 16–18.5 GiB RSS.
-Сначала проверить кандидата в копии под /tmp, затем corpus 62/62,
-два затронутых файла и полный SDK scan без регрессий.
+Приоритет 1 (using/#as/#overlay) и Приоритет 1b (`code_declaration`) закрыты;
+последняя контрольная точка — 580/718 чистых файлов, corpus 64/64,
+STATE_COUNT 16 101, peak RSS 7170 MiB, parser.c 61.2 MB.
 
-После этого — named multi-return (Приоритет 2): сигнатуры вида
+Следующая задача — named multi-return (Приоритет 2): сигнатуры вида
 -> bool, info_log: string. Перед изменением procedure_return_type собери
 2–4 реальных примера через rg, проверь tree-sitter parse --debug на
 минимальной пробе и добавь corpus cases из списка Приоритета 2. Не заменяй

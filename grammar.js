@@ -680,14 +680,21 @@ module.exports = grammar({
     code_directive: $ => prec.right(seq(
       '#code',
       optional(choice(',typed', ',null')),
-      optional(field('value', choice($.block, $._expression))),
+      optional(field('value', choice($.block, $.code_declaration, $._expression))),
     )),
+
+    // `#code a := Vector3.{1, 1, 1}` and `#code Banana :: 5`: one name with
+    // `:=` or `::`. The general declaration rule would branch the already
+    // recursive expression grammar and triple the parser state count.
+    code_declaration: $ => seq(
+      field('name', alias($.declaration_identifier, $.identifier)),
+      field('operator', choice('::', ':=')),
+      field('value', $._expression),
+    ),
 
     // `#code` may also store a whole directive statement, which the SDK does for
     // a context member added later:
     // `FIRST_ADD_CONTEXT :: #code #add_context #as using base: Context_Base;`
-    // A general `#code <declaration>` is not accepted: reaching declarations
-    // from expression positions triples the parser state count.
     code_statement: $ => seq('#code', $.add_context_statement),
 
     bake_directive: $ => seq(

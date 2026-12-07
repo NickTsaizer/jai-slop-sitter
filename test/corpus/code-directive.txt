@@ -1,0 +1,48 @@
+==================
+code declaration with walrus binding
+==================
+
+value :: #code a := Vector3.{1, 1, 1};
+
+---
+
+(source_file
+  (declaration
+    (identifier)
+    (code_directive
+      (code_declaration
+        (identifier)
+        (struct_literal
+          (identifier)
+          (struct_literal_members
+            (struct_literal_member
+              (number))
+            (struct_literal_member
+              (number))
+            (struct_literal_member
+              (number))))))))
+
+==================
+code declaration as return value
+==================
+
+make_code :: () -> Code {
+    return #code Banana :: 5;
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list)
+      (procedure_return_type
+        (procedure_return_item
+          (identifier)))
+      (block
+        (return_statement
+          (code_directive
+            (code_declaration
+              (identifier)
+              (number))))))))
