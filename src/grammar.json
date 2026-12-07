@@ -138,6 +138,10 @@
           },
           {
             "type": "SYMBOL",
+            "name": "struct_definition"
+          },
+          {
+            "type": "SYMBOL",
             "name": "asm_statement"
           },
           {

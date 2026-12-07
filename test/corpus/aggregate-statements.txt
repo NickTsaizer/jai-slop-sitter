@@ -1,0 +1,74 @@
+==================
+local union statement
+==================
+
+frexp :: (x: float64) -> (result: float64, pow2: s32) {
+    union {
+        _float64: float64;
+        _u64:     u64;
+    }
+
+    _float64 = x;
+    return .{}, 0;
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list
+        (identifier)
+        (identifier))
+      (procedure_return_type
+        (procedure_return_item
+          (parenthesized_list
+            (identifier)
+            (identifier)
+            (identifier)
+            (identifier))))
+      (block
+        (struct_definition
+          (field_block
+            (declaration
+              (identifier)
+              (identifier))
+            (declaration
+              (identifier)
+              (identifier))))
+        (assignment
+          (identifier)
+          (identifier))
+        (return_statement
+          (struct_literal)
+          (number))))))
+
+==================
+nested aggregate definition
+==================
+
+Outer :: struct {
+    Inner :: struct {
+        a: int;
+    }
+    inner: Inner;
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (struct_definition
+      (field_block
+        (declaration
+          (identifier)
+          (struct_definition
+            (field_block
+              (declaration
+                (identifier)
+                (identifier)))))
+        (declaration
+          (identifier)
+          (identifier))))))

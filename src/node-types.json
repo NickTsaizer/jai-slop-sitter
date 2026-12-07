@@ -1567,6 +1567,10 @@
           "named": true
         },
         {
+          "type": "struct_definition",
+          "named": true
+        },
+        {
           "type": "through_statement",
           "named": true
         },
@@ -2447,6 +2451,10 @@
         },
         {
           "type": "scope_marker_statement",
+          "named": true
+        },
+        {
+          "type": "struct_definition",
           "named": true
         },
         {
@@ -3407,6 +3415,10 @@
         },
         {
           "type": "scope_marker_statement",
+          "named": true
+        },
+        {
+          "type": "struct_definition",
           "named": true
         },
         {
@@ -5457,6 +5469,10 @@
             "named": true
           },
           {
+            "type": "struct_definition",
+            "named": true
+          },
+          {
             "type": "through_statement",
             "named": true
           },
@@ -6401,6 +6417,10 @@
             "named": true
           },
           {
+            "type": "struct_definition",
+            "named": true
+          },
+          {
             "type": "through_statement",
             "named": true
           },
@@ -7245,6 +7265,10 @@
             "named": true
           },
           {
+            "type": "struct_definition",
+            "named": true
+          },
+          {
             "type": "through_statement",
             "named": true
           },
@@ -7608,6 +7632,10 @@
           },
           {
             "type": "scope_marker_statement",
+            "named": true
+          },
+          {
+            "type": "struct_definition",
             "named": true
           },
           {
@@ -16306,6 +16334,10 @@
           "named": true
         },
         {
+          "type": "struct_definition",
+          "named": true
+        },
+        {
           "type": "through_statement",
           "named": true
         },
@@ -19854,6 +19886,10 @@
           },
           {
             "type": "scope_marker_statement",
+            "named": true
+          },
+          {
+            "type": "struct_definition",
             "named": true
           },
           {

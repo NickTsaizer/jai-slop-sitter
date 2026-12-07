@@ -213,6 +213,9 @@ module.exports = grammar({
       $.add_context_statement,
       // `#module_parameters` may follow `#import` lines and may own a body.
       $.module_parameters_statement,
+      // A local aggregate definition is a statement of its own:
+      // `union { _float64: float64; _u64: u64; }` inside a procedure.
+      $.struct_definition,
       $.asm_statement,
       $.backticked_statement,
       $.modified_block_statement,
