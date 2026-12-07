@@ -265,6 +265,45 @@ iterable/body — нужен другой подход (например, явн
 разбор того, почему reduce после первого имени выигрывает), а не ещё одна
 форма диапазона.
 
+
+### 3. Цепочка модификаторов перед обязательным #foreign — заблокировано
+
+Реальные failing строки (nvtt, 3 файла):
+
+    createToksvigMap :: (this: *Surface) -> Surface
+        #cpp_method #cpp_return_type_is_non_pod #foreign libnvtt "sym";
+
+Что показал разбор:
+- `#cpp_method #foreign lib "s"` (один модификатор) — CLEAN;
+- `#cpp_method #cpp_return_type_is_non_pod #foreign ...` (два
+  single-keyword) — ERROR, причём парсер вообще не строит prototype:
+  значение объявления становится `parenthesized_list`, дальше `-> void` в ERROR;
+- два single-keyword без `#foreign` тоже ERROR.
+
+Причина: после `(params) -> T` видны и procedure_literal, и procedure_prototype,
+и второй single-keyword модификатор попадает в run-правило литерала
+(prec 2), после чего парсеру нужен body `{`. Один модификатор в run не
+попадает (run требует ≥2), поэтому там всё работает.
+
+Три варианта замерены и отклонены:
+1. Отдельный `_procedure_prototype_modifier_sequence` (prec 3) →
+   conflict из пяти интерпретаций на `#entry_point` (он одновременно
+   single-keyword модификатор и обязательный модификатор прототипа).
+2. Убрать `#entry_point` из общего списка → следующий conflict:
+   `procedure_modifier procedure_modifier` против `type_directive_repeat1`
+   (те же токены повторяются в `#type ... #c_call`).
+3. Общее run-правило для литерала и прототипа (один target редукции,
+   только single-keyword) → conflict переносится на выбор родителя после
+   run (`_procedure_literal_modifier` vs `procedure_prototype_repeat1` на
+   `inline`). Это и есть суть: решение отложено за токены, которые
+   принимают оба родителя.
+
+Вывод: пока prototype и procedure_literal различаются только наличием
+body, любая общая цепочка модификаторов неоднозначна. Нужен другой
+признак на уровне грамматики (отдельный маркер прототипа) — это уже
+дизайн-решение, а не локальная правка. Вместе с пунктом 2 это одна и та же
+стена.
+
 ## Рекомендуемая последовательность
 
 1. _float64 / local anonymous union — небольшое изолированное изменение.
