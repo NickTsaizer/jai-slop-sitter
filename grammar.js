@@ -211,6 +211,8 @@ module.exports = grammar({
       $.modify_statement,
       $.scope_marker_statement,
       $.add_context_statement,
+      // `#module_parameters` may follow `#import` lines and may own a body.
+      $.module_parameters_statement,
       $.asm_statement,
       $.backticked_statement,
       $.modified_block_statement,

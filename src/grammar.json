@@ -134,6 +134,10 @@
           },
           {
             "type": "SYMBOL",
+            "name": "module_parameters_statement"
+          },
+          {
+            "type": "SYMBOL",
             "name": "asm_statement"
           },
           {

@@ -1531,6 +1531,10 @@
           "named": true
         },
         {
+          "type": "module_parameters_statement",
+          "named": true
+        },
+        {
           "type": "multi_assignment",
           "named": true
         },
@@ -2407,6 +2411,10 @@
         },
         {
           "type": "modify_statement",
+          "named": true
+        },
+        {
+          "type": "module_parameters_statement",
           "named": true
         },
         {
@@ -3363,6 +3371,10 @@
         },
         {
           "type": "modify_statement",
+          "named": true
+        },
+        {
+          "type": "module_parameters_statement",
           "named": true
         },
         {
@@ -5409,6 +5421,10 @@
             "named": true
           },
           {
+            "type": "module_parameters_statement",
+            "named": true
+          },
+          {
             "type": "multi_assignment",
             "named": true
           },
@@ -6349,6 +6365,10 @@
             "named": true
           },
           {
+            "type": "module_parameters_statement",
+            "named": true
+          },
+          {
             "type": "multi_assignment",
             "named": true
           },
@@ -7189,6 +7209,10 @@
             "named": true
           },
           {
+            "type": "module_parameters_statement",
+            "named": true
+          },
+          {
             "type": "multi_assignment",
             "named": true
           },
@@ -7548,6 +7572,10 @@
           },
           {
             "type": "modify_statement",
+            "named": true
+          },
+          {
+            "type": "module_parameters_statement",
             "named": true
           },
           {
@@ -19570,6 +19598,10 @@
           },
           {
             "type": "modify_statement",
+            "named": true
+          },
+          {
+            "type": "module_parameters_statement",
             "named": true
           },
           {
