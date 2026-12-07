@@ -820,6 +820,7 @@ module.exports = grammar({
       $.null_literal,
       $.uninitialized_literal,
       $.polymorph_variable,
+      $.quoted_name,
       $.enum_shorthand,
       $.context_literal,
       alias('#Context', $.identifier),
@@ -867,6 +868,10 @@ module.exports = grammar({
     context_literal: _ => 'context',
 
     polymorph_variable: $ => seq('$', field('name', $.identifier)),
+
+    // A name can be quoted with a backtick when it would otherwise be read as a
+    // keyword or as part of generated code: `return \`offset;`, `\`dest[i] = x;`.
+    quoted_name: $ => prec(1, seq('`', field('name', $.identifier))),
 
     enum_shorthand: $ => seq('.', field('name', $.identifier)),
 

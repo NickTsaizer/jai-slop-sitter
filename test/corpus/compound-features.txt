@@ -399,15 +399,15 @@ thread_exit :: (value: u64) #expand {
         (identifier)
         (identifier))
       (block
-        (backticked_statement
-          (assignment
-            (postfix_expression
-              (identifier)
+        (assignment
+          (postfix_expression
+            (quoted_name
               (identifier))
-            (identifier)))
-        (backticked_statement
-          (assignment
-            (postfix_expression
-              (identifier)
+            (identifier))
+          (identifier))
+        (assignment
+          (postfix_expression
+            (quoted_name
               (identifier))
-            (boolean)))))))
+            (identifier))
+          (boolean))))))
