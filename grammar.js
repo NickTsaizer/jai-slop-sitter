@@ -365,7 +365,17 @@ module.exports = grammar({
         field('value', choice($.identifier, $.number)),
         repeat(seq('.', field('member', $.identifier))),
       )),
-      optional(field('arguments', $.parenthesized_list)),
+      optional(field('arguments', choice($.parenthesized_list, $.selector_arguments))),
+    )),
+
+    // Objective-C selectors carry colons inside the parentheses:
+    // `@selector(handleControllerDidConnectNotification:notification:)`.
+    selector_arguments: _ => token(seq(
+      '(',
+      // Selectors that take arguments end with a colon: `a:b:`, `name:`. A
+      // selector without one is a plain identifier and takes the other branch.
+      /[A-Za-z_][A-Za-z0-9_]*(:[A-Za-z_][A-Za-z0-9_]*)*:/,
+      ')',
     )),
 
     // ------------------------------------------------------------------ assignment

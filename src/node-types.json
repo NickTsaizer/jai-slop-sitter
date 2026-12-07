@@ -9644,6 +9644,10 @@
           {
             "type": "parenthesized_list",
             "named": true
+          },
+          {
+            "type": "selector_arguments",
+            "named": true
           }
         ]
       },
@@ -20712,6 +20716,10 @@
   {
     "type": "scope",
     "named": false
+  },
+  {
+    "type": "selector_arguments",
+    "named": true
   },
   {
     "type": "stallable",
