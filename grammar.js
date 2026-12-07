@@ -1066,11 +1066,22 @@ module.exports = grammar({
     // declaration identifier, so that token is accepted as an unnamed item
     // too. The precedence keeps a `:` after a name inside the return list
     // (`name: #type (a) -> B : C`).
+    // A name may also carry a default, as in `-> first: string = "Hello",
+    // second: string = "Sailor!"` and `-> app: Xr_App = .{}, success := false`.
     procedure_return_item: $ => choice(
       prec.right(3, seq(
         field('name', alias(choice($.named_argument_identifier, $.declaration_identifier), $.identifier)),
         ':',
         field('type', $._expression),
+        optional(seq(
+          field('operator', choice('=', ':=')),
+          field('default', $._expression),
+        )),
+      )),
+      prec.right(3, seq(
+        field('name', alias(choice($.named_argument_identifier, $.declaration_identifier), $.identifier)),
+        ':=',
+        field('default', $._expression),
       )),
       field('value', choice($._expression, alias($.declaration_identifier, $.identifier))),
     ),
