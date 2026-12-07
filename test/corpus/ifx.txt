@@ -1,0 +1,122 @@
+==================
+ifx ternary expression
+==================
+x := ifx condition then true_value else false_value;
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (ifx_expression
+      (identifier)
+      (identifier)
+      (identifier))))
+
+==================
+ifx without else
+==================
+x := ifx condition then value;
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (ifx_expression
+      (identifier)
+      (identifier))))
+
+==================
+ifx else without then
+==================
+x := ifx condition else fallback;
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (ifx_expression
+      (identifier)
+      (identifier))))
+
+==================
+ifx block branches
+==================
+x := ifx condition {
+    log("true");
+    value;
+} else {
+    log("false");
+    fallback;
+};
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (ifx_expression
+      (identifier)
+      (block
+        (expression_statement
+          (postfix_expression
+            (identifier)
+            (parenthesized_list
+              (string))))
+        (expression_statement
+          (identifier)))
+      (block
+        (expression_statement
+          (postfix_expression
+            (identifier)
+            (parenthesized_list
+              (string))))
+        (expression_statement
+          (identifier))))))
+
+==================
+ifx omitted then
+==================
+x := ifx condition value;
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (ifx_expression
+      (identifier)
+      (identifier))))
+
+==================
+ifx implicit branch
+==================
+x := ifx condition;
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (ifx_expression
+      (identifier))))
+
+==================
+static ifx expression
+==================
+x := #ifx OS == .WINDOWS then "Windows" else "Linux";
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (ifx_expression
+      (binary_expression
+        (identifier)
+        (enum_shorthand
+          (identifier)))
+      (string)
+      (string))))

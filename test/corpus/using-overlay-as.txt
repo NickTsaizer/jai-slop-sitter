@@ -1,0 +1,193 @@
+==================
+using except with array filter
+==================
+
+Thing :: struct {
+    using,except .["x", "y", "z"] orientation: Quaternion;
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (struct_definition
+      (field_block
+        (using_member
+          (using_modifier
+            (array_literal
+              (array_literal_members
+                (string)
+                (string)
+                (string))))
+          (identifier)
+          (identifier))))))
+
+==================
+using except with value filter
+==================
+
+Business_Owner_Info :: struct {
+    using person: Person;
+    using,except SKIP_THESE orientation: Quaternion;
+    using,except Conflicting(Person, Business) business: Business;
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (struct_definition
+      (field_block
+        (using_member
+          (identifier)
+          (identifier))
+        (using_member
+          (using_modifier
+            (identifier))
+          (identifier)
+          (identifier))
+        (using_member
+          (using_modifier
+            (postfix_expression
+              (identifier)
+              (parenthesized_list
+                (identifier)
+                (identifier))))
+          (identifier)
+          (identifier))))))
+
+==================
+using except with run directive filter
+==================
+
+Business_Owner_Info :: struct {
+    using,except #run conflicting_names(type_info(Person), type_info(Business)) business: Business;
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (struct_definition
+      (field_block
+        (using_member
+          (using_modifier
+            (run_statement
+              (postfix_expression
+                (identifier)
+                (parenthesized_list
+                  (postfix_expression
+                    (identifier)
+                    (parenthesized_list
+                      (identifier)))
+                  (postfix_expression
+                    (identifier)
+                    (parenthesized_list
+                      (identifier)))))))
+          (identifier)
+          (identifier))))))
+
+==================
+overlay with using struct member
+==================
+
+Temporary_Storage_Paged_Alloc :: struct {
+    #as using base: Temporary_Storage;
+
+    #overlay (implementation_data) using derived: struct {
+        overflow_allocator : Allocator;
+    }
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (struct_definition
+      (field_block
+        (as_member
+          (identifier)
+          (identifier))
+        (overlay_member
+          (identifier)
+          (declaration
+            (identifier)
+            (struct_definition
+              (field_block
+                (declaration
+                  (identifier)
+                  (identifier))))))))))
+
+==================
+overlay with as alias
+==================
+
+Template_Child__RAW :: struct {
+    #overlay (template_parent__raw) #as template_parent: Template_Parent;
+    #overlay (_u8) i32: *s32;
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (struct_definition
+      (field_block
+        (overlay_member
+          (identifier)
+          (declaration
+            (identifier)
+            (identifier)))
+        (overlay_member
+          (identifier)
+          (declaration
+            (identifier)
+            (pointer_expression
+              (identifier))))))))
+
+==================
+as member without using keyword
+==================
+
+Template_Parent__RAW :: struct {
+    #as talloc: TAlloc;
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (struct_definition
+      (field_block
+        (as_member
+          (identifier)
+          (identifier))))))
+
+==================
+add context stored as code statement
+==================
+
+FIRST_ADD_CONTEXT :: #code #add_context #as using base: Context_Base;
+
+#add_context filename: string;
+
+---
+
+(source_file
+  (declaration
+    (identifier)
+    (code_statement
+      (add_context_statement
+        (declaration
+          (identifier)
+          (identifier)))))
+  (add_context_statement
+    (declaration
+      (identifier)
+      (identifier))))

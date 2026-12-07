@@ -1,0 +1,592 @@
+# Handoff: текущее состояние Jai Tree-sitter
+
+**Дата:** 2026-12-07  
+**Проект:** /home/nick/jai/tree-sitter  
+**Ветка:** main  
+**Для кого:** следующий coding agent, продолжающий работу над grammar/scanner и покрытием Jai SDK.
+
+> Этот документ — актуальная точка продолжения. Старые документы AGENT_HANDOFF_GRAMMAR_OPTIMIZATION.md и GENERATION_DIAGNOSTIC_REPORT.md описывают более ранние состояния и не должны использоваться вместо текущих метрик ниже.
+
+## 1. Цель работы
+
+Довести грамматику до корректного разбора реального Jai SDK, сохраняя управляемую стоимость tree-sitter generate.
+
+Главный критерий — корректность AST и отсутствие ошибок на реальных исходниках, а не минимальное число конфликтов само по себе. Оптимизация автомата важна, но нельзя удалять валидный синтаксис ради более быстрой генерации.
+
+## 2. Текущее состояние — контрольная точка
+
+| Проверка | Последний результат |
+|---|---:|
+| Tree-sitter CLI | 0.25.10 |
+| Node.js | v26.14.0 |
+| GCC | 16.2.1 |
+| Tree-sitter corpus | **62/62 проходят** |
+| Jai SDK | **578/718 файлов без ERROR/MISSING** |
+| SDK-файлы с ошибками | **140** |
+| Чистые файлы в SDK | **80.5%** |
+| Parser STATE_COUNT | **15 843** |
+| Parser LARGE_STATE_COUNT | **11 807** |
+| Parser SYMBOL_COUNT | **349** |
+| src/parser.c | **60 439 761 bytes** |
+| src/scanner.c | **12 821 bytes** |
+| grammar.js | **35 515 bytes** |
+| src/grammar.json | **168 994 bytes** |
+| src/node-types.json | **427 492 bytes** |
+
+Последняя успешная генерация закончилась за **78.71 s**, peak RSS **7141 MiB**.
+`/usr/bin/time` в системе отсутствует, поэтому пик RSS измерен через
+`resource.getrusage(RUSAGE_CHILDREN)` для дочернего процесса генерации.
+Повторная генерация на тех же исходниках дала те же md5 для `src/parser.c`
+и `src/node-types.json`: вывод детерминирован.
+
+Последний corpus-прогон:
+
+    Total parses: 62
+    successful parses: 62
+    failed parses: 0
+    success percentage: 100.00%
+
+Последний SDK-прогон:
+
+    parsed=718 failed=140 clean=578
+    failure dirs: modules=117, examples=12, how_to=11
+
+**Активных процессов** tree-sitter generate/test/parse не было при последней проверке 2026-12-07. Перед новой генерацией проверь это снова.
+
+### Последние диагностические файлы
+
+- /tmp/jai-test-block-forms-final.log — предыдущий полный corpus, 55/55.
+- /tmp/jai-sdk-validation-block-forms.txt — предыдущий полный SDK scan, 718 файлов, 153 с ошибками.
+- /tmp/jai-sdk-paths-current.txt — список файлов, использованный для SDK scan.
+- /tmp/jai-sdk-validation-p1.txt — текущий полный SDK scan, 718 файлов, 140 с ошибками.
+
+Предыдущие результаты для сравнения:
+- /tmp/jai-sdk-validation-block-forms.txt: 565 чистых из 718.
+- /tmp/jai-sdk-validation-expressions.txt: 540 чистых из 718.
+- Предшествующий этап: 502 чистых из 718.
+
+Текущий результат — лучший из этих последовательных контрольных точек: 578/718.
+
+## 3. Git-состояние и изменённые файлы
+
+На момент подготовки документа:
+
+    ## main
+     D AGENT_HANDOFF_GRAMMAR_OPTIMIZATION.md
+     D GENERATION_DIAGNOSTIC_REPORT.md
+     M grammar.js
+     M src/grammar.json
+     M src/node-types.json
+     M src/parser.c
+     M src/scanner.c
+    ?? AGENT_HANDOFF_CURRENT_STATE.md
+    ?? queries/
+    ?? test/
+
+Ветка не содержит зафиксированного коммита с текущими изменениями. Не делай reset/checkout и не удаляй изменения.
+
+В test/ сейчас находятся пять corpus-файлов:
+- test/corpus/compound-features.txt
+- test/corpus/directives.txt
+- test/corpus/heredoc.txt
+- test/corpus/ifx.txt
+- test/corpus/using-overlay-as.txt
+
+Также есть четыре fixture-файла для heredoc в test/fixtures/.
+
+Перед каждой новой серией экспериментов сохраняй snapshot исходников в /tmp, например:
+
+    cd /home/nick/jai
+    stamp=$(date -u +%Y%m%dT%H%M%SZ)
+    tar -czf "/tmp/jai-tree-sitter-$stamp.tar.gz" \
+      --exclude=tree-sitter/.git tree-sitter
+
+## 4. Что уже реализовано
+
+Ниже перечислено текущее состояние, а не план.
+
+### 4.1. External scanner
+
+В src/scanner.c есть внешние токены для:
+- heredoc;
+- declaration identifier;
+- multi-assignment identifier;
+- literal type identifier;
+- range-start integer;
+- named argument identifier;
+- case-switch operator;
+- nested block comment.
+
+Комментарии /* ... */ обрабатываются внешним scanner, включая вложенность. Heredoc scanner запоминает delimiter и поддерживает опции #string. Scanner также учитывает пробелы/комментарии при lookahead некоторых binding-форм и backslash continuation в именах.
+
+Scanner — часть критического пути корректности. Не переписывай его параллельно с крупными изменениями grammar без отдельной проверки токенизации.
+
+### 4.2. Expression grammar и literals
+
+Уже добавлены/проверены:
+- единое left-recursive postfix_expression для member access, вызовов, индексации, dereference и postfix type cast;
+- postfix cast вида value.(Type);
+- несколько модификаторов у xx: xx,no_check value, xx,Vu,Vv value, xx,Vuu,Rt,Iu value;
+- prefix load operator <<value;
+- обычный array literal [1, 2, 3] в допустимом контексте;
+- procedure literal как значение объявления/присваивания и как аргумент вызова;
+- типизированные и shorthand struct/array literals, включая Type.{...}, .{...}, Type.[...], .[...].
+
+Для procedure-return tuple введены отдельные правила procedure_return_type, procedure_return_tuple и procedure_return_item. Это помогает не принимать возвращаемый tuple с телом за вложенный procedure literal. Эту зону всё ещё нужно расширять: реальные named multi-return cases пока не все проходят.
+
+### 4.3. Statements и directives
+
+Уже проверены corpus-тестами:
+- block-valued declarations;
+- operator overload с телом;
+- while с declaration или сложным expression condition;
+- for с range/expansion;
+- for ... #no_abc #no_aoc { ... };
+- несколько procedure modifiers перед телом;
+- #insert в expression position и форма ,scope(...);
+- #run в качестве block declaration value;
+- #module_parameters с двумя parenthesized groups;
+- using ... :: enum {...};
+- #elsewhere без библиотеки, с библиотекой и с внешним string symbol;
+- backticked statements;
+- heredoc варианты.
+
+### 4.4. Генерация
+
+В текущем состоянии parser имеет 15 843 states. В одном из промежуточных вариантов число состояний удавалось снизить до примерно 14.7k, но дальнейшее восстановление реального синтаксиса увеличило его до текущего значения. Не считай промежуточный меньший parser эквивалентным по покрытию SDK.
+
+Последняя генерация завершалась успешно. Не делай вывод о её качестве только по exit code: после каждой генерации нужны corpus и SDK checks.
+
+### 4.5. Queries и подсветка
+
+В `queries/` четыре файла, которые объявлены в `tree-sitter.json`:
+- `highlights.scm` — ключевые слова, директивы, типы, функции, параметры, поля,
+  операторы, литералы. Директивы вида `#insert` — анонимные токены, поэтому
+  перечислены точным текстом. Директивы, которые целиком совпадают с узлом
+  (`#file`, `#line`, `#caller_code`, `#compiler`, `#through`, `#compile_time`,
+  `#filepath`, `#caller_location`), ловятся как узлы: строковый литерал в
+  запросе на них не компилируется (`Invalid node type`).
+- `locals.scm` — области (block, field_block, procedure_literal, procedure_type,
+  for_statement, while_statement), определения (declaration, multi_assignment,
+  параметры, iterator/index/expansion, именованные возвраты) и ссылки.
+- `folds.scm` — блоки, parenthesized_list, array/struct literals, asm, комментарии.
+- `indents.scm` — `@indent.begin` / `@indent.branch` / `@indent.end` / `@indent.auto`
+  в словаре nvim-treesitter.
+
+Проверено так:
+
+    tree-sitter query queries/highlights.scm <файл>.jai
+    tree-sitter highlight --config-path <конфиг с parser-directories> <файл>.jai
+    tree-sitter highlight --check --config-path <тот же конфиг> <файл>.jai
+
+`tree-sitter query` валидирует запросы против таблицы символов текущей грамматики
+и показывает захваты на реальном дереве. `--check` сообщает о «non-standard»
+захватах (`keyword.conditional`, `keyword.repeat`, `function.call`,
+`function.method`, `include`, `character`, `spell`, `local.*`) — это имена
+nvim-treesitter, exit code при этом 0.
+
+`tree-sitter highlight` работает только для путей из `parser-directories`
+в config.json, а грамматика должна лежать в каталоге вида `tree-sitter-<язык>`.
+Если каталог называется иначе или лежит вне этих путей, CLI пишет
+`No language found for path`; это ограничение CLI, а не грамматики.
+
+## 5. Что осталось исправить — приоритеты
+
+Ошибки ниже взяты из последнего полного SDK scan. Числа по токенам — приблизительные группы из диагностического отчёта; один файл может содержать более одного типа ошибки.
+
+### Приоритет 1 — using, #as, #overlay — сделано
+
+Формы подтверждены по SDK и закреплены в `test/corpus/using-overlay-as.txt`
+(7 тестов):
+
+- `using,except .["x", "y", "z"] orientation: Quaternion;` — фильтр теперь
+  любое выражение, а не только parenthesized list; подтверждены ещё
+  `using,except SKIP_THESE`, `using,except Conflicting(A, B)`,
+  `using,except #run f(...)`;
+- `#overlay (implementation_data) using derived: struct { ... }`;
+- `#overlay (parent__raw) #as alias: Type;`;
+- `#as talloc: TAlloc;` без `using` (modules/Bindings_Generator/tests/linux.jai);
+- `FIRST_ADD_CONTEXT :: #code #add_context #as using base: Context_Base;` —
+  через отдельный узел `code_statement` в value-позиции.
+
+Scanner тоже исправлен: тип compound literal — одиночный name path, а не
+comma-список, поэтому `using,except .[...]` больше не ловится как
+`literal_type_identifier` на слове `using`.
+
+Отложено: поддержка общей declaration-формы после #code намеренно не включена. Прямое
+подключение $.declaration в code_directive (экспериментальная ветка также
+добавляла $.add_context_statement) раздувает автомат с базовых 15 843 до
+42 709–44 334 states, требует 16–18.5 GiB RSS и даёт parser.c размером
+164–171 MB вместо 60 MB. Это неприемлемая цена для двух оставшихся примеров.
+
+Экспериментальный широкий вариант сохранён, если файлы ещё существуют:
+/tmp/grammar-p1-all.js и /tmp/parser-p1-all.c. Последний содержит
+STATE_COUNT 44334 и занимает 171 469 420 bytes. Не восстанавливай этот
+вариант и не запускай его генерацию повторно.
+
+Проблемные места:
+- how_to/490_browsing_by_module/target.jai: return #code Banana :: 5;
+- how_to/630_compiler_get_nodes.jai: code :: #code a := Vector3.{1, 1, 1};
+
+Важно: ошибка SDK scan в how_to/600_insert.jai на строке 104 относится к
+#insert #run generate_assignments("floats", N);, а не к этим двум
+декларациям внутри #code. Не расширяй исправление на assignment-формы
+только из-за этой ошибки. return #code x = ... в том же файле — отдельный
+синтаксический случай; возвращайся к нему только если отдельный parse probe
+подтвердит проблему.
+
+### Приоритет 1b — ограниченная declaration-позиция внутри #code
+
+Это следующий рекомендуемый шаг перед named multi-return. Нужны только две
+подтверждённые формы: одиночный identifier с := или :: и expression справа.
+Не подключай обычное правило declaration целиком.
+
+Причина взрыва состояний:
+- code_directive уже находится внутри expression grammar:
+  _expression_directive → _primary_expression → _expression.
+- Обычный declaration ведёт в _declaration_binding, а тот использует
+  _value_expression и возвращается к _expression. Внутри этой ветки также
+  доступны procedure literal, prototype и специальные code statements.
+- Поэтому добавление полной declaration-грамматики внутрь code_directive
+  разветвляет уже рекурсивную expression grammar на множестве контекстов.
+  Это не просто стоимость одного дополнительного узла.
+
+Начни с отдельного узкого правила — не используй declaration_rule,
+_declaration_binding или _value_expression:
+
+    code_declaration: $ => seq(
+      field('name', alias($.declaration_identifier, $.identifier)),
+      field('operator', choice('::', ':=')),
+      field('value', $._expression),
+    ),
+
+Добавь $.code_declaration в alternatives поля value у code_directive,
+рядом с существующими $.block и $._expression. Сохрани #code,
+,typed и ,null без изменений. Это sketch для эксперимента, а не готовый
+patch: сначала проверь генерацию и фактическое AST.
+
+Ограничения первого эксперимента:
+1. Только одна declaration name; только :: и :=.
+2. RHS — $._expression. Не подставляй $._value_expression.
+3. Не включай optional declaration prefixes/suffixes, $/$$, multi-name
+   declarations, typed bindings и другие варианты обычной declaration.
+4. Не включай ; в code_declaration: terminator принадлежит внешнему
+   statement/return.
+5. Не добавляй $.declaration или $.add_context_statement прямо в
+   code_directive. Уже существующий code_statement для
+   #code #add_context ... должен остаться отдельным путём через
+   _value_expression; не дублируй его.
+6. Не добавляй GLR conflicts и dynamic precedence заранее. Сначала проверь
+   реальный конфликт на минимальной пробе.
+
+Минимальные corpus cases:
+
+    value :: #code a := Vector3.{1, 1, 1};
+
+    make_code :: () -> Code {
+        return #code Banana :: 5;
+    }
+
+После этого проверь, что не изменилось поведение обычных форм:
+- #code expression и #code,typed expression;
+- #code,null;
+- #code { ... };
+- #code #add_context #as using ... из существующего corpus;
+- #code как аргумент вызова и как initializer/return value.
+
+В просмотренных how_to, modules и examples много обычных expression/block
+форм #code, но только два указанных случая требуют declaration binding.
+Не обобщай правило без новых подтверждённых SDK-примеров. Если позже найдётся
+#code с procedure literal справа, добавляй такой RHS отдельным шагом и
+измеряй его отдельно; не заменяй $._expression на $._value_expression
+автоматически.
+
+Порядок проверки:
+1. Сними snapshot и сделай эксперимент в отдельной копии проекта под /tmp,
+   чтобы не перезаписать рабочие generated files. Сначала проверь, что нет
+   активных tree-sitter процессов.
+2. Внеси только code_declaration и два corpus cases. Запусти node --check
+   grammar.js и проверку компиляции scanner.
+3. Выполни ровно одну tree-sitter generate в копии. Зафиксируй STATE_COUNT,
+   LARGE_STATE_COUNT, parser.c bytes, wall time и peak RSS тем же способом,
+   что и для baseline.
+4. Сравни с baseline: 15 843 states, 11 807 large states, 60 439 761 bytes
+   parser.c, 78.71 s и 7141 MiB peak RSS. Для этой узкой правки рабочий
+   стоп-порог — около 20 000 states, 9 GiB RSS и 75 MB parser.c. Если
+   кандидат выходит за эти пределы или снова растёт кратно, не переносить
+   его в рабочую ветку: проверить, не попала ли обычная declaration recursion
+   обратно в правило, и попробовать более узкое factoring.
+5. Только если размер приемлем: запусти все corpus tests (текущая норма
+   62/62), затем parse двух затронутых файлов. Убедись, что оба ERROR исчезли,
+   AST содержит отдельный code declaration с правильными name/operator/value,
+   а существующий #code #add_context тест не изменился.
+6. Затем выполни полный SDK scan по /tmp/jai-sdk-paths-current.txt.
+   Baseline — 578/718 чистых; обе целевые ошибки должны исчезнуть, ранее чистые
+   файлы не должны получить регрессии. Если число clean не выросло, сравни
+   фактические error ranges, а не только общий счётчик.
+
+Если узкое правило всё ещё даёт большой рост, не возвращайся к полной
+declaration. Следующий допустимый вариант — выделить отдельный
+code_declaration_binding для ::/ := и оставить его RHS на $._expression;
+проверить, не создаёт ли лишние ветви alias/token choice для declaration
+identifier. Отдельно сравнить, нужен ли видимый узел code_declaration или
+его можно безопасно alias-нуть в declaration, не меняя ожидаемую структуру
+AST. Это второй эксперимент, а не повод объединять оба дизайна в одну генерацию.
+
+Assignment-форма #code x = expression не входит в эту задачу. Это не
+declaration (:=/::), а assignment-подобная форма; добавляй её только
+отдельным corpus case после подтверждения конкретной ошибки текущим parser.
+
+
+### Приоритет 2 — множественные return types и return values
+
+SDK использует такие сигнатуры:
+
+    -> bool, info_log: string
+    -> string, success: bool
+    -> int, stride: int
+    -> bool, private_key_info: string
+
+Сейчас ошибки часто возникают на первой запятой после bool, string или int. Не заменяй вслепую procedure_return_type на общий return_type: отдельное правило вводилось специально, чтобы не путать tuple-return с procedure literal.
+
+Минимальные новые corpus cases:
+- два return values: первый без имени, второй именованный;
+- три return values;
+- все значения именованные;
+- типы с указателями, массивами и procedure type;
+- пустой tuple return;
+- tuple return в procedure literal и в prototype.
+
+Отдельно проверить многоэлементный return statement:
+
+    return .{}, false;
+    return false, "", "";
+    if !success return .{}, false;
+
+Сейчас группа ERROR ', false' — одна из крупнейших оставшихся. Нужно понять, ломается ли shorthand struct literal .{}, список return values или их взаимодействие. Не исправлять её одной широкой правкой списка выражений.
+
+### Приоритет 3 — #module_parameters
+
+Текущий rule поддерживает до двух optional parenthesized lists, но реальные объявления могут заканчиваться телом:
+
+    #module_parameters () (Type_Indicator: Type = void) {
+        // module body
+    }
+
+Проверить варианты:
+- одна группа параметров;
+- две группы;
+- пустая первая и непустая вторая;
+- optional block body;
+- statement с ; без block body.
+
+Не ломать parse обычных верхнеуровневых declarations после directive.
+
+### Приоритет 4 — #insert с remapping и return type
+
+Поддерживается базовая форма и ,scope(...), но остаются реальные варианты:
+
+    #insert,scope(body_scope) (break=break slot, remove={...}) body;
+    #insert -> string {
+        // generated string
+    }
+
+В первой форме parenthesized remapping list следует после scope modifier и перед вставляемым body. Сейчас grammar может принимать scope-list, но не весь remapping contract.
+
+Во второй форме #insert имеет return type и body; текущая insert_statement ожидает expression после modifiers. Добавь отдельную alternative, если она подтверждена минимальными тестами.
+
+### Приоритет 5 — procedure modifiers и block modifiers
+
+В SDK остаются случаи:
+- #expand #no_debug { ... } в procedure declarations;
+- #no_aoc { ... } как отдельный block modifier;
+- if condition #no_aoc { ... };
+- сложные procedure types с #c_call.
+
+Не путай эти контексты:
+- procedure_modifier;
+- общие _modifier;
+- modifier у prototype;
+- modifier, который непосредственно открывает block;
+- suffix modifier у for.
+
+Текущий for уже имеет специальную поддержку #no_abc и #no_aoc; не расширяй эту же rule общими директивами вроде #expand без отдельного теста. Ранее такой подход создавал conflict между _modifier и for_statement.
+
+### Приоритет 6 — procedure types и #c_call
+
+Реальные проблемные формы:
+
+    _func: (obj: *void, selector: Selector) -> () #c_call;
+
+    __sysv_signal :: (
+        __sig: s32,
+        __handler: #type (unknown0: s32) -> void #c_call
+    ) -> ((unknown0: s32) -> void #c_call) #foreign libc;
+
+Сейчас часть ошибок возникает на #c_call после пустого tuple return или внутри вложенных function pointer types. Добавь изолированные tests для:
+- () -> () #c_call;
+- () -> void #c_call;
+- callback type как parameter;
+- callback type как return type;
+- nested procedure type с #type;
+- nested prototype с #foreign libc.
+
+### Приоритет 7 — annotations после procedure body
+
+SDK использует postfix notes после закрывающей скобки:
+
+    } @NoProfile
+    } @PrintLike
+
+Текущий note не покрывает все такие postfix positions. Проверить аннотацию после procedure literal/block и её взаимодействие с statement terminator. Не разрешать notes в произвольной позиции без подтверждения.
+
+### Остальные остаточные случаи
+
+В последнем скане ещё встречались:
+- using,except .[...];
+- #as и #overlay;
+- @NoProfile, @PrintLike;
+- #insert -> string;
+- отдельные missing semicolons и heredoc adjacency;
+- nested procedure signatures;
+- отдельные необычные foreign declarations.
+
+Не нужно пытаться закрыть все 153 файла за одну правку. Сгруппируй ошибки по одной языковой конструкции, возьми 2–4 представительных SDK-примера, добавь минимальный corpus, исправь rule, после чего снова проверь весь corpus.
+
+## 6. Точная процедура работы
+
+### Шаг 0. Убедись, что не идёт другая операция
+
+    pgrep -af '[t]ree-sitter (generate|test|parse)' || true
+    ps -eo pid,ppid,etime,%cpu,%mem,rss,stat,args | grep '[t]ree-sitter' | head -30
+
+Если процесс есть — определи его владельца и командную строку. Не запускай второй generator/test/SDK parse поверх него. Не используй широкий pkill -f tree-sitter.
+
+### Шаг 1. Сохрани текущую точку
+
+    cd /home/nick/jai/tree-sitter
+    stamp=$(date -u +%Y%m%dT%H%M%SZ)
+    tar -czf "/tmp/jai-tree-sitter-before-$stamp.tar.gz" --exclude=.git .
+    git status --short --branch
+
+Не откатывай изменения пользователя через git checkout, git reset или массовое восстановление файлов.
+
+### Шаг 2. Изучи реальные примеры перед изменением grammar
+
+Ищи форму в локальном SDK:
+
+    rg -n 'нужная_форма' /home/nick/jai/how_to /home/nick/jai/examples /home/nick/jai/modules
+
+Для каждого нового правила создай маленький standalone probe в /tmp или corpus-тест. Проверь AST через:
+
+    tree-sitter parse /tmp/probe.jai
+
+Не исправляй синтаксис по одному ошибочному token range без просмотра surrounding source.
+
+### Шаг 3. Меняй одну концептуальную группу
+
+Не меняй за один эксперимент одновременно:
+- expression precedence;
+- declaration binding;
+- return types;
+- statement terminators;
+- scanner tokenization;
+- conflict list.
+
+Добавь минимальные corpus cases до генерации. Не меняй старые expected trees автоматически до проверки, что полученное дерево действительно корректно.
+
+### Шаг 4. Проверяй синтаксис и scanner
+
+    node --check grammar.js
+    cc -std=c11 -Wall -Wextra -Werror -Isrc -fsyntax-only src/scanner.c
+
+После этого проверь отсутствие активной генерации и только потом запускай:
+
+    /usr/bin/time -v -o /tmp/jai-tree-sitter-generate.time \
+      tree-sitter generate > /tmp/jai-tree-sitter-generate.log 2>&1
+    rc=$?
+    cat /tmp/jai-tree-sitter-generate.log
+    cat /tmp/jai-tree-sitter-generate.time
+    echo "GENERATE_EXIT=$rc"
+
+Если shell работает с set -e, временно отключи его вокруг команды или обработай exit code явно. Не запускай генерацию в цикле. Одна генерация может занимать 70–150 секунд и использовать несколько гигабайт RAM.
+
+### Шаг 5. Запусти полный corpus
+
+    tree-sitter test --rebuild
+
+Норма на текущей точке — **62/62**.
+
+Когда test падает:
+1. выясни, есть ли ERROR/MISSING в фактическом дереве;
+2. если parse чистый, но ожидаемое дерево устарело — только тогда обновляй точечно;
+3. используй tree-sitter test --update --include 'точное имя теста';
+4. просмотри diff соответствующего corpus-файла;
+5. снова запусти весь corpus.
+
+Не запускай бездумно tree-sitter test --update на всём corpus: он может легализовать реальные синтаксические регрессии.
+
+### Шаг 6. Повтори SDK scan
+
+    tree-sitter parse --quiet --time --paths /tmp/jai-sdk-paths-current.txt \
+      > /tmp/jai-sdk-validation-next.txt 2>&1 || true
+
+CLI может завершиться с exit code 0, даже если в деревьях есть ERROR или MISSING. Поэтому считай ошибки по строкам Parse:, а не только по exit code.
+
+Для быстрой сводки:
+
+    from pathlib import Path
+    import re
+
+    lines = Path("/tmp/jai-sdk-validation-next.txt").read_text(errors="replace").splitlines()
+    parsed = [line for line in lines if "\tParse:" in line]
+    failed = [line for line in parsed if re.search(r"ERROR|MISSING", line)]
+    print(f"parsed={len(parsed)} failed={len(failed)} clean={len(parsed)-len(failed)}")
+
+Сравни результат с текущим 578/718. Если число clean выросло, выясни, какие каталоги/файлы улучшились и не появились ли новые регрессии на ранее чистых примерах.
+
+### Шаг 7. Проверь выходные артефакты
+
+После успешной генерации:
+- mtime src/parser.c и src/node-types.json должны быть новее grammar.js;
+- зафиксируй STATE_COUNT, LARGE_STATE_COUNT, SYMBOL_COUNT;
+- зафиксируй размер parser.c;
+- git diff --check;
+- просмотри git diff --stat и изменения corpus.
+
+Не считай изменённый src/grammar.json доказательством, что parser.c полностью обновлён: генератор может успеть записать grammar JSON до тяжёлого построения таблиц.
+
+## 7. Правила принятия решений
+
+1. **Не удаляй валидную форму Jai** ради снижения числа states.
+2. **Не добавляй GLR conflicts наугад.** Сначала используй tree-sitter parse --debug на минимальном примере и выясни, какие две трактовки конкурируют.
+3. **Не смешивай AST-only diff и синтаксическую ошибку.** Они требуют разных действий.
+4. **Не расширяй общее _expression**, пока не проверил, не создаст ли это новый путь для block/procedure ambiguity.
+5. **Не используй глобальный _modifier в каждом месте.** В Jai есть разные контексты modifier: procedure, prototype, loop, aggregate, block.
+6. **Проверяй реальный SDK после каждого концептуального изменения.** Успешные 62 corpus cases не означают, что покрыт весь язык.
+7. **Сохраняй benchmark и контрольные числа.** Для новой версии сравнивай генерацию и SDK scan на одном и том же списке файлов.
+8. Не меняй scanner без отдельных тестов на whitespace, comments, lookahead, mark_end, token boundaries и serialization.
+
+## 8. Рекомендуемый следующий шаг
+
+Приоритет 1 (using/#as/#overlay) закрыт; последняя контрольная точка —
+578/718 чистых файлов. Следующая задача — узкая declaration-форма внутри
+#code (Приоритет 1b): начать с отдельного code_declaration для
+identifier := expression и identifier :: expression. Не подключать
+обычную declaration и не возвращать широкую экспериментальную ветку:
+она увеличивает parser до 42–44k states и требует 16–18.5 GiB RSS.
+Сначала проверить кандидата в копии под /tmp, затем corpus 62/62,
+два затронутых файла и полный SDK scan без регрессий.
+
+После этого — named multi-return (Приоритет 2): сигнатуры вида
+-> bool, info_log: string. Перед изменением procedure_return_type собери
+2–4 реальных примера через rg, проверь tree-sitter parse --debug на
+минимальной пробе и добавь corpus cases из списка Приоритета 2. Не заменяй
+procedure_return_type общим return_type.
+
+Перед каждой новой серией: pgrep -af '[t]ree-sitter (generate|test|parse)',
+потом одна генерация, tree-sitter test --rebuild (норма — 62/62) и SDK scan
+по /tmp/jai-sdk-paths-current.txt с сравнением против 578/718.
+
+**Текущая задача не завершена:** 140 из 718 файлов SDK ещё содержат ошибки разбора.
+Не сообщай о готовности языка, пока эти ошибки не классифицированы и не проверены.

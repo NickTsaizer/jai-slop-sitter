@@ -23,8 +23,8 @@
 
 // Shared by `declaration` and `block_declaration`: they differ only in which
 // binding can follow the name list.
-function declaration_rule($, binding) {
-  return seq(
+function declaration_rule($, binding, include_suffix = true) {
+  const rules = [
     repeat($._declaration_prefix),
     optional(choice('$$', '$')),
     field('name', alias($.declaration_identifier, $.identifier)),
@@ -36,8 +36,9 @@ function declaration_rule($, binding) {
       optional('='),
     )),
     field('binding', binding),
-    repeat($._declaration_suffix),
-  );
+  ];
+  if (include_suffix) rules.push(repeat($._declaration_suffix));
+  return seq(...rules);
 }
 
 const PREC = {
@@ -104,7 +105,7 @@ const BINARY_OPERATORS = [
 module.exports = grammar({
   name: 'jai',
 
-  extras: $ => [/\s/, $.comment],
+  extras: $ => [/\s/, $.comment, $._block_comment],
 
   word: $ => $.identifier,
 
@@ -116,9 +117,19 @@ module.exports = grammar({
     $.declaration_identifier,
     $.multi_assignment_identifier,
     $.literal_type_identifier,
+    $._range_start_integer,
+    $.named_argument_identifier,
+    $._case_switch_operator,
+    $._block_comment,
   ],
 
-  conflicts: $ => [],
+  conflicts: $ => [
+    [$.expression_statement, $.struct_literal_member],
+    [$._modifier, $._expression_directive],
+    [$.type_directive, $._primary_expression],
+    [$._primary_expression, $._member_path],
+    [$._expression, $._member_path],
+  ],
 
   rules: {
     source_file: $ => seq(
@@ -147,6 +158,7 @@ module.exports = grammar({
     _block_body: $ => prec(1, choice(
       $.block_declaration,
       $.operator_declaration,
+      $.using_block_statement,
       $.if_statement,
       $.while_statement,
       $.for_statement,
@@ -155,8 +167,10 @@ module.exports = grammar({
       $.block,
       $.run_statement,
       $.modify_statement,
+      $.scope_marker_statement,
       $.add_context_statement,
       $.asm_statement,
+      $.backticked_statement,
     )),
 
     _simple_body: $ => prec(1, choice(
@@ -164,6 +178,7 @@ module.exports = grammar({
       $.multi_assignment,
       $.assignment,
       $.expression_statement,
+      $.inline_statement,
       $.using_statement,
       $.insert_statement,
       $.assert_statement,
@@ -173,25 +188,28 @@ module.exports = grammar({
       $.import_statement,
       $.load_statement,
       $.library_statement,
-      $.scope_marker_statement,
       $.return_statement,
       $.break_statement,
       $.continue_statement,
       $.remove_statement,
-      $.backticked_statement,
     )),
 
 
-    expression_statement: $ => $._expression,
+    expression_statement: $ => prec.dynamic(10, $._expression),
+
+    inline_statement: $ => seq(
+      choice('inline', 'no_inline'),
+      $.expression_statement,
+    ),
 
     // ------------------------------------------------------------------ declarations
 
     // `x := 1`, `x: int = 1`, `x: int`, `N :: 1`, `a, b: float`
-    declaration: $ => declaration_rule($, $._declaration_binding),
+    declaration: $ => prec.dynamic(0, prec.right(declaration_rule($, $._declaration_binding))),
 
     // A declaration whose value ends with `}` -- a struct, an enum or a
     // procedure -- ends its statement on its own, so its `;` is optional.
-    block_declaration: $ => prec.right(declaration_rule($, $._block_binding)),
+    block_declaration: $ => prec.dynamic(100, prec.right(declaration_rule($, $._block_binding, false))),
 
     _block_binding: $ => seq(
       field('operator', choice('::', ':=')),
@@ -202,23 +220,31 @@ module.exports = grammar({
       $.procedure_literal,
       $.struct_definition,
       $.enum_definition,
+      $.run_statement,
+      $.heredoc,
+      $.ifx_expression,
     )),
 
     // `operator + :: (a, b) -> ...`
-    operator_declaration: $ => seq(
+    operator_declaration: $ => prec.dynamic(100, prec(2, seq(
       'operator',
       field('operator', $.operator_symbol),
-      field('binding', $._declaration_binding),
-      
-    ),
+      field('binding', choice(
+        seq(
+          choice('::', ':='),
+          field('value', $.procedure_literal),
+        ),
+        $._declaration_binding,
+      )),
+    ))),
 
     operator_symbol: _ => token(choice('to', /[+\-*\/%&|^<>=!\[\].~]+/)),
 
     // Enum members and other value-less declarations: `BANANA;`
-    bare_declaration: $ => seq(
+    bare_declaration: $ => prec(1, seq(
       field('name', $.identifier),
       
-    ),
+    )),
 
     // Exactly one of `:: value`, `:= value`, `: type`, `: type = value`,
     // `: type : constant`, `: = value`. The alternatives are disjoint, so a
@@ -227,14 +253,20 @@ module.exports = grammar({
       seq(
         field('operator', choice('::', ':=')),
         field('value', $._value_expression),
+        repeat(seq(',', field('value', $._value_expression))),
       ),
-      seq(':', '=', field('value', $._value_expression)),
+      seq(
+        ':', '=',
+        field('value', $._value_expression),
+        repeat(seq(',', field('value', $._value_expression))),
+      ),
       seq(
         ':',
-        field('type', $._expression),
+        field('type', choice($.procedure_type, $._expression)),
         optional(seq(
           field('operator', choice('=', ':')),
           field('value', $._value_expression),
+          repeat(seq(',', field('value', $._value_expression))),
         )),
       ),
     )),
@@ -244,83 +276,118 @@ module.exports = grammar({
 
     // Every modifier directive lives here, and only here, so that a modifier
     // token is never the whole right-hand side of two different rules.
-    _modifier: $ => choice(
+    _modifier: $ => prec.right(choice(
       $.note,
       seq('#align', field('alignment', $._expression)),
       seq('#program_export', optional(field('export_name', $.string))),
       seq('#deprecated', optional(field('message', $.string))),
-      seq('#foreign', optional(field('library', $.identifier)), optional(field('foreign_name', $.string))),
+      $.foreign_modifier,
       '#cpp_method',
-      'inline',
-      'no_inline',
       '#no_reset',
       '#no_padding',
       '#no_call',
-      '#c_call',
       '#cpp_return_type_is_non_pod',
       '#entry_point',
       '#symmetric',
       '#expand',
       '#no_debug',
-      '#no_context',
       $.compile_time_directive,
-      '#compiler',
-      '#intrinsic',
+      $.compiler_modifier,
+      $.intrinsic_modifier,
       '#dump',
       '#no_abc',
-      seq('#elsewhere', field('where', $._expression)),
-      '#no_aoc',
+      $.elsewhere_modifier,
       '#type_info_none',
       '#type_info_no_size_complaint',
       '#type_info_procedures_are_void_pointers',
+    )),
+
+    procedure_modifier: _ => choice(
+      'inline', 'no_inline', '#c_call', '#no_context', '#no_aoc', '#no_alias',
     ),
 
+    foreign_modifier: $ => prec.right(seq(
+      '#foreign',
+      optional(field('library', $.identifier)),
+      optional(field('foreign_name', $.string)),
+    )),
+
+    compiler_modifier: _ => '#compiler',
+
+    intrinsic_modifier: $ => prec.right(seq(
+      '#intrinsic',
+      optional(field('intrinsic_name', $.string)),
+    )),
+
+    elsewhere_modifier: $ => prec.right(seq(
+      '#elsewhere',
+      optional(field('where', $._context_expression)),
+      optional(field('foreign_name', $.string)),
+    )),
+
+    // `using,except(a, b)` filters by type, `using,except .["x", "y"]` by the
+    // stored field names, and `using,except SKIP_THESE` by any other value.
     using_modifier: $ => seq(
       ',',
       field('kind', choice('except', 'only', 'map')),
-      field('filter', $.parenthesized_list),
+      field('filter', $._expression),
     ),
 
     // `@PrintLike`, `@deprecated("...")`
-    note: $ => seq(
+    note: $ => prec.right(seq(
       '@',
       field('name', $.identifier),
       optional(field('arguments', $.parenthesized_list)),
-    ),
+    )),
 
     // ------------------------------------------------------------------ assignment
 
     // `x = 1`, `x += 1`. Never a declaration.
-    assignment: $ => prec.right(
-      PREC.IFX,
+    assignment: $ => prec.dynamic(10, prec.right(
+      PREC.IFX + 2,
       seq(
         field('left', $._expression),
         field('operator', choice(...ASSIGNMENT_OPERATORS)),
         field('right', $._value_expression),
       ),
-    ),
+    )),
 
     // `a, b = f()`, `success=, value := f()`: storing into existing variables.
-    multi_assignment: $ => seq(
-      field('name', alias($.multi_assignment_identifier, $.identifier)),
-      repeat1(seq(',', field('name', $.identifier))),
-      '=',
-      field('value', $._expression),
+    multi_assignment: $ => choice(
+      // Fast unambiguous path for simple comma-separated identifier targets.
+      seq(
+        field('name', alias($.multi_assignment_identifier, $.identifier)),
+        repeat1(seq(',', field('name', $.identifier))),
+        '=',
+        field('value', $._expression),
+        repeat(seq(',', field('value', $._expression))),
+      ),
+      // Jai also permits arbitrary lvalues and any assignment operator:
+      // array[i], array[i + 1] += value; i, j = x, y;
+      prec.right(PREC.IFX + 1, seq(
+        field('target', $._expression),
+        repeat1(seq(',', field('target', $._expression))),
+        field('operator', choice(...ASSIGNMENT_OPERATORS)),
+        field('value', $._value_expression),
+        repeat(seq(',', field('value', $._value_expression))),
+      )),
     ),
 
     // ------------------------------------------------------------------- control flow
 
-    block: $ => seq('{', repeat($._statement), optional($._final_statement), '}'),
+    block: $ => prec.dynamic(50, prec(2, seq('{', repeat($._statement), optional($._final_statement), '}'))),
 
     _body: $ => $._statement,
 
-    if_statement: $ => prec.right(PREC.IFX, seq(
+    _if_condition: $ => prec.dynamic(100, $._expression),
+
+    if_statement: $ => prec.dynamic(10000, prec.right(PREC.RANGE + 1, seq(
       choice('if', '#if'),
       optional('#complete'),
-      field('condition', $._expression),
+      field('condition', $._if_condition),
       choice(
         seq(
-          '==',
+          $._case_switch_operator,
           field('cases', $.case_block),
           optional(seq('else', field('alternative', $._body))),
         ),
@@ -330,22 +397,33 @@ module.exports = grammar({
           optional(seq('else', field('alternative', $._body))),
         ),
       ),
-    )),
+    ))),
 
     // `ifx a then b else c`, `#ifx a { ... } else { ... }`
     ifx_expression: $ => prec.right(
       PREC.IFX,
       seq(
-        choice('ifx', '#ifx'),
+        choice(token(prec(2, 'ifx')), token(prec(2, '#ifx'))),
         field('condition', $._expression),
-        optional('then'),
-        field('consequence', $._body),
-        'else',
-        field('alternative', $._body),
+        optional(seq(
+          optional('then'),
+          field('consequence', $._ifx_branch),
+        )),
+        optional(seq(
+          'else',
+          field('alternative', $._ifx_branch),
+        )),
       ),
     ),
 
-    case_block: $ => seq('{', repeat($.case_clause), '}'),
+    // ifx branches yield values: expressions or value-producing blocks,
+    // not arbitrary statements.
+    _ifx_branch: $ => choice(
+      $.block,
+      $._expression,
+    ),
+
+    case_block: $ => prec(2, seq('{', repeat($.case_clause), '}')),
 
     case_clause: $ => seq(
       'case',
@@ -354,9 +432,11 @@ module.exports = grammar({
       repeat($._statement),
     ),
 
+    _while_condition: $ => prec.dynamic(100, choice($.declaration, $._expression)),
+
     while_statement: $ => seq(
       'while',
-      field('condition', $._expression),
+      field('condition', $._while_condition),
       field('body', $._body),
     ),
 
@@ -369,7 +449,7 @@ module.exports = grammar({
     ),
 
     for_statement: $ => seq(
-      'for',
+      token(prec(2, 'for')),
       optional(seq(':', field('expansion', $.identifier))),
       repeat(seq(optional(','), $._for_modifier)),
       optional(seq(
@@ -378,6 +458,7 @@ module.exports = grammar({
         ':',
       )),
       field('iterable', $._expression),
+      repeat(prec.right(2, seq(field('modifier', choice('#no_abc', '#no_aoc'))))),
       field('body', $._body),
     ),
 
@@ -386,9 +467,14 @@ module.exports = grammar({
     _context_expression: $ => choice(
       $.identifier,
       seq(field('object', $._context_expression), '.', field('member', $.identifier)),
+      seq(field('object', $._context_expression), '.*'),
     ),
 
-    defer_statement: $ => seq('defer', field('body', $._body)),
+    defer_statement: $ => seq(
+      'defer',
+      optional(seq(',scope', $.parenthesized_list)),
+      field('body', $._body),
+    ),
 
     // `using Colors;`, `using cream: Ice_Cream;`, `using x := v;`,
     // `using,except(a, b) pos: Vector3;`, `using #as entity: Entity;`
@@ -409,10 +495,21 @@ module.exports = grammar({
       ),
     ),
 
+    // A using declaration whose bound aggregate owns a field block ends
+    // without a semicolon, just like a regular block declaration.
+    using_block_statement: $ => seq(
+      'using',
+      optional($.using_modifier),
+      optional('#as'),
+      field('name', $.declaration_identifier),
+      repeat(seq(',', field('name', $.declaration_identifier))),
+      field('binding', $._block_binding),
+    ),
+
     push_context_statement: $ => seq(
       'push_context',
       optional(seq(',defer_pop', optional($.parenthesized_list))),
-      field('context', $._context_expression),
+      optional(field('context', $._context_expression)),
       field('body', $.block),
     ),
 
@@ -424,9 +521,19 @@ module.exports = grammar({
       'return',
       optional(',invoker'),
       optional(seq(
-        field('value', $._value_expression),
-        repeat(seq(',', field('value', $._value_expression))),
+        $._return_value,
+        repeat(seq(',', $._return_value)),
       )),
+    ),
+
+    // Named result assignments are legal only in return-value lists.
+    _return_value: $ => choice(
+      seq(
+        field('name', $.identifier),
+        '=',
+        field('value', $._value_expression),
+      ),
+      field('value', $._value_expression),
     ),
 
     // Macro-generated code can be backticked: `it := 1;`
@@ -439,7 +546,10 @@ module.exports = grammar({
     // node is shared between unrelated positions.
     insert_statement: $ => prec.right(seq(
       '#insert',
-      repeat(seq(',', field('modifier', choice('file', 'scope')), optional($.parenthesized_list))),
+      repeat(choice(
+        seq(',', field('modifier', 'file')),
+        seq(',', field('modifier', 'scope'), $.parenthesized_list),
+      )),
       field('value', $._expression),
     )),
 
@@ -453,7 +563,10 @@ module.exports = grammar({
     assert_statement: $ => prec.right(seq(
       '#assert',
       field('condition', $._expression),
-      optional(seq(',', field('message', $._expression))),
+      optional(choice(
+        seq(',', field('message', $._expression)),
+        field('message', $.string),
+      )),
     )),
 
     bytes_statement: $ => seq('#bytes', field('value', $._expression)),
@@ -466,13 +579,19 @@ module.exports = grammar({
       field('body', $.block),
     )),
 
-    add_context_statement: $ => seq('#add_context', field('declaration', $.declaration)),
+    // `#add_context base: T;`, and the delayed form the SDK stores for a
+    // later import: `#code #add_context #as using base: Context_Base;`.
+    add_context_statement: $ => seq(
+      '#add_context',
+      optional($._as_using_prefix),
+      field('declaration', $.declaration),
+    ),
 
     placeholder_statement: $ => seq('#placeholder', field('name', $.identifier)),
 
     import_statement: $ => prec.right(seq(
       '#import',
-      repeat(seq(',', field('modifier', choice('file', 'dir', 'unshared')))),
+      repeat(seq(',', field('modifier', choice('file', 'dir', 'unshared', 'string')))),
       field('module', $.string),
       optional($.parenthesized_list),
     )),
@@ -498,9 +617,13 @@ module.exports = grammar({
     module_parameters_statement: $ => prec.right(seq(
       '#module_parameters',
       optional($.parenthesized_list),
+      optional($.parenthesized_list),
     )),
 
-    scope_marker_statement: _ => choice('#scope_file', '#scope_export', '#scope_module'),
+    scope_marker_statement: _ => prec.right(seq(
+      choice('#scope_file', '#scope_export', '#scope_module'),
+      optional(';'),
+    )),
 
     // Directives that produce a value.
     _expression_directive: $ => choice(
@@ -519,8 +642,10 @@ module.exports = grammar({
       $.code_directive,
       $.bake_directive,
       $.procedure_of_call_directive,
+      $.insert_statement,
       $.run_statement,
       $.import_statement,
+      $.library_statement,
     ),
 
     this_directive: $ => prec.right(seq('#this', optional($.parenthesized_list))),
@@ -546,7 +671,8 @@ module.exports = grammar({
         seq(optional(choice(',distinct', ',isa')), field('value', $._expression)),
         seq(
           field('parameters', $.parenthesized_list),
-          field('returns', $.return_type),
+          optional(field('returns', $.procedure_return_type)),
+          repeat($.procedure_modifier),
         ),
       ),
     )),
@@ -556,6 +682,13 @@ module.exports = grammar({
       optional(choice(',typed', ',null')),
       optional(field('value', choice($.block, $._expression))),
     )),
+
+    // `#code` may also store a whole directive statement, which the SDK does for
+    // a context member added later:
+    // `FIRST_ADD_CONTEXT :: #code #add_context #as using base: Context_Base;`
+    // A general `#code <declaration>` is not accepted: reaching declarations
+    // from expression positions triples the parser state count.
+    code_statement: $ => seq('#code', $.add_context_statement),
 
     bake_directive: $ => seq(
       choice('#bake_constants', '#bake_arguments', '#dynamic_specialize'),
@@ -584,6 +717,7 @@ module.exports = grammar({
     _value_expression: $ => choice(
       $.procedure_literal,
       $.procedure_prototype,
+      $.code_statement,
       $._expression,
     ),
 
@@ -606,6 +740,7 @@ module.exports = grammar({
     _primary_expression: $ => choice(
       $.identifier,
       $.number,
+      $._range_start_number,
       $.string,
       $.char_literal,
       $.boolean,
@@ -614,6 +749,7 @@ module.exports = grammar({
       $.polymorph_variable,
       $.enum_shorthand,
       $.context_literal,
+      alias('#Context', $.identifier),
       $.parenthesized_list,
       $.struct_literal,
       $.array_literal,
@@ -623,6 +759,9 @@ module.exports = grammar({
       $._expression_directive,
       $.heredoc,
     ),
+
+    // External scanner separates a decimal integer from a following range.
+    _range_start_number: $ => alias($._range_start_integer, $.number),
 
     identifier: _ => token(seq(
       /[A-Za-z_]/,
@@ -670,6 +809,7 @@ module.exports = grammar({
         '}',
       ),
       seq('.', '{', optional($.struct_literal_members), '}'),
+      seq('{', optional($.struct_literal_members), '}'),
     ),
 
     struct_literal_members: $ => seq(
@@ -679,7 +819,7 @@ module.exports = grammar({
     ),
 
     struct_literal_member: $ => choice(
-      seq(field('field', $._member_path), '=', field('value', $._expression)),
+      prec.dynamic(1, seq(field('field', $._member_path), '=', field('value', $._expression))),
       $._expression,
     ),
 
@@ -701,6 +841,7 @@ module.exports = grammar({
         ']',
       ),
       seq('.', '[', optional($.array_literal_members), ']'),
+      prec.dynamic(1, seq('[', optional($.array_literal_members), ']')),
     ),
 
     array_literal_members: $ => seq(
@@ -710,29 +851,66 @@ module.exports = grammar({
     ),
 
     // `() { ... }`, `(x: int) -> int { ... }`, `inline (x: int) { ... }`
-    procedure_literal: $ => prec(PREC.POSTFIX + 2, seq(
+    procedure_literal: $ => prec.dynamic(100, prec.right(PREC.POSTFIX + 5, seq(
+      optional(choice('inline', 'no_inline')),
       field('parameters', $.parenthesized_list),
-      optional(field('returns', $.return_type)),
-      repeat($._procedure_modifier),
+      optional(field('returns', $.procedure_return_type)),
+      repeat($._procedure_literal_modifier),
+      optional($.modify_statement),
       field('body', $.block),
+    ))),
+
+    _procedure_literal_modifier: $ => choice(
+      $._modifier,
+      $._procedure_literal_modifier_sequence,
+    ),
+
+    // Consecutive procedure modifiers form one grammar unit. Keeping the
+    // repetition inside this hidden rule avoids a reduce/reduce ambiguity
+    // between successive instances of the same one-token modifier rule.
+    _procedure_literal_modifier_sequence: $ => prec.right(2, seq(
+      $.procedure_modifier,
+      repeat($.procedure_modifier),
     )),
 
     // Foreign and otherwise externally supplied procedures have a signature
     // but no body: e.g. `foo :: (x: s32) -> *void #foreign libc;`.
-    procedure_prototype: $ => prec(PREC.POSTFIX + 2, choice(
-      seq(
-        field('parameters', $.parenthesized_list),
+    _procedure_prototype_modifier: $ => prec(1, choice(
+      $.procedure_modifier,
+      '#cpp_method', '#no_reset', '#no_padding', '#no_call',
+      '#cpp_return_type_is_non_pod', '#symmetric', '#expand', '#no_debug',
+      '#dump', '#no_abc', '#type_info_none', '#type_info_no_size_complaint',
+      '#type_info_procedures_are_void_pointers',
+    )),
+
+    procedure_prototype: $ => prec.right(PREC.POSTFIX + 3, seq(
+      field('parameters', $.parenthesized_list),
+      optional(field('returns', $.procedure_return_type)),
+      repeat($._procedure_prototype_modifier),
+      field('modifier', choice(
+        $.foreign_modifier,
+        $.compiler_modifier,
+        $.intrinsic_modifier,
+        $.elsewhere_modifier,
+        '#entry_point',
+      )),
+      repeat($._procedure_prototype_modifier),
+    )),
+
+    procedure_type: $ => prec.right(PREC.POSTFIX + 3, seq(
+      field('parameters', $.parenthesized_list),
+      choice(
         field('returns', $.return_type),
-        repeat($._procedure_modifier),
+        seq(
+          optional(field('returns', $.return_type)),
+          field('modifier', choice($.procedure_modifier, '#cpp_method')),
+        ),
       ),
-      seq(
-        field('parameters', $.parenthesized_list),
-        repeat1($._procedure_modifier),
-      ),
+      repeat(choice($.procedure_modifier, '#cpp_method')),
     )),
 
     // `x => x*2`, `(a, b) => a + b`
-    lambda_expression: $ => prec.right(PREC.IFX, choice(
+    lambda_expression: $ => prec.dynamic(30, prec.right(PREC.IFX + 2, choice(
       seq(
         field('parameters', $.parenthesized_list),
         '=>',
@@ -743,7 +921,7 @@ module.exports = grammar({
         '=>',
         field('body', $._expression),
       ),
-    )),
+    ))),
 
     parenthesized_list: $ => seq(
       '(',
@@ -758,19 +936,46 @@ module.exports = grammar({
       seq(
         optional('using'),
         optional(choice('$$', '$')),
-        field('name', alias($.declaration_identifier, $.identifier)),
-        optional(seq(':', field('type', $._expression))),
+        field('name', alias(choice($.named_argument_identifier, $.declaration_identifier), $.identifier)),
+        optional(seq(':', field('type', choice($.procedure_type, $._expression)))),
         optional(seq(choice('=', ':='), field('default', $._expression))),
         optional(seq('/', optional('interface'), field('constraint', $._expression))),
       ),
-      field('value', $._expression),
+      field('value', choice($.procedure_literal, $._expression)),
     )),
 
     // Jai return declarations are comma-separated and may be named.
-    return_type: $ => seq(
+    return_type: $ => prec.right(seq(
       '->',
       $._list_item,
       repeat(seq(',', $._list_item)),
+    )),
+
+    procedure_return_type: $ => prec.right(2, seq(
+      '->',
+      choice(
+        $.procedure_return_tuple,
+        seq($.procedure_return_item, repeat(seq(',', $.procedure_return_item))),
+      ),
+    )),
+
+    procedure_return_tuple: $ => prec(2, seq(
+      '(',
+      optional(seq(
+        $.procedure_return_item,
+        repeat(seq(',', $.procedure_return_item)),
+        optional(','),
+      )),
+      ')',
+    )),
+
+    procedure_return_item: $ => choice(
+      seq(
+        field('name', alias(choice($.named_argument_identifier, $.declaration_identifier), $.identifier)),
+        ':',
+        field('type', $._expression),
+      ),
+      field('value', $._expression),
     ),
 
     _procedure_modifier: $ => $._modifier,
@@ -780,47 +985,71 @@ module.exports = grammar({
       choice('struct', 'union'),
       optional($.parenthesized_list),
       repeat($._aggregate_modifier),
+      optional($.modify_statement),
       $.field_block,
     ),
 
     // `enum`, `enum u32`, `enum_flags u32`, `enum u32 #specified`
     enum_definition: $ => seq(
       choice('enum', 'enum_flags'),
-      repeat(choice('#complete', '#specified')),
       optional(field('base_type', $._expression)),
+      repeat(choice('#complete', '#specified')),
       $.field_block,
     ),
 
     _aggregate_modifier: $ => $._modifier,
 
-    field_block: $ => seq('{', repeat(seq($._field_member, optional(';'))), '}'),
+    field_block: $ => prec(2, seq('{', repeat(seq($._field_member, optional(';'))), '}')),
 
-    _field_member: $ => choice(
+    _field_member: $ => prec(3, choice(
       $.declaration,
       $.bare_declaration,
       $.using_member,
       $.as_member,
       $.overlay_member,
+      $.struct_definition,
+      $.enum_definition,
+      $.assignment,
+      $.multi_assignment,
+      $.if_statement,
       ';',
-    ),
+    )),
 
     using_member: $ => seq(
       'using',
       optional($.using_modifier),
       optional('#as'),
+      $._using_member_body,
+    ),
+
+    // `#as using base: Document;` and the short form `#as alias: T;`.
+    as_member: $ => seq(
+      '#as',
+      optional('using'),
+      optional($.using_modifier),
+      $._using_member_body,
+    ),
+
+    _using_member_body: $ => seq(
       field('name', $.identifier),
       optional(seq(':', field('type', $._expression))),
     ),
 
-    // `#as using base: Document;`
-    as_member: $ => seq('#as', $.using_member),
+    // `#as using base: Document;` and `#as alias: T` after a directive
+    // target: `#overlay (base) #as alias: T;`, `#add_context #as using base: C;`.
+    _as_using_prefix: _ => choice(
+      seq('#as', optional('using')),
+      'using',
+    ),
 
-    // `#overlay (base) field: *T;`
+    // `#overlay (base) field: *T;`, `#overlay (base) using derived: struct {...}`,
+    // `#overlay (base) #as alias: Type;`.
     overlay_member: $ => seq(
       '#overlay',
       '(',
       field('target', $._expression),
       ')',
+      optional($._as_using_prefix),
       field('declaration', $.declaration),
     ),
 
@@ -833,18 +1062,21 @@ module.exports = grammar({
 
     pointer_expression: $ => prec(PREC.PREFIX, seq('*', field('type', $._expression))),
 
-    prefix_dereference_expression: $ => prec(PREC.PREFIX, seq('.*', field('value', $._expression))),
+    prefix_dereference_expression: $ => prec(PREC.PREFIX, choice(
+      seq('.*', field('value', $._expression)),
+      seq('(', '.*', ')', field('value', $._expression)),
+    )),
 
     varargs_expression: $ => prec(PREC.PREFIX, seq('..', field('value', $._expression))),
 
     unary_expression: $ => prec(PREC.PREFIX, seq(
-      field('operator', choice('!', '-', '+', '~')),
+      field('operator', choice('!', '-', '+', '~', '<<')),
       field('value', $._expression),
     )),
 
     range_expression: $ => prec.left(PREC.RANGE, seq(
       field('start', $._expression),
-      '..',
+      token(prec(2, '..')),
       field('end', $._expression),
     )),
 
@@ -863,6 +1095,7 @@ module.exports = grammar({
     // Four separate copies made the GLR automaton split at every name.
     postfix_expression: $ => prec.left(PREC.POSTFIX, choice(
       seq(field('object', $._expression), '.', field('member', $.identifier)),
+      seq(field('object', $._expression), '.', '(', field('type', $._expression), ')'),
       seq(field('object', $._expression), '[', field('index', $._expression), ']'),
       seq(field('object', $._expression), '.*'),
       seq(field('function', $._expression), field('arguments', $.parenthesized_list)),
@@ -882,13 +1115,14 @@ module.exports = grammar({
       ),
     )),
 
-    xx_expression: $ => prec.right(PREC.PREFIX, seq('xx', field('value', $._expression))),
+    xx_expression: $ => prec.right(PREC.PREFIX, seq(
+      'xx',
+      repeat(seq(',', field('modifier', $.identifier))),
+      field('value', $._expression),
+    )),
 
     // ---------------------------------------------------------------------- extras
 
-    comment: _ => choice(
-      token(seq('//', /[^\n]*/)),
-      token(/\/\*[^*]*\*+([^/*][^*]*\*+)*\//),
-    ),
+    comment: _ => token(seq('//', /[^\n]*/)),
   },
 });

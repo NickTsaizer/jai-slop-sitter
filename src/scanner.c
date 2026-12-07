@@ -30,6 +30,10 @@ enum TokenType {
   DECLARATION_IDENTIFIER,
   MULTI_ASSIGNMENT_IDENTIFIER,
   LITERAL_TYPE_IDENTIFIER,
+  RANGE_START_INTEGER,
+  NAMED_ARGUMENT_IDENTIFIER,
+  CASE_SWITCH_OPERATOR,
+  BLOCK_COMMENT,
 };
 
 static bool is_identifier_start(int32_t c) {
@@ -98,19 +102,30 @@ static bool skip_trivia_inside(TSLexer *lexer) {
 }
 
 // Jai allows a backslash continuation inside a name: `long\` newline `name`.
-static void consume_identifier(TSLexer *lexer) {
+static bool consume_identifier(TSLexer *lexer) {
+  char first[4] = {0};
+  unsigned length = 0;
+  bool continued = false;
+
   while (is_identifier_char(lexer->lookahead)) {
+    if (length < sizeof(first)) first[length] = (char)lexer->lookahead;
+    length++;
     lexer->advance(lexer, false);
   }
+
   for (;;) {
-    if (lexer->lookahead != '\\') return;
+    if (lexer->lookahead != '\\') break;
+    continued = true;
     lexer->advance(lexer, false);
     skip_space_inside(lexer);
-    if (!is_identifier_char(lexer->lookahead)) return;
+    if (!is_identifier_char(lexer->lookahead)) break;
     while (is_identifier_char(lexer->lookahead)) {
       lexer->advance(lexer, false);
     }
   }
+
+  return !continued && length == 3 &&
+         first[0] == 'f' && first[1] == 'o' && first[2] == 'r';
 }
 
 static bool consume_literal(TSLexer *lexer, const char *text) {
@@ -127,6 +142,25 @@ static bool scan_heredoc(TSLexer *lexer) {
   lexer->advance(lexer, false);
 
   if (!consume_literal(lexer, "string")) return false;
+
+  // Jai supports comma-separated #string options before the delimiter:
+  //   #string,cr END
+  //   #string,\\% END
+  // Consume each option as opaque text up to the separating whitespace.
+  while (lexer->lookahead == ',') {
+    lexer->advance(lexer, false);
+
+    bool has_option = false;
+    while (!is_space(lexer->lookahead) &&
+           lexer->lookahead != ',' &&
+           lexer->lookahead != 0) {
+      lexer->advance(lexer, false);
+      has_option = true;
+    }
+
+    if (!has_option) return false;
+  }
+
   if (lexer->lookahead != ' ' && lexer->lookahead != '\t' && lexer->lookahead != '\r') {
     return false;
   }
@@ -187,26 +221,102 @@ static bool scan_heredoc(TSLexer *lexer) {
   }
 }
 
+// Jai block comments may be nested. A regular expression cannot model that
+// nesting, so this token is consumed by the external scanner.
+static bool scan_block_comment(TSLexer *lexer) {
+  if (lexer->lookahead != '/') return false;
+  lexer->advance(lexer, false);
+  if (lexer->lookahead != '*') return false;
+  lexer->advance(lexer, false);
+
+  unsigned depth = 1;
+  while (depth > 0) {
+    if (lexer->lookahead == 0) return false;
+
+    if (lexer->lookahead == '/') {
+      lexer->advance(lexer, false);
+      if (lexer->lookahead == '*') {
+        lexer->advance(lexer, false);
+        depth++;
+      }
+      continue;
+    }
+
+    if (lexer->lookahead == '*') {
+      lexer->advance(lexer, false);
+      if (lexer->lookahead == '/') {
+        lexer->advance(lexer, false);
+        depth--;
+      }
+      continue;
+    }
+
+    lexer->advance(lexer, false);
+  }
+
+  lexer->mark_end(lexer);
+  lexer->result_symbol = BLOCK_COMMENT;
+  return true;
+}
+
+static bool scan_case_switch_operator(TSLexer *lexer) {
+  if (lexer->lookahead != '=') return false;
+  lexer->advance(lexer, false);
+  if (lexer->lookahead != '=') return false;
+  lexer->advance(lexer, false);
+  lexer->mark_end(lexer);
+
+  // Distinguish Jai's `if value == { case ... }` from a normal equality
+  // condition without stealing `==` from expressions such as `if a == b`.
+  if (!skip_trivia_inside(lexer) || lexer->lookahead != '{') return false;
+  lexer->result_symbol = CASE_SWITCH_OPERATOR;
+  return true;
+}
+
+static bool scan_range_start_integer(TSLexer *lexer) {
+  if (lexer->lookahead < '0' || lexer->lookahead > '9') return false;
+
+  while ((lexer->lookahead >= '0' && lexer->lookahead <= '9') ||
+         lexer->lookahead == '_') {
+    lexer->advance(lexer, false);
+  }
+  lexer->mark_end(lexer);
+
+  if (lexer->lookahead != '.') return false;
+  lexer->advance(lexer, false);
+  if (lexer->lookahead != '.') return false;
+
+  lexer->result_symbol = RANGE_START_INTEGER;
+  return true;
+}
+
 static bool scan_name(TSLexer *lexer, const bool *valid_symbols) {
   bool want_declaration = valid_symbols[DECLARATION_IDENTIFIER];
   bool want_assignment = valid_symbols[MULTI_ASSIGNMENT_IDENTIFIER];
   bool want_literal = valid_symbols[LITERAL_TYPE_IDENTIFIER];
-  if (!want_declaration && !want_assignment && !want_literal) return false;
+  bool want_named_argument = valid_symbols[NAMED_ARGUMENT_IDENTIFIER];
+  if (!want_declaration && !want_assignment && !want_literal && !want_named_argument) return false;
 
   skip_space(lexer);
   if (!is_identifier_start(lexer->lookahead)) return false;
 
-  consume_identifier(lexer);
+  bool is_for_keyword = consume_identifier(lexer);
   lexer->mark_end(lexer);
+  if (is_for_keyword) return false;
 
   bool saw_comma = false;
+  bool saw_member_path = false;
 
   // A discarded output target can be written `success=, value := call()`.
   // Keep the first '=' inside the grammar token boundary, but look through it.
   if (!skip_trivia_inside(lexer)) return false;
   if (lexer->lookahead == '=') {
     lexer->advance(lexer, false);
-    if (lexer->lookahead != ',') return false;
+    if (lexer->lookahead != ',') {
+      if (!want_named_argument || lexer->lookahead == '=' || lexer->lookahead == '>') return false;
+      lexer->result_symbol = NAMED_ARGUMENT_IDENTIFIER;
+      return true;
+    }
   }
 
   for (;;) {
@@ -214,6 +324,11 @@ static bool scan_name(TSLexer *lexer, const bool *valid_symbols) {
 
     if (lexer->lookahead == '.') {
       if (!want_literal) return false;
+      // A compound literal is named by one path, never by a comma-separated
+      // list: in `using,except .["x", "y"]` the dot belongs to the filter,
+      // not to the name before the comma.
+      if (saw_comma) return false;
+      saw_member_path = true;
       lexer->advance(lexer, false);
       if (!skip_trivia_inside(lexer)) return false;
       if (lexer->lookahead == '{' || lexer->lookahead == '[') {
@@ -226,6 +341,7 @@ static bool scan_name(TSLexer *lexer, const bool *valid_symbols) {
     }
 
     if (lexer->lookahead == ',') {
+      if (saw_member_path) return false;
       saw_comma = true;
       lexer->advance(lexer, false);
       if (!skip_trivia_inside(lexer)) return false;
@@ -254,6 +370,7 @@ static bool scan_name(TSLexer *lexer, const bool *valid_symbols) {
     return true;
   }
   if (lexer->lookahead == '=') {
+    if (saw_member_path) return false;
     // A single `name = value` is an assignment; only a name list is a
     // multi-assignment. Subsequent names are ordinary identifier tokens.
     if (!want_assignment || !saw_comma) return false;
@@ -294,6 +411,19 @@ bool tree_sitter_jai_external_scanner_scan(void *payload, TSLexer *lexer, const 
   (void)payload;
 
   skip_space(lexer);
+
+  if (valid_symbols[BLOCK_COMMENT] && scan_block_comment(lexer)) {
+    return true;
+  }
+
+  if (valid_symbols[CASE_SWITCH_OPERATOR] && scan_case_switch_operator(lexer)) {
+    return true;
+  }
+
+  if (valid_symbols[RANGE_START_INTEGER] && scan_range_start_integer(lexer)) {
+    return true;
+  }
+
 
   // Nothing else starts with `#`, so a failed heredoc scan needs no fallback.
   if (lexer->lookahead == '#' && valid_symbols[HEREDOC]) {

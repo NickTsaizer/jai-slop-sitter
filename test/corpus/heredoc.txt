@@ -1,0 +1,53 @@
+==================
+plain heredoc
+==================
+#string END
+hello
+END;
+
+---
+
+(source_file
+  (expression_statement
+    (heredoc)))
+
+==================
+heredoc with cr option
+==================
+#string,cr END
+first line
+second line
+END;
+
+---
+
+(source_file
+  (expression_statement
+    (heredoc)))
+
+==================
+heredoc with percent option
+==================
+#string,\% END
+format: 100% complete
+END;
+
+---
+
+(source_file
+  (expression_statement
+    (heredoc)))
+
+==================
+heredoc with multiple options
+==================
+#string,cr,\% END
+first line
+100% complete
+END;
+
+---
+
+(source_file
+  (expression_statement
+    (heredoc)))

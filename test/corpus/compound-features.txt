@@ -1,0 +1,413 @@
+==================
+for range loop
+==================
+for 1..5 print("number");
+
+---
+
+(source_file
+  (for_statement
+    (range_expression
+      (number)
+      (number))
+    (expression_statement
+      (postfix_expression
+        (identifier)
+        (parenthesized_list
+          (string))))))
+
+==================
+for expansion loop
+==================
+for :utf8_iter LYRICS print("%c", it);
+
+---
+
+(source_file
+  (for_statement
+    (identifier)
+    (identifier)
+    (expression_statement
+      (postfix_expression
+        (identifier)
+        (parenthesized_list
+          (string)
+          (identifier))))))
+
+==================
+plain named struct literal
+==================
+order2 = {flavor="strawberry", num_scoops=1};
+
+---
+
+(source_file
+  (assignment
+    (identifier)
+    (struct_literal
+      (struct_literal_members
+        (struct_literal_member
+          (identifier)
+          (string))
+        (struct_literal_member
+          (identifier)
+          (number))))))
+
+==================
+plain positional struct literal
+==================
+result = {3, 2, 1} + w;
+
+---
+
+(source_file
+  (assignment
+    (identifier)
+    (binary_expression
+      (struct_literal
+        (struct_literal_members
+          (struct_literal_member
+            (number))
+          (struct_literal_member
+            (number))
+          (struct_literal_member
+            (number))))
+      (identifier))))
+
+==================
+if block assignments
+==================
+if thing {
+    name = thing.name;
+} else {
+    name = get_default_name();
+}
+
+---
+
+(source_file
+  (if_statement
+    (identifier)
+    (block
+      (assignment
+        (identifier)
+        (postfix_expression
+          (identifier)
+          (identifier))))
+    (block
+      (assignment
+        (identifier)
+        (postfix_expression
+          (identifier)
+          (parenthesized_list))))))
+
+==================
+compile time if block
+==================
+#if false {
+    this_identifier_does_not_exist = 42;
+}
+
+---
+
+(source_file
+  (if_statement
+    (boolean)
+    (block
+      (assignment
+        (identifier)
+        (number)))))
+
+==================
+library directive as declaration value
+==================
+kernel32 :: #library,system "kernel32";
+
+---
+
+(source_file
+  (declaration
+    (identifier)
+    (library_statement
+      (string))))
+
+==================
+if relational expression with block comment
+==================
+if state.memsize + len < 16 { /* inline block comment */
+  return;
+}
+
+---
+
+(source_file
+  (if_statement
+    (binary_expression
+      (binary_expression
+        (postfix_expression
+          (identifier)
+          (identifier))
+        (identifier))
+      (number))
+    (block
+      (return_statement))))
+
+==================
+xx expression with multiple modifiers
+==================
+a := xx,no_check source;
+b := xx,Vu,Vv source;
+c := xx,Vuu,Rt,Iu source;
+d := xx,trunc source;
+
+---
+
+(source_file
+  (declaration
+    (identifier)
+    (xx_expression
+      (identifier)
+      (identifier)))
+  (declaration
+    (identifier)
+    (xx_expression
+      (identifier)
+      (identifier)
+      (identifier)))
+  (declaration
+    (identifier)
+    (xx_expression
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)))
+  (declaration
+    (identifier)
+    (xx_expression
+      (identifier)
+      (identifier))))
+
+==================
+postfix type cast
+==================
+a := result64.(float);
+b := address.(*u8 ).*.(u64);
+
+---
+
+(source_file
+  (declaration
+    (identifier)
+    (postfix_expression
+      (identifier)
+      (identifier)))
+  (declaration
+    (identifier)
+    (postfix_expression
+      (postfix_expression
+        (postfix_expression
+          (identifier)
+          (pointer_expression
+            (identifier))))
+      (identifier))))
+
+==================
+insert directive in expression position
+==================
+value := #insert,scope() generated_value;
+
+---
+
+(source_file
+  (declaration
+    (identifier)
+    (insert_statement
+      (parenthesized_list)
+      (identifier))))
+
+==================
+while comparison followed by block
+==================
+while offset + count < data.count && data[index] != 0 {
+  count += 1;
+}
+
+---
+
+(source_file
+  (while_statement
+    (binary_expression
+      (binary_expression
+        (binary_expression
+          (identifier)
+          (identifier))
+        (postfix_expression
+          (identifier)
+          (identifier)))
+      (binary_expression
+        (postfix_expression
+          (identifier)
+          (identifier))
+        (number)))
+    (block
+      (assignment
+        (identifier)
+        (number)))))
+
+==================
+procedure literal as assignment value
+==================
+callback = () {
+  return true;
+};
+
+---
+
+(source_file
+  (assignment
+    (identifier)
+    (procedure_literal
+      (parenthesized_list)
+      (block
+        (return_statement
+          (boolean))))))
+
+==================
+run directive as block declaration value
+==================
+NINTENDO_SUPPORT :: #run -> bool {
+    return true;
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (run_statement
+      (return_type
+        (identifier))
+      (block
+        (return_statement
+          (boolean))))))
+
+==================
+elsewhere modifier with external symbol
+==================
+NSApp: *NSApplication #elsewhere;
+NSDeviceRGBColorSpace: NSColorSpaceName #elsewhere AppKit "NSDeviceRGBColorSpace";
+
+---
+
+(source_file
+  (declaration
+    (identifier)
+    (pointer_expression
+      (identifier))
+    (elsewhere_modifier))
+  (declaration
+    (identifier)
+    (identifier)
+    (elsewhere_modifier
+      (identifier)
+      (string))))
+
+==================
+using declaration with anonymous enum body
+==================
+using anon_enum_3 :: enum u32 {
+    kIODefaultMemoryType :: 0;
+}
+
+---
+
+(source_file
+  (using_block_statement
+    (declaration_identifier)
+    (enum_definition
+      (identifier)
+      (field_block
+        (declaration
+          (identifier)
+          (number))))))
+
+==================
+module parameters with two parenthesized groups
+==================
+#module_parameters (FEATURE := true) (USE_CACHE := false);
+
+---
+
+(source_file
+  (module_parameters_statement
+    (parenthesized_list
+      (identifier)
+      (boolean))
+    (parenthesized_list
+      (identifier)
+      (boolean))))
+
+==================
+for loop with no_abc and no_aoc modifiers
+==================
+for 0..size-1 #no_abc #no_aoc {
+    value += 1;
+}
+
+---
+
+(source_file
+  (for_statement
+    (range_expression
+      (number)
+      (binary_expression
+        (identifier)
+        (number)))
+    (block
+      (assignment
+        (identifier)
+        (number)))))
+
+==================
+prefix load operator
+==================
+value := <<pointer;
+
+---
+
+(source_file
+  (declaration
+    (identifier)
+    (unary_expression
+      (identifier))))
+
+==================
+backticked assignments in expanded procedure
+==================
+thread_exit :: (value: u64) #expand {
+    `thread_data.result = value;
+    `thread_data.done = true;
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list
+        (identifier)
+        (identifier))
+      (block
+        (backticked_statement
+          (assignment
+            (postfix_expression
+              (identifier)
+              (identifier))
+            (identifier)))
+        (backticked_statement
+          (assignment
+            (postfix_expression
+              (identifier)
+              (identifier))
+            (boolean)))))))

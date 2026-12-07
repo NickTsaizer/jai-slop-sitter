@@ -1,0 +1,585 @@
+==================
+scope markers with optional semicolons
+==================
+#scope_file
+#scope_export;
+#scope_module
+
+---
+
+(source_file
+  (scope_marker_statement)
+  (scope_marker_statement)
+  (scope_marker_statement))
+
+==================
+modify directive between procedure signature and body
+==================
+proc :: (a: $T)
+#modify {
+  T = s64;
+  return true;
+}
+{
+  return a;
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list
+        (identifier)
+        (polymorph_variable
+          (identifier)))
+      (modify_statement
+        (block
+          (assignment
+            (identifier)
+            (identifier))
+          (return_statement
+            (boolean))))
+      (block
+        (return_statement
+          (identifier))))))
+
+==================
+assert message without comma
+==================
+#assert MAX_JOINTS <= 0x7fff "MAX_JOINTS must fit in s16";
+#assert MAX_JOINTS <= 0x7fff, "comma form remains valid";
+
+---
+
+(source_file
+  (assert_statement
+    (binary_expression
+      (identifier)
+      (number))
+    (string))
+  (assert_statement
+    (binary_expression
+      (identifier)
+      (number))
+    (string)))
+
+==================
+modified procedure owns its body
+==================
+sum :: (a: [] $T) -> $R
+#modify {
+  R = T;
+  return true;
+}
+{
+  result: R;
+  for a result += it;
+  return result;
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list
+        (identifier)
+        (type_array_expression
+          (polymorph_variable
+            (identifier))))
+      (procedure_return_type
+        (procedure_return_item
+          (polymorph_variable
+            (identifier))))
+      (modify_statement
+        (block
+          (assignment
+            (identifier)
+            (identifier))
+          (return_statement
+            (boolean))))
+      (block
+        (declaration
+          (identifier)
+          (identifier))
+        (for_statement
+          (identifier)
+          (assignment
+            (identifier)
+            (identifier)))
+        (return_statement
+          (identifier))))))
+
+==================
+procedure type in generic parameter
+==================
+map :: (array: [] $T, f: (T) -> $R) -> [] R {
+  result: [..] R;
+  for array array_add(*result, f(it));
+  return result;
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list
+        (identifier)
+        (type_array_expression
+          (polymorph_variable
+            (identifier)))
+        (identifier)
+        (procedure_type
+          (parenthesized_list
+            (identifier))
+          (return_type
+            (polymorph_variable
+              (identifier)))))
+      (procedure_return_type
+        (procedure_return_item
+          (type_array_expression
+            (identifier))))
+      (block
+        (declaration
+          (identifier)
+          (type_array_expression
+            (identifier)))
+        (for_statement
+          (identifier)
+          (expression_statement
+            (postfix_expression
+              (identifier)
+              (parenthesized_list
+                (pointer_expression
+                  (identifier))
+                (postfix_expression
+                  (identifier)
+                  (parenthesized_list
+                    (identifier)))))))
+        (return_statement
+          (identifier))))))
+
+==================
+compile-time procedure with body
+==================
+uses_type :: (T: Type) -> bool #compile_time {
+  return true;
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list
+        (identifier)
+        (identifier))
+      (procedure_return_type
+        (procedure_return_item
+          (identifier)))
+      (compile_time_directive)
+      (block
+        (return_statement
+          (boolean))))))
+
+==================
+parenthesized pointer dereference operator
+==================
+value := (.*)cast(*u32)pointer;
+
+---
+
+(source_file
+  (declaration
+    (identifier)
+    (prefix_dereference_expression
+      (cast_expression
+        (pointer_expression
+          (identifier))
+        (identifier)))))
+
+==================
+inline procedure modifier before signature
+==================
+read_u32 :: inline (s: *string) -> u32 {
+  return 0;
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list
+        (identifier)
+        (pointer_expression
+          (identifier)))
+      (procedure_return_type
+        (procedure_return_item
+          (identifier)))
+      (block
+        (return_statement
+          (number))))))
+
+==================
+multiple procedure modifiers before body
+==================
+copy_bytes :: (start: *u8) #c_call #no_aoc {
+  return start;
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list
+        (identifier)
+        (pointer_expression
+          (identifier)))
+      (procedure_modifier)
+      (procedure_modifier)
+      (block
+        (return_statement
+          (identifier))))))
+
+==================
+if comparison with block body
+==================
+update :: (state: State, len: u32) {
+  if state.memsize + len < 16 {
+    return;
+  }
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier))
+      (block
+        (if_statement
+          (binary_expression
+            (binary_expression
+              (postfix_expression
+                (identifier)
+                (identifier))
+              (identifier))
+            (number))
+          (block
+            (return_statement)))))))
+
+==================
+foreign procedure prototype without library name
+==================
+wasm_write_string :: (count: s64, data: *void, to_standard_error: bool) #foreign;
+
+---
+
+(source_file
+  (declaration
+    (identifier)
+    (procedure_prototype
+      (parenthesized_list
+        (identifier)
+        (identifier)
+        (identifier)
+        (pointer_expression
+          (identifier))
+        (identifier)
+        (identifier))
+      (foreign_modifier))))
+
+==================
+if equality followed by case block
+==================
+if value == {
+  case 0; return false;
+  case 1; return true;
+}
+
+---
+
+(source_file
+  (if_statement
+    (identifier)
+    (case_block
+      (case_clause
+        (number)
+        (return_statement
+          (boolean)))
+      (case_clause
+        (number)
+        (return_statement
+          (boolean))))))
+
+==================
+if equality followed by then statement
+==================
+if B == A then B = C;
+
+---
+
+(source_file
+  (if_statement
+    (binary_expression
+      (identifier)
+      (identifier))
+    (assignment
+      (identifier)
+      (identifier))))
+
+==================
+context builtin type and entry point prototype
+==================
+context: #Context;
+main :: () #entry_point;
+
+---
+
+(source_file
+  (declaration
+    (identifier)
+    (identifier))
+  (declaration
+    (identifier)
+    (procedure_prototype
+      (parenthesized_list))))
+
+==================
+inline and no_inline call statements
+==================
+inline fast_call();
+no_inline slow_call();
+
+---
+
+(source_file
+  (expression_statement
+    (postfix_expression
+      (inline_expression
+        (identifier))
+      (parenthesized_list)))
+  (expression_statement
+    (postfix_expression
+      (inline_expression
+        (identifier))
+      (parenthesized_list))))
+
+==================
+unbraced conditional with unary right operand
+==================
+if temperature < -20 print("too cold");
+
+---
+
+(source_file
+  (if_statement
+    (binary_expression
+      (identifier)
+      (unary_expression
+        (number)))
+    (expression_statement
+      (postfix_expression
+        (identifier)
+        (parenthesized_list
+          (string))))))
+
+==================
+procedure type in declaration annotation
+==================
+proc: (*Procedure_Record) -> float;
+
+---
+
+(source_file
+  (declaration
+    (identifier)
+    (procedure_type
+      (parenthesized_list
+        (pointer_expression
+          (identifier)))
+      (return_type
+        (identifier)))))
+
+==================
+procedure type directive with ABI modifier and no return type
+==================
+Android_Main_Type :: #type (app: *Android_App) #c_call;
+
+---
+
+(source_file
+  (declaration
+    (identifier)
+    (type_directive
+      (parenthesized_list
+        (identifier)
+        (pointer_expression
+          (identifier)))
+      (procedure_modifier))))
+
+==================
+empty default push context
+==================
+push_context {
+  print("inside default context");
+}
+
+---
+
+(source_file
+  (push_context_statement
+    (block
+      (expression_statement
+        (postfix_expression
+          (identifier)
+          (parenthesized_list
+            (string)))))))
+
+==================
+while declaration condition
+==================
+while j_loop := j < 4 {
+  j += 1;
+}
+
+---
+
+(source_file
+  (while_statement
+    (declaration
+      (identifier)
+      (binary_expression
+        (identifier)
+        (number)))
+    (block
+      (assignment
+        (identifier)
+        (number)))))
+
+==================
+unparenthesized lambda in call arguments
+==================
+counts := map(items, x => -x.item.bytes);
+
+---
+
+(source_file
+  (declaration
+    (identifier)
+    (postfix_expression
+      (identifier)
+      (parenthesized_list
+        (identifier)
+        (lambda_expression
+          (identifier)
+          (unary_expression
+            (postfix_expression
+              (postfix_expression
+                (identifier)
+                (identifier))
+              (identifier))))))))
+
+==================
+defer with explicit scope
+==================
+defer,scope(caller) note_exit(#this);
+
+---
+
+(source_file
+  (defer_statement
+    (parenthesized_list
+      (identifier))
+    (expression_statement
+      (postfix_expression
+        (identifier)
+        (parenthesized_list
+          (this_directive))))))
+
+==================
+procedure literal passed as call argument
+==================
+quick_sort(draw, (x: Draw_Info) -> float64 {
+  return -x.item.bytes;
+});
+
+---
+
+(source_file
+  (expression_statement
+    (postfix_expression
+      (identifier)
+      (parenthesized_list
+        (identifier)
+        (procedure_literal
+          (parenthesized_list
+            (identifier)
+            (identifier))
+          (procedure_return_type
+            (procedure_return_item
+              (identifier)))
+          (block
+            (return_statement
+              (unary_expression
+                (postfix_expression
+                  (postfix_expression
+                    (identifier)
+                    (identifier))
+                  (identifier))))))))))
+
+==================
+procedure with named tuple return type
+==================
+size_and_sort :: (using snap: *Snapshot, items: [] *Memory_Item, r: Rect) -> (draw: [] Draw_Info, selected_item: *Memory_Item, hovering_over: *Memory_Item) {
+  return draw, selected_item, hovering_over;
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list
+        (identifier)
+        (pointer_expression
+          (identifier))
+        (identifier)
+        (type_array_expression
+          (pointer_expression
+            (identifier)))
+        (identifier)
+        (identifier))
+      (procedure_return_type
+        (procedure_return_item
+          (parenthesized_list
+            (identifier)
+            (type_array_expression
+              (identifier))
+            (identifier)
+            (pointer_expression
+              (identifier))
+            (identifier)
+            (pointer_expression
+              (identifier)))))
+      (block
+        (return_statement
+          (identifier)
+          (identifier)
+          (identifier))))))
