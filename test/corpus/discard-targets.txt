@@ -1,0 +1,153 @@
+==================
+declaration list discards with equals marker
+==================
+
+f :: () {
+    line_info, success= := decode(info);
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list)
+      (block
+        (declaration
+          (identifier)
+          (identifier)
+          (postfix_expression
+            (identifier)
+            (parenthesized_list
+              (identifier))))))))
+
+==================
+declaration list discards the first target
+==================
+
+f :: () {
+    a=, b := g();
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list)
+      (block
+        (declaration
+          (identifier)
+          (identifier)
+          (postfix_expression
+            (identifier)
+            (parenthesized_list)))))))
+
+==================
+assignment list discards with colon marker
+==================
+
+f :: () {
+    success:, view_matrix = inverse(t);
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list)
+      (block
+        (multi_assignment
+          (identifier)
+          (identifier)
+          (postfix_expression
+            (identifier)
+            (parenthesized_list
+              (identifier))))))))
+
+==================
+assignment list discards a middle target
+==================
+
+f :: () {
+    found, state_string:, line = split(line);
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list)
+      (block
+        (multi_assignment
+          (identifier)
+          (identifier)
+          (identifier)
+          (postfix_expression
+            (identifier)
+            (parenthesized_list
+              (identifier))))))))
+
+==================
+assignment list discards a member path target
+==================
+
+f :: () {
+    success:, new_library.elf = parse_elf_file(path);
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list)
+      (block
+        (multi_assignment
+          (identifier)
+          (postfix_expression
+            (identifier)
+            (identifier))
+          (postfix_expression
+            (identifier)
+            (parenthesized_list
+              (identifier))))))))
+
+==================
+discard markers next to ordinary targets
+==================
+
+f :: () {
+    a:, b, c = g();
+    d, e=, f := h();
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list)
+      (block
+        (multi_assignment
+          (identifier)
+          (identifier)
+          (identifier)
+          (postfix_expression
+            (identifier)
+            (parenthesized_list)))
+        (declaration
+          (identifier)
+          (identifier)
+          (identifier)
+          (postfix_expression
+            (identifier)
+            (parenthesized_list)))))))

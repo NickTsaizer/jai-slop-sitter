@@ -32,7 +32,12 @@ function declaration_rule($, binding) {
     optional('='),
     repeat(seq(
       ',',
-      field('name', alias($.declaration_identifier, $.identifier)),
+      // A later target may reach the parser as a plain identifier: the scanner
+      // only claims the first name of the list.
+      field('name', choice(
+        alias($.declaration_identifier, $.identifier),
+        $.identifier,
+      )),
       optional('='),
     )),
     field('binding', binding),
@@ -369,19 +374,28 @@ module.exports = grammar({
 
     // `a, b = f()`, `success=, value := f()`: storing into existing variables.
     multi_assignment: $ => choice(
-      // Fast unambiguous path for simple comma-separated identifier targets.
+      // A comma-separated target list. A target may be marked as discarded with
+      // `=` or `:`, and the list is followed by the assignment operator:
+      // `i, j = x, y;`, `success=, value := f();`, `success:, view_matrix = f();`.
       seq(
         field('name', alias($.multi_assignment_identifier, $.identifier)),
-        repeat1(seq(',', field('name', $.identifier))),
+        optional(':'),
+        repeat1(seq(
+          ',',
+          field('name', choice($.identifier, $.postfix_expression)),
+          optional(':'),
+        )),
         '=',
         field('value', $._expression),
         repeat(seq(',', field('value', $._expression))),
       ),
       // Jai also permits arbitrary lvalues and any assignment operator:
-      // array[i], array[i + 1] += value; i, j = x, y;
+      // array[i], array[i + 1] += value; i, j = x, y; and a discarded target
+      // whose name is a member path: `success:, new_library.elf = f();`.
       prec.right(PREC.IFX + 1, seq(
         field('target', $._expression),
-        repeat1(seq(',', field('target', $._expression))),
+        optional(':'),
+        repeat1(seq(',', field('target', $._expression), optional(':'))),
         field('operator', choice(...ASSIGNMENT_OPERATORS)),
         field('value', $._value_expression),
         repeat(seq(',', field('value', $._value_expression))),

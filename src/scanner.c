@@ -346,6 +346,26 @@ static bool scan_name(TSLexer *lexer, const bool *valid_symbols) {
       continue;
     }
 
+    // `success:, view_matrix = f()` discards a target with a colon. That colon
+    // is a marker rather than a type binding, so the list keeps going.
+    if (lexer->lookahead == ':') {
+      lexer->advance(lexer, false);
+      if (!skip_trivia_inside(lexer)) return false;
+      if (lexer->lookahead != ',') {
+        // A plain binding: the name ends here and the parser takes the ':'.
+        if (!want_declaration) return false;
+        lexer->result_symbol = DECLARATION_IDENTIFIER;
+        return true;
+      }
+      saw_comma = true;
+      lexer->advance(lexer, false);
+      if (!skip_trivia_inside(lexer)) return false;
+      if (!is_identifier_start(lexer->lookahead)) return false;
+      consume_identifier(lexer);
+      if (!skip_trivia_inside(lexer)) return false;
+      continue;
+    }
+
     if (lexer->lookahead == ',') {
       if (saw_member_path) return false;
       saw_comma = true;
@@ -359,6 +379,10 @@ static bool scan_name(TSLexer *lexer, const bool *valid_symbols) {
         lexer->advance(lexer, false);
         if (lexer->lookahead == ',') continue;
         if (lexer->lookahead == '=') return false;
+        // `line_info, success= := call()`: the '=' discards a target and the
+        // list still ends in a binding, so look for that binding's ':'.
+        if (!skip_trivia_inside(lexer)) return false;
+        if (lexer->lookahead == ':') continue;
         if (!want_assignment || !saw_comma) return false;
         lexer->result_symbol = MULTI_ASSIGNMENT_IDENTIFIER;
         return true;
