@@ -64,6 +64,25 @@ const SINGLE_KEYWORD_MODIFIERS = [
   '#type_info_procedures_are_void_pointers',
 ];
 
+// The alternatives of `_modifier`, shared by the rules that have to repeat a
+// modifier. Inlining them instead of referencing `_modifier` removes a
+// reduce/reduce conflict between a single modifier and the rule that repeats
+// it (`#expand #no_debug { ... }`).
+function modifier_alternatives($) {
+  return [
+    $.note,
+    seq('#align', field('alignment', $._expression)),
+    seq('#program_export', optional(field('export_name', $.string))),
+    seq('#deprecated', optional(field('message', $.string))),
+    $.foreign_modifier,
+    ...SINGLE_KEYWORD_MODIFIERS,
+    $.compile_time_directive,
+    $.compiler_modifier,
+    $.intrinsic_modifier,
+    $.elsewhere_modifier,
+  ];
+}
+
 const PREC = {
   IFX: 1,
   RANGE: 2,
@@ -302,18 +321,7 @@ module.exports = grammar({
 
     // Every modifier directive lives here, and only here, so that a modifier
     // token is never the whole right-hand side of two different rules.
-    _modifier: $ => prec.right(choice(
-      $.note,
-      seq('#align', field('alignment', $._expression)),
-      seq('#program_export', optional(field('export_name', $.string))),
-      seq('#deprecated', optional(field('message', $.string))),
-      $.foreign_modifier,
-      ...SINGLE_KEYWORD_MODIFIERS,
-      $.compile_time_directive,
-      $.compiler_modifier,
-      $.intrinsic_modifier,
-      $.elsewhere_modifier,
-    )),
+    _modifier: $ => prec.right(choice(...modifier_alternatives($))),
 
     procedure_modifier: _ => choice(
       'inline', 'no_inline', '#c_call', '#no_context', '#no_aoc', '#no_alias',
@@ -928,6 +936,13 @@ module.exports = grammar({
     _procedure_literal_modifier: $ => choice(
       $._modifier,
       $._procedure_literal_modifier_sequence,
+      // A run of single-keyword modifiers: `#expand #no_debug { ... }`.
+      // Higher precedence than the single `_modifier` so that the second
+      // keyword shifts into this rule instead of reducing alone.
+      prec.right(2, seq(
+        choice(...SINGLE_KEYWORD_MODIFIERS),
+        repeat1(choice($.procedure_modifier, ...SINGLE_KEYWORD_MODIFIERS)),
+      )),
     ),
 
     // Consecutive procedure modifiers form one grammar unit. Keeping the
