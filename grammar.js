@@ -334,10 +334,17 @@ module.exports = grammar({
       field('filter', $._expression),
     ),
 
-    // `@PrintLike`, `@deprecated("...")`
+    // `@PrintLike`, `@deprecated("...")`, `@run_on:created(A)`, `@batch_size:4`,
+    // `@after:Group_Order.second`. A note carries its value after a colon, the
+    // value may be a dotted name, and it may take arguments.
     note: $ => prec.right(seq(
       '@',
       field('name', $.identifier),
+      optional(seq(
+        ':',
+        field('value', choice($.identifier, $.number)),
+        repeat(seq('.', field('member', $.identifier))),
+      )),
       optional(field('arguments', $.parenthesized_list)),
     )),
 

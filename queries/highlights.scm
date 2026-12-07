@@ -164,9 +164,15 @@
   (through_statement)
 ] @keyword.directive
 
-; Notes: `@NoProfile`, `@PrintLike`.
+; Notes: `@NoProfile`, `@run_on:created(A)`, `@after:Group_Order.second`.
 (note
   name: (identifier) @attribute)
+
+(note
+  value: (identifier) @attribute)
+
+(note
+  member: (identifier) @attribute)
 
 ; --------------------------------------------------------------------- modules
 

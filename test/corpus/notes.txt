@@ -1,0 +1,106 @@
+==================
+note with a plain name
+==================
+
+tagged :: () {
+} @PrintLike
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list)
+      (block))
+    (note
+      (identifier))))
+
+==================
+note with a value
+==================
+
+sys_begin :: () { begin_seen += 1; } @run_on:begin
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list)
+      (block
+        (assignment
+          (identifier)
+          (number))))
+    (note
+      (identifier)
+      (identifier))))
+
+==================
+note value with arguments
+==================
+
+on_created :: (e: Entity) {
+} @run_on:created(A)
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list
+        (identifier)
+        (identifier))
+      (block))
+    (note
+      (identifier)
+      (identifier)
+      (parenthesized_list
+        (identifier)))))
+
+==================
+note with dotted and numeric values
+==================
+
+first :: () { } @after:Group_Order.second @batch_size:4
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list)
+      (block))
+    (note
+      (identifier)
+      (identifier)
+      (identifier))
+    (note
+      (identifier)
+      (number))))
+
+==================
+note before a declaration
+==================
+
+@run_on:begin @after:create_cameras
+main :: () {
+}
+
+---
+
+(source_file
+  (block_declaration
+    (note
+      (identifier)
+      (identifier))
+    (note
+      (identifier)
+      (identifier))
+    (identifier)
+    (procedure_literal
+      (parenthesized_list)
+      (block))))
