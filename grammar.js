@@ -577,6 +577,8 @@ module.exports = grammar({
       optional(seq(
         $._return_value,
         repeat(seq(',', $._return_value)),
+        // `return true, devices,;` — a trailing comma is allowed.
+        optional(','),
       )),
     ),
 
@@ -1004,7 +1006,7 @@ module.exports = grammar({
       seq(
         field('parameter', $.identifier),
         '=>',
-        field('body', $._expression),
+        field('body', choice($.block, $._expression)),
       ),
     ))),
 
@@ -1182,6 +1184,10 @@ module.exports = grammar({
     postfix_expression: $ => prec.left(PREC.POSTFIX, choice(
       seq(field('object', $._expression), '.', field('member', $.identifier)),
       seq(field('object', $._expression), '.', '(', field('type', $._expression), ')'),
+      // A compound literal whose type is a parenthesised expression:
+      // `(*u8).[A, B]`, `(*Model).{x = 1}`.
+      seq(field('object', $._expression), '.', '[', optional($.array_literal_members), ']'),
+      seq(field('object', $._expression), '.', '{', optional($.struct_literal_members), '}'),
       seq(field('object', $._expression), '[', field('index', $._expression), ']'),
       seq(field('object', $._expression), '.*'),
       seq(field('function', $._expression), field('arguments', $.parenthesized_list)),

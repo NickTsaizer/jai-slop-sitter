@@ -8748,6 +8748,10 @@
             "named": true
           },
           {
+            "type": "block",
+            "named": true
+          },
+          {
             "type": "boolean",
             "named": true
           },
@@ -12543,6 +12547,20 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "array_literal_members",
+          "named": true
+        },
+        {
+          "type": "struct_literal_members",
+          "named": true
+        }
+      ]
     }
   },
   {
