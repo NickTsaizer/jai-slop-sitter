@@ -20,19 +20,19 @@
 | Tree-sitter CLI | 0.25.10 |
 | Node.js | v26.14.0 |
 | GCC | 16.2.1 |
-| Tree-sitter corpus | **76/76 проходят** |
-| Jai SDK | **623/718 файлов без ERROR/MISSING** |
-| Проект Jay (без `.build`) | **156/190 файлов чисто** |
-| Parser STATE_COUNT | **16 082** |
-| Parser LARGE_STATE_COUNT | **11 801** |
+| Tree-sitter corpus | **82/82 проходят** |
+| Jai SDK | **632/718 файлов без ERROR/MISSING (88.0%)** |
+| Проект Jay (без `.build`) | **156/190 файлов чисто (82.1%)** |
+| Parser STATE_COUNT | **16 192** |
+| Parser LARGE_STATE_COUNT | **11 866** |
 | Parser SYMBOL_COUNT | **353** |
-| src/parser.c | **61 283 699 bytes** |
-| src/scanner.c | **13 090 bytes** |
-| grammar.js | **38 367 bytes** |
-| src/grammar.json | **175 470 bytes** |
-| src/node-types.json | **442 271 bytes** |
+| src/parser.c | **61 640 846 bytes** |
+| src/scanner.c | **14 144 bytes** |
+| grammar.js | **38 948 bytes** |
+| src/grammar.json | **177 731 bytes** |
+| src/node-types.json | **442 364 bytes** |
 
-Последняя успешная генерация закончилась за **73.70 s**, peak RSS **6741 MiB**.
+Последняя успешная генерация закончилась за **76.26 s**, peak RSS **6777 MiB**.
 `/usr/bin/time` в системе отсутствует, поэтому пик RSS измерен через
 `resource.getrusage(RUSAGE_CHILDREN)` для дочернего процесса генерации.
 Повторная генерация на тех же исходниках дала те же md5 для `src/parser.c`
@@ -65,7 +65,8 @@
 - /tmp/jai-sdk-validation-5b.txt — текущий полный SDK scan, 718 файлов, 101 с ошибками (регрессий нет).
 - /tmp/jay-paths.txt — список файлов проекта Jay, 225 файлов.
 - /tmp/jay-before.txt — Jay scan до поддержки @notes (162 чистых).
-- /tmp/jai-sdk-validation-8.txt — текущий полный SDK scan, 718 файлов, 95 с ошибками.
+- /tmp/jai-sdk-validation-10e.txt — текущий полный SDK scan, 718 файлов, 86 с ошибками.
+- /tmp/jay-10.txt — текущий Jay scan, 190 файлов, 34 с ошибками.
 - /tmp/jay-real-paths.txt — 190 файлов Jay без сгенерированных `.build`-фрагментов.
 - /tmp/jay-8.txt — текущий Jay scan, 190 файлов, 34 с ошибками.
 
@@ -232,6 +233,32 @@ nvim-treesitter, exit code при этом 0.
 - `SINGLE_KEYWORD_MODIFIERS` — общий список однотокенных модификаторов для
   `_modifier` и `modified_block_statement`; перестановка его в `_modifier`
   уменьшила автомат на 770 states.
+
+### 4.8. Discard-метки в списке целей
+
+Две разные синтаксические формы, обе разобраны и покрыты
+`test/corpus/discard-targets.txt`:
+
+1. Declaration-список (`:=`/`::`) с меткой `=`:
+   `line_info, success= := decode(...)`, `a, b= := g()`,
+   `success, tbdv3, complete=, lexer= := parse_yaml(...)`.
+   Правится вместе с scanner: `parse --debug` показал, что первое имя уходило
+   как `multi_assignment_identifier`; теперь scanner продолжает читать список,
+   если маркер ведёт к связке, а в `declaration_rule` имя списка может быть
+   и обычным `identifier`.
+2. Assignment-список (`=`) с меткой `:`:
+   `success:, view_matrix = f();`, `found, state_string:, line = f();`,
+   `full_name:, success = f();`, `success:, new_library.elf = f();`
+   (цель — member path). В scanner `name:` с запятой — маркер, а не связка;
+   в `multi_assignment` цель может нести `:` — и в первом варианте
+   (простой список имён), и во втором (произвольные lvalues).
+
+Что осознанно не поддержано: смешивание меток `:` и `=` в одном
+`:=`-списке (`a:, b= := g()`). Реальных примеров нет, форма синтетическая;
+не добавлять без подтверждённого примера.
+
+`parse --debug` перед правкой scanner обязателен: без него не видно, где
+проблема — в токене или в правиле.
 
 ## 5. Что осталось исправить — приоритеты
 
@@ -683,37 +710,33 @@ CLI может завершиться с exit code 0, даже если в де�
 ## 8. Рекомендуемый следующий шаг
 
 Закрыты: Приоритеты 1, 1b, 2, 4 (частично), 7, @notes, `push_context`,
-`#system_library`, block-модификаторы. Последняя контрольная точка:
-623/718 в SDK, 156/190 в проекте Jay (без `.build`), corpus 76/76,
-STATE_COUNT 16 082, parser.c 61.28 MB.
+`#system_library`, block-модификаторы, discard-метки. Последняя контрольная
+точка: 632/718 в SDK (88.0%), 156/190 в проекте Jay (82.1%), corpus 82/82,
+STATE_COUNT 16 192, parser.c 61.64 MB.
 
-Остаток по группам (`/tmp/jai-sdk-validation-8.txt`, `/tmp/jay-8.txt`):
+Остаток по группам (`/tmp/jai-sdk-validation-10e.txt`, `/tmp/jay-10.txt`):
 
-1. Discard-метки в списке целей: `success:, view_matrix = f();`,
-   `found, state_string:, line = split(...)`, `line_info, success= := f();`
-   (9 файлов SDK). Scanner уже отдаёт `DECLARATION_IDENTIFIER` на `name:`,
-   поэтому нужна правка declaration_rule/multi_assignment, а не scanner.
-2. `#insert` (6 SDK + 2 Jay): `#insert #run () -> string {`, remapping
+1. `#insert` (6 SDK + 2 Jay): `#insert #run () -> string {`, remapping
    `#insert(break = break arch, remove = #assert(false)) body;`.
-3. Пары модификаторов у процедуры: `#expand #no_debug { ... }`
-   (4 файла). Упирается в reduce/reduce между `_modifier`,
+2. Пары модификаторов у процедуры: `#expand #no_debug { ... }` (4 файла).
+   Упирается в reduce/reduce между `_modifier`,
    `_procedure_literal_modifier` и `_procedure_prototype_modifier` —
-   нужно свести их к одному правилу, а не перебирать приоритеты.
-4. Note-аргументы с селекторами ObjC: `@selector(a:b:)` (3 файла).
+   свести их к одному правилу, приоритетами не лечить.
+3. Note-аргументы с селекторами ObjC: `@selector(a:b:)` (3 файла).
+4. `#module_parameters` (4 SDK + 2 Jay) — проверить каждую форму отдельно.
 5. Возвращаемый процедурный тип с `#c_call`: `-> ((a: s32) -> void #c_call)`
    (Приоритет 6, POSIX/Metal bindings).
 6. Backtick-имена в выражениях: `` `min_self_time `` (2 файла).
 7. Арифметика в границах range у `for`: `for i: a+1..b-1 stmt`
    (3 файла) — парсер заканчивает iterable на первом имени.
-8. Jay-специфичное: `new_entity = (components: ..Any) -> Entity { ... }`
-   (procedure literal справа от assignment), `#import` в package.jai,
-   `#assert cond "msg"` в некоторых контекстах.
+8. Jay-специфичное: `new_entity = (components: ..Any) -> Entity { ... }`,
+   `#import` в package.jai, `#assert cond "msg"` в части контекстов.
 
 Перед каждой новой серией: `pgrep -af '[t]ree-sitter (generate|test|parse)'`,
-потом одна генерация, `tree-sitter test --rebuild` (норма — 76/76), SDK scan
+потом одна генерация, `tree-sitter test --rebuild` (норма — 82/82), SDK scan
 по `/tmp/jai-sdk-paths-current.txt` и Jay scan по `/tmp/jay-real-paths.txt`,
-сравнение против 623/718 и 156/190.
+сравнение против 632/718 и 156/190.
 
-**Текущая задача не завершена:** 101 из 718 файлов SDK и 54 из 225 файлов Jay
+**Текущая задача не завершена:** 86 из 718 файлов SDK и 34 из 190 файлов Jay
 ещё содержат ошибки разбора. Не сообщай о готовности языка, пока эти ошибки
 не классифицированы и не проверены.
