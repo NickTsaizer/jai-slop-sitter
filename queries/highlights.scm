@@ -304,10 +304,17 @@
 
 ; ------------------------------------------------------------------- operators
 
+; Binding operators. `::` and `:=` declare a name, `:` binds a type to it, and
+; the `=` of `x: T = v` initialises it. They are one construct, so they share
+; one capture. Same for the `x : = v` form.
 [
-  "="
   "::"
   ":="
+  ":"
+] @operator
+
+[
+  "="
   "+"
   "-"
   "*"
@@ -352,6 +359,12 @@
   "$$"
 ] @operator
 
+; `*` that marks a pointer type is not multiplication. This is the capture
+; nvim-treesitter uses for pointer declarators in C. It must stay after the
+; operator list so it wins for the star inside `pointer_expression`.
+(pointer_expression
+  "*" @punctuation.special)
+
 ; ------------------------------------------------------------------ punctuation
 
 [
@@ -367,7 +380,6 @@
   "."
   ","
   ";"
-  ":"
   "`"
   "@"
   ",,"
