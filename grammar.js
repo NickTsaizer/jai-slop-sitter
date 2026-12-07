@@ -23,8 +23,8 @@
 
 // Shared by `declaration` and `block_declaration`: they differ only in which
 // binding can follow the name list.
-function declaration_rule($, binding, include_suffix = true) {
-  const rules = [
+function declaration_rule($, binding) {
+  return seq(
     repeat($._declaration_prefix),
     optional(choice('$$', '$')),
     field('name', alias($.declaration_identifier, $.identifier)),
@@ -36,9 +36,8 @@ function declaration_rule($, binding, include_suffix = true) {
       optional('='),
     )),
     field('binding', binding),
-  ];
-  if (include_suffix) rules.push(repeat($._declaration_suffix));
-  return seq(...rules);
+    repeat($._declaration_suffix),
+  );
 }
 
 const PREC = {
@@ -546,13 +545,16 @@ module.exports = grammar({
     // Jai directives. Each one is its own rule with a literal name, so the
     // lexer never has to guess which directive a `#word` is and no directive
     // node is shared between unrelated positions.
+    // `#insert body`, `#insert,scope(s) body`, and the macro form
+    // `#insert -> string { ... }`, which returns generated code as a block.
     insert_statement: $ => prec.right(seq(
       '#insert',
       repeat(choice(
         seq(',', field('modifier', 'file')),
         seq(',', field('modifier', 'scope'), $.parenthesized_list),
       )),
-      field('value', $._expression),
+      optional(field('returns', $.procedure_return_type)),
+      field('value', choice($.block, $._expression)),
     )),
 
     run_statement: $ => prec.right(seq(
@@ -1018,6 +1020,9 @@ module.exports = grammar({
       $.assignment,
       $.multi_assignment,
       $.if_statement,
+      // A struct body may generate members: `#insert #run generate_assignments(...);`
+      // and the `#insert -> string { ... }` form that returns them.
+      $.insert_statement,
       ';',
     )),
 

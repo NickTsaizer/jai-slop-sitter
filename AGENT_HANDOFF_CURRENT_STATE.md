@@ -21,19 +21,19 @@
 | Node.js | v26.14.0 |
 | GCC | 16.2.1 |
 | Tree-sitter corpus | **71/71 проходят** |
-| Jai SDK | **615/718 файлов без ERROR/MISSING** |
-| SDK-файлы с ошибками | **103** |
-| Чистые файлы в SDK | **85.7%** |
-| Parser STATE_COUNT | **16 339** |
-| Parser LARGE_STATE_COUNT | **12 137** |
+| Jai SDK | **617/718 файлов без ERROR/MISSING** |
+| SDK-файлы с ошибками | **101** |
+| Чистые файлы в SDK | **85.9%** |
+| Parser STATE_COUNT | **16 791** |
+| Parser LARGE_STATE_COUNT | **12 517** |
 | Parser SYMBOL_COUNT | **349** |
-| src/parser.c | **62 096 832 bytes** |
+| src/parser.c | **63 986 575 bytes** |
 | src/scanner.c | **13 090 bytes** |
-| grammar.js | **36 371 bytes** |
-| src/grammar.json | **168 734 bytes** |
-| src/node-types.json | **432 236 bytes** |
+| grammar.js | **36 692 bytes** |
+| src/grammar.json | **169 446 bytes** |
+| src/node-types.json | **432 605 bytes** |
 
-Последняя успешная генерация закончилась за **82.28 s**, peak RSS **7078 MiB**.
+Последняя успешная генерация закончилась за **81.97 s**, peak RSS **7234 MiB**.
 `/usr/bin/time` в системе отсутствует, поэтому пик RSS измерен через
 `resource.getrusage(RUSAGE_CHILDREN)` для дочернего процесса генерации.
 Повторная генерация на тех же исходниках дала те же md5 для `src/parser.c`
@@ -48,8 +48,8 @@
 
 Последний SDK-прогон:
 
-    parsed=718 failed=103 clean=615
-    failure dirs: modules=84, examples=10, how_to=9
+    parsed=718 failed=101 clean=617
+    failure dirs: modules=82, examples=10, how_to=9
 
 **Активных процессов** tree-sitter generate/test/parse не было при последней проверке 2026-12-07. Перед новой генерацией проверь это снова.
 
@@ -61,14 +61,15 @@
 - /tmp/jai-sdk-validation-p1.txt — предыдущий полный SDK scan, 718 файлов, 140 с ошибками.
 - /tmp/jai-sdk-validation-1b.txt — предыдущий полный SDK scan, 718 файлов, 138 с ошибками.
 - /tmp/jai-sdk-validation-2e.txt — предыдущий полный SDK scan, 718 файлов, 111 с ошибками.
-- /tmp/jai-sdk-validation-3.txt — текущий полный SDK scan, 718 файлов, 103 с ошибками.
+- /tmp/jai-sdk-validation-3.txt — предыдущий полный SDK scan, 718 файлов, 103 с ошибками.
+- /tmp/jai-sdk-validation-4.txt — текущий полный SDK scan, 718 файлов, 101 с ошибками.
 
 Предыдущие результаты для сравнения:
 - /tmp/jai-sdk-validation-block-forms.txt: 565 чистых из 718.
 - /tmp/jai-sdk-validation-expressions.txt: 540 чистых из 718.
 - Предшествующий этап: 502 чистых из 718.
 
-Текущий результат — лучший из этих последовательных контрольных точек: 615/718.
+Текущий результат — лучший из этих последовательных контрольных точек: 617/718.
 
 ## 3. Git-состояние и изменённые файлы
 
@@ -416,7 +417,26 @@ SDK использует такие сигнатуры:
 
 Не ломать parse обычных верхнеуровневых declarations после directive.
 
-### Приоритет 4 — #insert с remapping и return type
+### Приоритет 4 — #insert с remapping и return type — сделано частично
+
+Поддержано:
+- `#insert -> string { ... }` — optional `field('returns', $.procedure_return_type)`
+  и `choice($.block, $._expression)` вместо только `_expression`;
+- `#insert` как член struct body (раньше `_field_member` его не содержал):
+  `#insert #run generate_assignments("floats", N);`,
+  `#insert -> string { ... }` внутри struct. Починены modules/Command_Line.jai
+  и modules/Soa.jai, у how_to/600_insert.jai ошибка переехала с 104 на 393.
+
+Не поддержано: remapping list `#insert,scope(body_scope) (remove=#assert(false),
+break=break slot) body;` (modules/Bit_Array.jai, modules/Bucket_Array.jai).
+Проверено на пробе: элементы списка — это код (`#assert(...)`,
+`break slot`), а не выражения, и `_list_item` их не принимает. Кроме того,
+`(...)` после scope конфликтует с value-выражением того же вида: все
+встреченные случаи идут после `,scope(...)`, но грамматике нужен отдельный
+rule для remapping-item с кодом справа. Без этого не добавлять.
+
+Цена правки: 16 791 states (+452), parser.c 63 986 575 bytes, 81.97 s, peak RSS
+7234 MiB. Corpus 71/71, SDK 617/718, регрессий 0.
 
 Поддерживается базовая форма и ,scope(...), но остаются реальные варианты:
 
@@ -499,7 +519,7 @@ SDK использует postfix notes после закрывающей ско�
 - nested procedure signatures;
 - отдельные необычные foreign declarations.
 
-Не нужно пытаться закрыть все 103 файла за одну правку. Сгруппируй ошибки по одной языковой конструкции, возьми 2–4 представительных SDK-примера, добавь минимальный corpus, исправь rule, после чего снова проверь весь corpus.
+Не нужно пытаться закрыть все 101 файл за одну правку. Сгруппируй ошибки по одной языковой конструкции, возьми 2–4 представительных SDK-примера, добавь минимальный corpus, исправь rule, после чего снова проверь весь corpus.
 
 ## 6. Точная процедура работы
 
@@ -591,7 +611,7 @@ CLI может завершиться с exit code 0, даже если в де�
     failed = [line for line in parsed if re.search(r"ERROR|MISSING", line)]
     print(f"parsed={len(parsed)} failed={len(failed)} clean={len(parsed)-len(failed)}")
 
-Сравни результат с текущим 615/718. Если число clean выросло, выясни, какие каталоги/файлы улучшились и не появились ли новые регрессии на ранее чистых примерах.
+Сравни результат с текущим 617/718. Если число clean выросло, выясни, какие каталоги/файлы улучшились и не появились ли новые регрессии на ранее чистых примерах.
 
 ### Шаг 7. Проверь выходные артефакты
 
@@ -617,22 +637,23 @@ CLI может завершиться с exit code 0, даже если в де�
 
 ## 8. Рекомендуемый следующий шаг
 
-Приоритеты 1, 1b, 2 и суффиксы у block_declaration закрыты; последняя
-контрольная точка — 615/718 чистых файлов, corpus 71/71, STATE_COUNT 16 339,
-peak RSS 7078 MiB, parser.c 62.1 MB.
+Приоритеты 1, 1b, 2 и суффиксы у block_declaration закрыты, Приоритет 4 закрыт
+частично; последняя контрольная точка — 617/718 чистых файлов, corpus 71/71,
+STATE_COUNT 16 791, peak RSS 7234 MiB, parser.c 64.0 MB.
 
 Самые крупные оставшиеся группы (по первому токену ошибочной строки в
-/tmp/jai-sdk-validation-3.txt):
+/tmp/jai-sdk-validation-4.txt):
 - многоцелевые присваивания с discard-метками — `success:, view_matrix = f();`,
   `line_info, success= := f();` (~12 файлов);
-- `#insert` с remapping и возвращаемым типом (11 файлов, Приоритет 4);
+- `#insert,scope(...) (remapping) body;` (2 файла, Приоритет 4): нужен отдельный
+  remapping-item, где справа код, а не выражение;
 - `#module_parameters` с телом (4 файла, Приоритет 3);
 - возвращаемый процедурный тип в двойных скобках с `#c_call` (Приоритет 6);
-- `#no_aoc { ... }` как block modifier (Приоритет 5).
+- `#no_aoc { ... }` как block modifier и `#expand #no_debug` (Приоритет 5).
 
 Перед каждой новой серией: pgrep -af '[t]ree-sitter (generate|test|parse)',
 потом одна генерация, tree-sitter test --rebuild (норма — 71/71) и SDK scan
-по /tmp/jai-sdk-paths-current.txt с сравнением против 615/718.
+по /tmp/jai-sdk-paths-current.txt с сравнением против 617/718.
 
-**Текущая задача не завершена:** 103 из 718 файлов SDK ещё содержат ошибки разбора.
+**Текущая задача не завершена:** 101 из 718 файлов SDK ещё содержат ошибки разбора.
 Не сообщай о готовности языка, пока эти ошибки не классифицированы и не проверены.
