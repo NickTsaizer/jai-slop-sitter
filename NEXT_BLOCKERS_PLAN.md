@@ -223,6 +223,48 @@ frexp :: (x: float64) -> (result: float64, pow2: s32) {
 
 Перед изменением assert rule получить точную failing source line и отдельный minimal probe. Не расширять assert_statement на общую expression grammar.
 
+
+## Результаты прогонов (2026-12-07)
+
+### 1. Локальный анонимный union — принято
+
+`_block_body` получил `$.struct_definition`. Corpus: 84/84 (+2 кейса).
+SDK 659 → 661 (Math/cephes.jai, Math/module.jai), Jay 161 → 163,
+регрессий 0. STATE_COUNT 18 389 → 18 391, parser.c 71.40 → 71.42 MB,
+генерация 105 s. Коммит: «Accept a local aggregate definition as a statement».
+
+### 2. Procedure types и #c_call — заблокировано, три варианта отклонены
+
+- Расширить обязательный модификатор прототипа до `$.procedure_modifier`
+  (`f :: () -> void #c_call;` парсится): **8 регрессий**
+  (Bindings_Generator/tests/{linux,macos,windows}, Gamepad/macos,
+  ImGui/unix, Input/macos, Objective_C/cocoa, Runtime_Support),
+  1 исправление. Отклонено.
+- То же, но только `'#c_call'`: 4 регрессии (Gamepad/macos, Input/macos,
+  Objective_C/cocoa, Runtime_Support) и падение corpus-теста
+  «multiple procedure modifiers before body». Отклонено.
+- `$.procedure_type` в value-слотах `_list_item` и `procedure_return_item`
+  (для `-> ((x: s32) -> void #c_call)`): unresolved conflict
+  `_procedure_literal_modifier_repeat1` против `procedure_type_repeat1`
+  после `( params )`. Вариант с `seq('(', $.procedure_type, ')')` даёт тот же
+  конфликт. Отклонено.
+
+Причина: прототип и procedure_type различаются только джойном
+`(params) [-> returns] [modifiers]`, и любой новый путь делает их
+неразличимыми после `(params)`.
+
+### 5. for-ranges — локальная форма не помогла
+
+`_for_range` + `_for_endpoint` (number, identifier, postfix, binary,
+unary, parenthesized) вместо `$._expression` в iterable: генерация прошла,
+STATE_COUNT 18 389 → 18 500, но `for i: index+1..args.count-1 stmt` всё ещё
+ERROR/MISSING, а `for : x` (expansion) сломался. Отклонено.
+
+Вывод: конфликт не в отсутствии отдельного правила, а в границе
+iterable/body — нужен другой подход (например, явный terminator или
+разбор того, почему reduce после первого имени выигрывает), а не ещё одна
+форма диапазона.
+
 ## Рекомендуемая последовательность
 
 1. _float64 / local anonymous union — небольшое изолированное изменение.
