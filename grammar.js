@@ -40,6 +40,25 @@ function declaration_rule($, binding) {
   );
 }
 
+// Modifiers that are exactly one keyword. They are shared by `_modifier` and
+// by the rules that let a statement or a procedure list repeat them.
+const SINGLE_KEYWORD_MODIFIERS = [
+  '#cpp_method',
+  '#no_reset',
+  '#no_padding',
+  '#no_call',
+  '#cpp_return_type_is_non_pod',
+  '#entry_point',
+  '#symmetric',
+  '#expand',
+  '#no_debug',
+  '#dump',
+  '#no_abc',
+  '#type_info_none',
+  '#type_info_no_size_complaint',
+  '#type_info_procedures_are_void_pointers',
+];
+
 const PREC = {
   IFX: 1,
   RANGE: 2,
@@ -170,6 +189,7 @@ module.exports = grammar({
       $.add_context_statement,
       $.asm_statement,
       $.backticked_statement,
+      $.modified_block_statement,
     )),
 
     _simple_body: $ => prec(1, choice(
@@ -283,24 +303,11 @@ module.exports = grammar({
       seq('#program_export', optional(field('export_name', $.string))),
       seq('#deprecated', optional(field('message', $.string))),
       $.foreign_modifier,
-      '#cpp_method',
-      '#no_reset',
-      '#no_padding',
-      '#no_call',
-      '#cpp_return_type_is_non_pod',
-      '#entry_point',
-      '#symmetric',
-      '#expand',
-      '#no_debug',
+      ...SINGLE_KEYWORD_MODIFIERS,
       $.compile_time_directive,
       $.compiler_modifier,
       $.intrinsic_modifier,
-      '#dump',
-      '#no_abc',
       $.elsewhere_modifier,
-      '#type_info_none',
-      '#type_info_no_size_complaint',
-      '#type_info_procedures_are_void_pointers',
     )),
 
     procedure_modifier: _ => choice(
@@ -562,6 +569,13 @@ module.exports = grammar({
     ),
 
     // Macro-generated code can be backticked: `it := 1;`
+    // A block modifier that opens a block: `#no_aoc { ... }`, `#expand { ... }`,
+    // `if cond #no_aoc { ... }`.
+    modified_block_statement: $ => seq(
+      choice($.procedure_modifier, ...SINGLE_KEYWORD_MODIFIERS),
+      field('body', $.block),
+    ),
+
     backticked_statement: $ => seq('`', $._statement),
 
     // ------------------------------------------------------------------- directives
@@ -664,6 +678,7 @@ module.exports = grammar({
       $.caller_location_directive,
       $.caller_code_directive,
       $.procedure_name_directive,
+      $.system_library_directive,
       $.scope_directive,
       $.exists_directive,
       $.type_directive,
@@ -689,6 +704,7 @@ module.exports = grammar({
       optional($.parenthesized_list),
     )),
     location_directive: $ => prec.right(seq('#location', optional($.parenthesized_list))),
+    system_library_directive: $ => seq('#system_library', field('library', $.string)),
     filepath_directive: _ => '#filepath',
     exists_directive: $ => seq('#exists', field('value', $._expression)),
 
