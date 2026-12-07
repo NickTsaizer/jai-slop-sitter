@@ -21,18 +21,18 @@
 | Node.js | v26.14.0 |
 | GCC | 16.2.1 |
 | Tree-sitter corpus | **82/82 проходят** |
-| Jai SDK | **647/718 файлов без ERROR/MISSING (90.1%)** |
+| Jai SDK | **650/718 файлов без ERROR/MISSING (90.5%)** |
 | Проект Jay (без `.build`) | **157/190 файлов чисто (82.6%)** |
-| Parser STATE_COUNT | **16 512** |
-| Parser LARGE_STATE_COUNT | **12 082** |
-| Parser SYMBOL_COUNT | **355** |
-| src/parser.c | **63 393 388 bytes** |
+| Parser STATE_COUNT | **16 522** |
+| Parser LARGE_STATE_COUNT | **12 088** |
+| Parser SYMBOL_COUNT | **356** |
+| src/parser.c | **63 434 153 bytes** |
 | src/scanner.c | **14 144 bytes** |
-| grammar.js | **40 306 bytes** |
+| grammar.js | **40 762 bytes** |
 | src/grammar.json | **184 920 bytes** |
 | src/node-types.json | **449 671 bytes** |
 
-Последняя успешная генерация закончилась за **71.25 s**, peak RSS **7022 MiB**.
+Последняя успешная генерация закончилась за **72.76 s**, peak RSS **7025 MiB**.
 `/usr/bin/time` в системе отсутствует, поэтому пик RSS измерен через
 `resource.getrusage(RUSAGE_CHILDREN)` для дочернего процесса генерации.
 Повторная генерация на тех же исходниках дала те же md5 для `src/parser.c`
@@ -709,8 +709,8 @@ CLI может завершиться с exit code 0, даже если в де�
 
 ## 8. Рекомендуемый следующий шаг
 
-Последняя контрольная точка: 647/718 в SDK (90.1%), 157/190 в проекте Jay,
-corpus 82/82, STATE_COUNT 16 512, parser.c 63.39 MB.
+Последняя контрольная точка: 650/718 в SDK (90.5%), 157/190 в проекте Jay,
+corpus 82/82, STATE_COUNT 16 522, parser.c 63.43 MB.
 
 Остаток по группам (`/tmp/jai-sdk-validation-13.txt`, `/tmp/jay-13.txt`):
 
@@ -734,6 +734,6 @@ corpus 82/82, STATE_COUNT 16 512, parser.c 63.39 MB.
 по `/tmp/jai-sdk-paths-current.txt` и Jay scan по `/tmp/jay-real-paths.txt`,
 сравнение против 647/718 и 157/190.
 
-**Текущая задача не завершена:** 71 из 718 файлов SDK и 33 из 190 файлов Jay
+**Текущая задача не завершена:** 68 из 718 файлов SDK и 33 из 190 файлов Jay
 ещё содержат ошибки разбора. Не сообщай о готовности языка, пока эти ошибки
 не классифицированы и не проверены.
