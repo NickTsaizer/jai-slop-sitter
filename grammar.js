@@ -209,7 +209,9 @@ module.exports = grammar({
 
     // A declaration whose value ends with `}` -- a struct, an enum or a
     // procedure -- ends its statement on its own, so its `;` is optional.
-    block_declaration: $ => prec.dynamic(100, prec.right(declaration_rule($, $._block_binding, false))),
+    // Trailing modifiers belong to that declaration: `} @NoProfile` and
+    // `} #no_padding;` follow the closing brace of the body they describe.
+    block_declaration: $ => prec.dynamic(100, prec.right(declaration_rule($, $._block_binding))),
 
     _block_binding: $ => seq(
       field('operator', choice('::', ':=')),

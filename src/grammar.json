@@ -478,6 +478,13 @@
                 "type": "SYMBOL",
                 "name": "_block_binding"
               }
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_declaration_suffix"
+              }
             }
           ]
         }
