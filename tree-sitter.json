@@ -1,0 +1,38 @@
+{
+  "grammars": [
+    {
+      "name": "jai",
+      "camelcase": "Jai",
+      "title": "Jai",
+      "scope": "source.jai",
+      "file-types": ["jai"],
+      "highlights": "queries/highlights.scm",
+      "locals": "queries/locals.scm",
+      "folds": "queries/folds.scm",
+      "indents": "queries/indents.scm",
+      "injection-regex": "^jai$",
+      "class-name": "TreeSitterJai"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "Clean-room Jai grammar for tree-sitter",
+    "authors": [
+      {
+        "name": "Nick"
+      }
+    ],
+    "links": {
+      "repository": "https://example.invalid/tree-sitter-jai"
+    }
+  },
+  "bindings": {
+    "c": true,
+    "node": true,
+    "rust": false,
+    "python": false,
+    "swift": false,
+    "go": false
+  }
+}
