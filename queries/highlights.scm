@@ -34,10 +34,6 @@
   (polymorph_variable)
 ] @variable.builtin
 
-; A name in capitals is a constant by convention: `MAX_SIZE`, `_LIMIT`.
-((identifier) @constant
-  (#match? @constant "^_*[A-Z][A-Z0-9_]*$"))
-
 ; -------------------------------------------------------------------- keywords
 
 [
@@ -185,6 +181,14 @@
 
 ; ----------------------------------------------------------------------- types
 
+; The name of a struct, union or enum declaration is a type, not a value.
+(block_declaration
+  name: (identifier) @type.definition
+  value: [
+    (struct_definition)
+    (enum_definition)
+  ])
+
 (declaration
   type: (identifier) @type)
 
@@ -236,7 +240,7 @@
 ; ------------------------------------------------------------------- functions
 
 (block_declaration
-  name: (identifier) @function
+  name: (identifier) @function.definition
   value: [
     (procedure_literal)
     (procedure_prototype)
@@ -252,8 +256,10 @@
 
 ; ------------------------------------------------------------------- variables
 
+; A declaration introduces a name. `@variable.definition` is the capture a theme
+; can style differently from a plain use of the same name.
 (declaration
-  name: (identifier) @variable)
+  name: (identifier) @variable.definition)
 
 (operator_declaration
   operator: (operator_symbol) @operator)
@@ -262,13 +268,18 @@
   name: (identifier) @variable)
 
 (for_statement
-  iterator: (identifier) @variable)
+  iterator: (identifier) @variable.definition)
 
 (for_statement
-  index: (identifier) @variable)
+  index: (identifier) @variable.definition)
 
 (for_statement
-  expansion: (identifier) @variable)
+  expansion: (identifier) @variable.definition)
+
+; A name in capitals is a constant by convention: `MAX_SIZE`, `_LIMIT`.
+; Placed after the declaration rules so it wins for those names.
+((identifier) @constant
+  (#match? @constant "^_*[A-Z][A-Z0-9_]*$"))
 
 (procedure_literal
   parameters: (parenthesized_list name: (identifier) @variable.parameter))
