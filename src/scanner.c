@@ -101,14 +101,21 @@ static bool skip_trivia_inside(TSLexer *lexer) {
   }
 }
 
+// A statement keyword is never the type of a compound literal: `return .{}`
+// returns a shorthand literal, it does not build a literal of type `return`.
+// The same holds for `for` in a loop header.
+static bool is_statement_keyword(const char *text) {
+  return strcmp(text, "for") == 0 || strcmp(text, "return") == 0;
+}
+
 // Jai allows a backslash continuation inside a name: `long\` newline `name`.
 static bool consume_identifier(TSLexer *lexer) {
-  char first[4] = {0};
+  char first[8] = {0};
   unsigned length = 0;
   bool continued = false;
 
   while (is_identifier_char(lexer->lookahead)) {
-    if (length < sizeof(first)) first[length] = (char)lexer->lookahead;
+    if (length < sizeof(first) - 1) first[length] = (char)lexer->lookahead;
     length++;
     lexer->advance(lexer, false);
   }
@@ -124,8 +131,7 @@ static bool consume_identifier(TSLexer *lexer) {
     }
   }
 
-  return !continued && length == 3 &&
-         first[0] == 'f' && first[1] == 'o' && first[2] == 'r';
+  return !continued && is_statement_keyword(first);
 }
 
 static bool consume_literal(TSLexer *lexer, const char *text) {
@@ -300,9 +306,9 @@ static bool scan_name(TSLexer *lexer, const bool *valid_symbols) {
   skip_space(lexer);
   if (!is_identifier_start(lexer->lookahead)) return false;
 
-  bool is_for_keyword = consume_identifier(lexer);
+  bool is_keyword = consume_identifier(lexer);
   lexer->mark_end(lexer);
-  if (is_for_keyword) return false;
+  if (is_keyword) return false;
 
   bool saw_comma = false;
   bool saw_member_path = false;

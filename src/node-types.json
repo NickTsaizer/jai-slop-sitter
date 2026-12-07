@@ -13256,21 +13256,6 @@
     }
   },
   {
-    "type": "procedure_return_tuple",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "procedure_return_item",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
     "type": "procedure_return_type",
     "named": true,
     "fields": {},
@@ -13280,10 +13265,6 @@
       "types": [
         {
           "type": "procedure_return_item",
-          "named": true
-        },
-        {
-          "type": "procedure_return_tuple",
           "named": true
         }
       ]
@@ -19960,11 +19941,11 @@
   },
   {
     "type": "string",
-    "named": false
+    "named": true
   },
   {
     "type": "string",
-    "named": true
+    "named": false
   },
   {
     "type": "struct",

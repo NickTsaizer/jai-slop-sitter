@@ -958,31 +958,28 @@ module.exports = grammar({
       repeat(seq(',', $._list_item)),
     )),
 
+    // One return item, or a comma-separated list of them. A parenthesised
+    // group is not a separate tuple rule: `-> (a: int, b: int)` is one item
+    // whose value is a parenthesised list, and that path already accepts
+    // defaults such as `-> (x: s32, success := true)`.
     procedure_return_type: $ => prec.right(2, seq(
       '->',
-      choice(
-        $.procedure_return_tuple,
-        seq($.procedure_return_item, repeat(seq(',', $.procedure_return_item))),
-      ),
+      $.procedure_return_item,
+      repeat(seq(',', $.procedure_return_item)),
     )),
 
-    procedure_return_tuple: $ => prec(2, seq(
-      '(',
-      optional(seq(
-        $.procedure_return_item,
-        repeat(seq(',', $.procedure_return_item)),
-        optional(','),
-      )),
-      ')',
-    )),
-
+    // `-> bool, info_log: string` is a list of return items. The scanner reads
+    // `bool, info_log:` as a multi-name declaration and reports `bool` as a
+    // declaration identifier, so that token is accepted as an unnamed item
+    // too. The precedence keeps a `:` after a name inside the return list
+    // (`name: #type (a) -> B : C`).
     procedure_return_item: $ => choice(
-      seq(
+      prec.right(3, seq(
         field('name', alias(choice($.named_argument_identifier, $.declaration_identifier), $.identifier)),
         ':',
         field('type', $._expression),
-      ),
-      field('value', $._expression),
+      )),
+      field('value', choice($._expression, alias($.declaration_identifier, $.identifier))),
     ),
 
     _procedure_modifier: $ => $._modifier,

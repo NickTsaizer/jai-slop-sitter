@@ -1,0 +1,204 @@
+==================
+return list with unnamed and named item
+==================
+
+egl_create_context :: (wanted_msaa: s32 = 0) -> EGL_Info, chosen_msaa: s32 {
+    return .{}, false;
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list
+        (identifier)
+        (identifier)
+        (number))
+      (procedure_return_type
+        (procedure_return_item
+          (identifier))
+        (procedure_return_item
+          (identifier)
+          (identifier)))
+      (block
+        (return_statement
+          (struct_literal)
+          (boolean))))))
+
+==================
+return list with three types
+==================
+
+split :: () -> bool, string, int {
+    return false, "", 0;
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list)
+      (procedure_return_type
+        (procedure_return_item
+          (identifier))
+        (procedure_return_item
+          (identifier))
+        (procedure_return_item
+          (identifier)))
+      (block
+        (return_statement
+          (boolean)
+          (string)
+          (number))))))
+
+==================
+return list with all names
+==================
+
+describe :: () -> error: string, description: string {
+    return "a", "b";
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list)
+      (procedure_return_type
+        (procedure_return_item
+          (identifier)
+          (identifier))
+        (procedure_return_item
+          (identifier)
+          (identifier)))
+      (block
+        (return_statement
+          (string)
+          (string))))))
+
+==================
+return list with pointer and array types
+==================
+
+shape :: () -> *void, [4] u8, int {
+    return null, .{}, 0;
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list)
+      (procedure_return_type
+        (procedure_return_item
+          (pointer_expression
+            (identifier)))
+        (procedure_return_item
+          (type_array_expression
+            (number)
+            (identifier)))
+        (procedure_return_item
+          (identifier)))
+      (block
+        (return_statement
+          (null_literal)
+          (struct_literal)
+          (number))))))
+
+==================
+empty tuple return
+==================
+
+nothing :: () -> () {
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list)
+      (procedure_return_type
+        (procedure_return_item
+          (parenthesized_list)))
+      (block))))
+
+==================
+named tuple return in literal and prototype
+==================
+
+callback :: () -> (a: int, b: int) {
+    return 1, 2;
+}
+
+declare :: () -> (int, int) #foreign libc;
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list)
+      (procedure_return_type
+        (procedure_return_item
+          (parenthesized_list
+            (identifier)
+            (identifier)
+            (identifier)
+            (identifier))))
+      (block
+        (return_statement
+          (number)
+          (number)))))
+  (declaration
+    (identifier)
+    (procedure_prototype
+      (parenthesized_list)
+      (procedure_return_type
+        (procedure_return_item
+          (parenthesized_list
+            (identifier)
+            (identifier))))
+      (foreign_modifier
+        (identifier)))))
+
+==================
+return shorthand literal before another value
+==================
+
+pick :: () -> bool {
+    if !true return .{}, false;
+    return false, "", "";
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list)
+      (procedure_return_type
+        (procedure_return_item
+          (identifier)))
+      (block
+        (if_statement
+          (unary_expression
+            (boolean))
+          (return_statement
+            (struct_literal)
+            (boolean)))
+        (return_statement
+          (boolean)
+          (string)
+          (string))))))

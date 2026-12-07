@@ -20,20 +20,20 @@
 | Tree-sitter CLI | 0.25.10 |
 | Node.js | v26.14.0 |
 | GCC | 16.2.1 |
-| Tree-sitter corpus | **64/64 проходят** |
-| Jai SDK | **580/718 файлов без ERROR/MISSING** |
-| SDK-файлы с ошибками | **138** |
-| Чистые файлы в SDK | **80.8%** |
-| Parser STATE_COUNT | **16 101** |
-| Parser LARGE_STATE_COUNT | **11 954** |
-| Parser SYMBOL_COUNT | **350** |
-| src/parser.c | **61 211 984 bytes** |
-| src/scanner.c | **12 821 bytes** |
-| grammar.js | **36 064 bytes** |
-| src/grammar.json | **169 992 bytes** |
-| src/node-types.json | **428 750 bytes** |
+| Tree-sitter corpus | **71/71 проходят** |
+| Jai SDK | **607/718 файлов без ERROR/MISSING** |
+| SDK-файлы с ошибками | **111** |
+| Чистые файлы в SDK | **84.5%** |
+| Parser STATE_COUNT | **16 299** |
+| Parser LARGE_STATE_COUNT | **12 097** |
+| Parser SYMBOL_COUNT | **349** |
+| src/parser.c | **61 878 792 bytes** |
+| src/scanner.c | **13 090 bytes** |
+| grammar.js | **36 229 bytes** |
+| src/grammar.json | **168 550 bytes** |
+| src/node-types.json | **432 236 bytes** |
 
-Последняя успешная генерация закончилась за **79.38 s**, peak RSS **7170 MiB**.
+Последняя успешная генерация закончилась за **75.88 s**, peak RSS **7072 MiB**.
 `/usr/bin/time` в системе отсутствует, поэтому пик RSS измерен через
 `resource.getrusage(RUSAGE_CHILDREN)` для дочернего процесса генерации.
 Повторная генерация на тех же исходниках дала те же md5 для `src/parser.c`
@@ -41,15 +41,15 @@
 
 Последний corpus-прогон:
 
-    Total parses: 64
-    successful parses: 64
+    Total parses: 71
+    successful parses: 71
     failed parses: 0
     success percentage: 100.00%
 
 Последний SDK-прогон:
 
-    parsed=718 failed=138 clean=580
-    failure dirs: modules=117, examples=11, how_to=10
+    parsed=718 failed=111 clean=607
+    failure dirs: modules=92, examples=10, how_to=9
 
 **Активных процессов** tree-sitter generate/test/parse не было при последней проверке 2026-12-07. Перед новой генерацией проверь это снова.
 
@@ -59,14 +59,15 @@
 - /tmp/jai-sdk-validation-block-forms.txt — предыдущий полный SDK scan, 718 файлов, 153 с ошибками.
 - /tmp/jai-sdk-paths-current.txt — список файлов, использованный для SDK scan.
 - /tmp/jai-sdk-validation-p1.txt — предыдущий полный SDK scan, 718 файлов, 140 с ошибками.
-- /tmp/jai-sdk-validation-1b.txt — текущий полный SDK scan, 718 файлов, 138 с ошибками.
+- /tmp/jai-sdk-validation-1b.txt — предыдущий полный SDK scan, 718 файлов, 138 с ошибками.
+- /tmp/jai-sdk-validation-2e.txt — текущий полный SDK scan, 718 файлов, 111 с ошибками.
 
 Предыдущие результаты для сравнения:
 - /tmp/jai-sdk-validation-block-forms.txt: 565 чистых из 718.
 - /tmp/jai-sdk-validation-expressions.txt: 540 чистых из 718.
 - Предшествующий этап: 502 чистых из 718.
 
-Текущий результат — лучший из этих последовательных контрольных точек: 580/718.
+Текущий результат — лучший из этих последовательных контрольных точек: 607/718.
 
 ## 3. Git-состояние и изменённые файлы
 
@@ -74,15 +75,17 @@
 
     ## main
 
-Коммит 7b24d7b содержит grammar/scanner/queries/corpus на момент 62/62 и 578/718.
-Изменения Приоритета 1b (code_declaration) идут следующим коммитом.
+Коммит 7b24d7b содержит grammar/scanner/queries/corpus на момент 62/62 и 578/718,
+коммит 56df708 — code_declaration (64/64 и 580/718). Изменения Приоритета 2
+(return lists) идут следующим коммитом.
 
-В test/ сейчас находятся шесть corpus-файлов:
+В test/ сейчас находятся семь corpus-файлов:
 - test/corpus/code-directive.txt
 - test/corpus/compound-features.txt
 - test/corpus/directives.txt
 - test/corpus/heredoc.txt
 - test/corpus/ifx.txt
+- test/corpus/return-lists.txt
 - test/corpus/using-overlay-as.txt
 
 Также есть четыре fixture-файла для heredoc в test/fixtures/.
@@ -343,7 +346,32 @@ declaration (:=/::), а assignment-подобная форма; добавляй
 отдельным corpus case после подтверждения конкретной ошибки текущим parser.
 
 
-### Приоритет 2 — множественные return types и return values
+### Приоритет 2 — множественные return types и return values — сделано
+
+Результат:
+- `procedure_return_item` принимает значение в виде `alias($.declaration_identifier,
+  $.identifier)`: scanner читает `bool, info_log:` как multi-name declaration
+  и отдаёт `bool` как declaration identifier, теперь этот токен допустим как
+  безымянный элемент списка;
+- именованный элемент получил `prec.right(3)`, чтобы `:` после имени осталось
+  внутри return list (`name: #type (a) -> B : C`);
+- узел `procedure_return_tuple` удалён. Он дублировал путь
+  `procedure_return_item → parenthesized_list` и давал разную форму AST для
+  одинакового синтаксиса: `-> (a: int, b: int)` мог быть и tuple, и item
+  с parenthesized_list. Теперь форма одна, а `:=`/`=` defaults внутри скобок
+  работают через `_list_item`;
+- scanner перестал считать `return` типом compound literal: без этого
+  `return .{}, false;` разбирался как `struct_literal` с типом `return`.
+  Список statement-keyword расширяем в одном месте: `is_statement_keyword`.
+
+Цена: 16 299 states (было 16 101), parser.c 61 878 792 bytes, 75.88 s, peak RSS
+7072 MiB. Corpus 71/71, SDK 607/718, регрессий 0 (проверено против 578/718).
+
+Тесты: `test/corpus/return-lists.txt` (7 кейсов).
+
+Осталось из этой группы (переходит в Приоритет 6): возвращаемый процедурный тип
+в двойных скобках — `-> ((unknown0: s32) -> void #c_call) #foreign libc;`
+(modules/POSIX/bindings/linux/base.jai).
 
 SDK использует такие сигнатуры:
 
@@ -456,7 +484,7 @@ SDK использует postfix notes после закрывающей ско�
 - nested procedure signatures;
 - отдельные необычные foreign declarations.
 
-Не нужно пытаться закрыть все 138 файлов за одну правку. Сгруппируй ошибки по одной языковой конструкции, возьми 2–4 представительных SDK-примера, добавь минимальный corpus, исправь rule, после чего снова проверь весь corpus.
+Не нужно пытаться закрыть все 111 файлов за одну правку. Сгруппируй ошибки по одной языковой конструкции, возьми 2–4 представительных SDK-примера, добавь минимальный corpus, исправь rule, после чего снова проверь весь corpus.
 
 ## 6. Точная процедура работы
 
@@ -520,7 +548,7 @@ SDK использует postfix notes после закрывающей ско�
 
     tree-sitter test --rebuild
 
-Норма на текущей точке — **62/62**.
+Норма на текущей точке — **71/71**.
 
 Когда test падает:
 1. выясни, есть ли ERROR/MISSING в фактическом дереве;
@@ -548,7 +576,7 @@ CLI может завершиться с exit code 0, даже если в де�
     failed = [line for line in parsed if re.search(r"ERROR|MISSING", line)]
     print(f"parsed={len(parsed)} failed={len(failed)} clean={len(parsed)-len(failed)}")
 
-Сравни результат с текущим 578/718. Если число clean выросло, выясни, какие каталоги/файлы улучшились и не появились ли новые регрессии на ранее чистых примерах.
+Сравни результат с текущим 607/718. Если число clean выросло, выясни, какие каталоги/файлы улучшились и не появились ли новые регрессии на ранее чистых примерах.
 
 ### Шаг 7. Проверь выходные артефакты
 
@@ -568,25 +596,28 @@ CLI может завершиться с exit code 0, даже если в де�
 3. **Не смешивай AST-only diff и синтаксическую ошибку.** Они требуют разных действий.
 4. **Не расширяй общее _expression**, пока не проверил, не создаст ли это новый путь для block/procedure ambiguity.
 5. **Не используй глобальный _modifier в каждом месте.** В Jai есть разные контексты modifier: procedure, prototype, loop, aggregate, block.
-6. **Проверяй реальный SDK после каждого концептуального изменения.** Успешные 64 corpus cases не означают, что покрыт весь язык.
+6. **Проверяй реальный SDK после каждого концептуального изменения.** Успешные 71 corpus cases не означают, что покрыт весь язык.
 7. **Сохраняй benchmark и контрольные числа.** Для новой версии сравнивай генерацию и SDK scan на одном и том же списке файлов.
 8. Не меняй scanner без отдельных тестов на whitespace, comments, lookahead, mark_end, token boundaries и serialization.
 
 ## 8. Рекомендуемый следующий шаг
 
-Приоритет 1 (using/#as/#overlay) и Приоритет 1b (`code_declaration`) закрыты;
-последняя контрольная точка — 580/718 чистых файлов, corpus 64/64,
-STATE_COUNT 16 101, peak RSS 7170 MiB, parser.c 61.2 MB.
+Приоритеты 1, 1b и 2 закрыты; последняя контрольная точка — 607/718 чистых
+файлов, corpus 71/71, STATE_COUNT 16 299, peak RSS 7072 MiB, parser.c 61.9 MB.
 
-Следующая задача — named multi-return (Приоритет 2): сигнатуры вида
--> bool, info_log: string. Перед изменением procedure_return_type собери
-2–4 реальных примера через rg, проверь tree-sitter parse --debug на
-минимальной пробе и добавь corpus cases из списка Приоритета 2. Не заменяй
-procedure_return_type общим return_type.
+Следующая задача — Приоритет 6 (procedure types и #c_call): возвращаемый
+процедурный тип в двойных скобках `-> ((unknown0: s32) -> void #c_call)`
+и `() -> () #c_call`. Именно эти формы держат
+modules/POSIX/bindings/*, `modules/Android/module.jai` и другие bindings-файлы.
+Собери 2–4 реальных примера через rg, добавь corpus cases из списка Приоритета 6,
+потом проверяй corpus и полный SDK scan.
+
+Альтернатива, если хочется быстрых файлов: Приоритет 3 (#module_parameters
+с телом) — група ошибок в модулях, локализуется в одном правиле.
 
 Перед каждой новой серией: pgrep -af '[t]ree-sitter (generate|test|parse)',
-потом одна генерация, tree-sitter test --rebuild (норма — 62/62) и SDK scan
-по /tmp/jai-sdk-paths-current.txt с сравнением против 578/718.
+потом одна генерация, tree-sitter test --rebuild (норма — 71/71) и SDK scan
+по /tmp/jai-sdk-paths-current.txt с сравнением против 607/718.
 
-**Текущая задача не завершена:** 140 из 718 файлов SDK ещё содержат ошибки разбора.
+**Текущая задача не завершена:** 111 из 718 файлов SDK ещё содержат ошибки разбора.
 Не сообщай о готовности языка, пока эти ошибки не классифицированы и не проверены.
