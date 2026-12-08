@@ -12513,6 +12513,16 @@
           }
         ]
       },
+      "operator": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "operator_symbol",
+            "named": true
+          }
+        ]
+      },
       "type": {
         "multiple": false,
         "required": false,

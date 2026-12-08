@@ -1259,6 +1259,8 @@ module.exports = grammar({
     // Four separate copies made the GLR automaton split at every name.
     postfix_expression: $ => prec.left(PREC.POSTFIX, choice(
       seq(field('object', $._expression), '.', field('member', $.identifier)),
+      // An operator is a member too: `Basic.operator-`.
+      seq(field('object', $._expression), '.', 'operator', field('operator', $.operator_symbol)),
       seq(field('object', $._expression), '.', '(', field('type', $._expression), ')'),
       // A compound literal whose type is a parenthesised expression:
       // `(*u8).[A, B]`, `(*Model).{x = 1}`.

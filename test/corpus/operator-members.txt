@@ -1,0 +1,28 @@
+==================
+operator as a member
+==================
+
+operator- :: Basic.operator-;
+
+f :: () {
+    x := Basic.operator+;
+}
+
+---
+
+(source_file
+  (operator_declaration
+    operator: (operator_symbol)
+    value: (postfix_expression
+      object: (identifier)
+      operator: (operator_symbol)))
+  (block_declaration
+    name: (identifier)
+    value: (procedure_literal
+      parameters: (parenthesized_list)
+      body: (block
+        (declaration
+          name: (identifier)
+          value: (postfix_expression
+            object: (identifier)
+            operator: (operator_symbol)))))))
