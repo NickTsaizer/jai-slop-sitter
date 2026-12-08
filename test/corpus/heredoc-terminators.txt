@@ -1,0 +1,51 @@
+==================
+heredoc terminator before semicolon
+==================
+
+FOOTER :: #string EOF
+line
+EOF;
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (heredoc)))
+
+==================
+heredoc terminator before comma
+==================
+
+x :: f(#string END
+  body
+END, 2);
+
+---
+
+(source_file
+  (declaration
+    (identifier)
+    (postfix_expression
+      (identifier)
+      (parenthesized_list
+        (heredoc)
+        (number)))))
+
+==================
+heredoc terminator before paren
+==================
+
+x :: f(#string DONE
+  body
+DONE);
+
+---
+
+(source_file
+  (declaration
+    (identifier)
+    (postfix_expression
+      (identifier)
+      (parenthesized_list
+        (heredoc)))))

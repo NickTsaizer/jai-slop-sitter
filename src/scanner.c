@@ -210,8 +210,11 @@ static bool scan_heredoc(TSLexer *lexer) {
     }
 
     if (matched) {
+      // The closing delimiter may also carry the punctuation that ends the
+      // declaration: `FOOTER :: #string EOF` ... `EOF;`.
       int32_t next = lexer->lookahead;
-      if (next == 0 || next == '\n' || next == '\r' || next == ' ' || next == '\t') {
+      if (next == 0 || next == '\n' || next == '\r' || next == ' ' ||
+          next == '\t' || next == ';' || next == ',' || next == ')') {
         lexer->mark_end(lexer);
         return true;
       }
