@@ -816,7 +816,7 @@ module.exports = grammar({
         seq(
           field('parameters', $.parenthesized_list),
           optional(field('returns', $.procedure_return_type)),
-          repeat($.procedure_modifier),
+          repeat(choice($.procedure_modifier, $.foreign_modifier)),
         ),
       ),
     )),

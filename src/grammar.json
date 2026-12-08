@@ -4278,8 +4278,17 @@
                   {
                     "type": "REPEAT",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "procedure_modifier"
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "procedure_modifier"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "foreign_modifier"
+                        }
+                      ]
                     }
                   }
                 ]

@@ -18095,6 +18095,10 @@
       "required": false,
       "types": [
         {
+          "type": "foreign_modifier",
+          "named": true
+        },
+        {
           "type": "procedure_modifier",
           "named": true
         }

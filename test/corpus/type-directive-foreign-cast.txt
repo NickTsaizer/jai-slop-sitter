@@ -1,0 +1,24 @@
+==================
+foreign procedure type in a cast
+==================
+
+gnu_get_libc_version := cast(#type () -> *u8 #foreign) dlsym(libc_handle, "gnu_get_libc_version");
+
+---
+
+(source_file
+  (declaration
+    name: (identifier)
+    value: (cast_expression
+      type: (type_directive
+        parameters: (parenthesized_list)
+        returns: (procedure_return_type
+          (procedure_return_item
+            value: (pointer_expression
+              type: (identifier))))
+        (foreign_modifier))
+      value: (postfix_expression
+        function: (identifier)
+        arguments: (parenthesized_list
+          value: (identifier)
+          value: (string))))))
