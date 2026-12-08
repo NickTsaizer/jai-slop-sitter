@@ -20,23 +20,35 @@
 | Tree-sitter CLI | 0.25.10 |
 | Node.js | v26.14.0 |
 | GCC | 16.2.1 |
-| Tree-sitter corpus | **82/82 проходят** |
-| Jai SDK | **659/718 файлов без ERROR/MISSING (91.8%)** |
-| Проект Jay (без `.build`) | **161/190 файлов чисто (84.7%)** |
-| Parser STATE_COUNT | **18 389** |
-| Parser LARGE_STATE_COUNT | **13 430** |
+| Tree-sitter corpus | **87/87 проходят** |
+| Jai SDK | **666/719 файлов без ERROR/MISSING (92.6%)** |
+| Проект Jay (без `.build`) | **164/190 файлов чисто (86.3%)** |
+| Parser STATE_COUNT | **18 439** |
+| Parser LARGE_STATE_COUNT | **13 472** |
 | Parser SYMBOL_COUNT | **356** |
-| src/parser.c | **71 404 683 bytes** |
+| src/parser.c | **71 665 211 bytes** |
 | src/scanner.c | **14 144 bytes** |
-| grammar.js | **41 354 bytes** |
-| src/grammar.json | **184 920 bytes** |
-| src/node-types.json | **449 671 bytes** |
+| grammar.js | **42 049 bytes** |
+| src/grammar.json | **189 103 bytes** |
+| src/node-types.json | **456 612 bytes** |
 
-Последняя успешная генерация закончилась за **101.17 s**, peak RSS **7025 MiB**.
+Последняя успешная генерация закончилась за **114.02 s**, peak RSS около
+7.0 GiB (порядок тот же, что и раньше).
 `/usr/bin/time` в системе отсутствует, поэтому пик RSS измерен через
 `resource.getrusage(RUSAGE_CHILDREN)` для дочернего процесса генерации.
 Повторная генерация на тех же исходниках дала те же md5 для `src/parser.c`
 и `src/node-types.json`: вывод детерминирован.
+
+**Кэш парсера перед сканами.** `tree-sitter parse` держит собранный парсер в
+`~/.cache/tree-sitter/lib/jai.so` и пересобирает его только если
+`src/parser.c` новее этого файла. Поэтому скан в другом дереве (например, в
+`/tmp/jai-base` для базовой линии) подменяет кэш, а следующий скан основного
+дерева может молча использовать чужой парсер. Перед каждым сканом:
+
+    touch src/parser.c; rm -f ~/.cache/tree-sitter/lib/jai.so
+
+После этого первый `tree-sitter parse` собирает парсер из текущего дерева.
+
 
 Последний corpus-прогон:
 
