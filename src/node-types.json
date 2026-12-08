@@ -9828,6 +9828,10 @@
           {
             "type": "identifier",
             "named": true
+          },
+          {
+            "type": "string",
+            "named": true
           }
         ]
       },
@@ -18172,7 +18176,7 @@
     "fields": {
       "binding": {
         "multiple": true,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "::",
@@ -18210,7 +18214,7 @@
       },
       "name": {
         "multiple": true,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "declaration_identifier",
@@ -18220,7 +18224,7 @@
       },
       "operator": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "::",
@@ -18234,7 +18238,7 @@
       },
       "value": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "enum_definition",
@@ -18264,9 +18268,17 @@
       }
     },
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "enum_definition",
+          "named": true
+        },
+        {
+          "type": "struct_definition",
+          "named": true
+        },
         {
           "type": "using_modifier",
           "named": true

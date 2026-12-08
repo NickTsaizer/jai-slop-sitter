@@ -1,0 +1,115 @@
+==================
+using statement with an enum definition
+==================
+
+f :: () {
+    using enum u16 {
+        A :: 0;
+        B;
+    }
+    print("x");
+}
+
+---
+
+(source_file
+  (block_declaration
+    name: (identifier)
+    value: (procedure_literal
+      parameters: (parenthesized_list)
+      body: (block
+        (using_block_statement
+          (enum_definition
+            base_type: (identifier)
+            (field_block
+              (declaration
+                name: (identifier)
+                value: (number))
+              (bare_declaration
+                name: (identifier)))))
+        (expression_statement
+          (postfix_expression
+            function: (identifier)
+            arguments: (parenthesized_list
+              value: (string))))))))
+
+==================
+using statement with a named union
+==================
+
+f :: () {
+    using _input: union {
+        f: float32;
+        u: u32;
+    }
+    f = _f;
+}
+
+---
+
+(source_file
+  (block_declaration
+    name: (identifier)
+    value: (procedure_literal
+      parameters: (parenthesized_list)
+      body: (block
+        (using_block_statement
+          name: (declaration_identifier)
+          value: (struct_definition
+            (field_block
+              (declaration
+                name: (identifier)
+                type: (identifier))
+              (declaration
+                name: (identifier)
+                type: (identifier)))))
+        (assignment
+          left: (identifier)
+          right: (identifier))))))
+
+==================
+quoted note name
+==================
+
+T :: struct {
+    ftp := "u"; @"?FTP Target"
+    user := "d"; @"?FTP Username"
+}
+
+---
+
+(source_file
+  (block_declaration
+    name: (identifier)
+    value: (struct_definition
+      (field_block
+        (declaration
+          name: (identifier)
+          value: (string))
+        (note
+          name: (string))
+        (declaration
+          name: (identifier)
+          value: (string))
+        (note
+          name: (string))))))
+
+==================
+typed constant without a type
+==================
+
+Window_Type : : X11.Window;
+INVALID_WINDOW : Window_Type : 0;
+
+---
+
+(source_file
+  (declaration
+    name: (identifier)
+    value: (postfix_expression
+      object: (identifier)
+      member: (identifier)))
+  (declaration
+    name: (identifier)
+    type: (identifier)
+    value: (number)))

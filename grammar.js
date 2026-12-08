@@ -311,6 +311,12 @@ module.exports = grammar({
         field('value', $._value_expression),
         repeat(seq(',', field('value', $._value_expression))),
       ),
+      // `Window_Type : : X11.Window` binds a constant of inferred type.
+      seq(
+        ':', ':',
+        field('value', $._value_expression),
+        repeat(seq(',', field('value', $._value_expression))),
+      ),
       seq(
         ':',
         field('type', choice($.procedure_type, $._expression)),
@@ -365,7 +371,8 @@ module.exports = grammar({
     // value may be a dotted name, and it may take arguments.
     note: $ => prec.right(seq(
       '@',
-      field('name', $.identifier),
+      // `@"?FTP Target"` documents a field with a quoted note name.
+      field('name', choice($.identifier, $.string)),
       optional(seq(
         ':',
         field('value', choice($.identifier, $.number)),
@@ -550,14 +557,32 @@ module.exports = grammar({
 
     // A using declaration whose bound aggregate owns a field block ends
     // without a semicolon, just like a regular block declaration.
-    using_block_statement: $ => seq(
-      'using',
-      optional($.using_modifier),
-      optional('#as'),
-      field('name', $.declaration_identifier),
-      repeat(seq(',', field('name', $.declaration_identifier))),
-      field('binding', $._block_binding),
-    ),
+    using_block_statement: $ => prec.right(1, choice(
+      seq(
+        'using',
+        optional($.using_modifier),
+        optional('#as'),
+        field('name', $.declaration_identifier),
+        repeat(seq(',', field('name', $.declaration_identifier))),
+        field('binding', $._block_binding),
+      ),
+      // `using enum u16 { ... }` and `using _input: union { ... }` end on the
+      // closing brace of the definition, so they need no `;`.
+      seq(
+        'using',
+        optional($.using_modifier),
+        choice(
+          choice($.struct_definition, $.enum_definition),
+          seq(
+            optional('#as'),
+            field('name', $.declaration_identifier),
+            repeat(seq(',', field('name', $.declaration_identifier))),
+            ':',
+            field('value', choice($.struct_definition, $.enum_definition)),
+          ),
+        ),
+      ),
+    )),
 
     // `push_context ctx { ... }`, `push_context { ... }` with the current
     // context, and the one-line form that only changes the context for the
