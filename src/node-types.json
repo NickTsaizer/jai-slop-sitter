@@ -3856,6 +3856,16 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "force_modifier",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -8320,6 +8330,10 @@
         "multiple": false,
         "required": true,
         "types": [
+          {
+            "type": "heredoc",
+            "named": true
+          },
           {
             "type": "string",
             "named": true
@@ -20413,6 +20427,10 @@
     "named": false
   },
   {
+    "type": "#discard",
+    "named": false
+  },
+  {
     "type": "#dump",
     "named": false
   },
@@ -20785,10 +20803,6 @@
     "named": false
   },
   {
-    "type": "FORCE",
-    "named": false
-  },
-  {
     "type": "[",
     "named": false
   },
@@ -20902,8 +20916,8 @@
     "named": false
   },
   {
-    "type": "force",
-    "named": false
+    "type": "force_modifier",
+    "named": true
   },
   {
     "type": "heredoc",
@@ -21015,11 +21029,11 @@
   },
   {
     "type": "string",
-    "named": false
+    "named": true
   },
   {
     "type": "string",
-    "named": true
+    "named": false
   },
   {
     "type": "struct",

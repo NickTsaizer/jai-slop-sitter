@@ -673,7 +673,7 @@ module.exports = grammar({
     import_statement: $ => prec.right(seq(
       '#import',
       repeat(seq(',', field('modifier', choice('file', 'dir', 'unshared', 'string')))),
-      field('module', $.string),
+      field('module', choice($.string, $.heredoc)),
       optional($.parenthesized_list),
     )),
 
@@ -1036,7 +1036,8 @@ module.exports = grammar({
     // is a named parameter; anything else is a value or a type.
     _list_item: $ => prec.right(1, choice(
       seq(
-        optional('using'),
+        // `(#discard arg: bool, #discard message := "")`
+        optional(choice('using', '#discard')),
         optional(choice('$$', '$')),
         field('name', alias(choice($.named_argument_identifier, $.declaration_identifier), $.identifier)),
         optional(seq(':', field('type', choice($.procedure_type, $._expression)))),
@@ -1226,12 +1227,22 @@ module.exports = grammar({
 
     cast_expression: $ => prec.right(PREC.PREFIX, seq(
       'cast',
-      repeat(seq(',', choice('no_check', 'trunc', 'force', 'FORCE'))),
+      // `force` ties with the word token, so it needs lexical precedence.
+      // `force` never reaches the keyword lexer, so it is lexed together with
+      // its comma; a bare word would tie with an ordinary identifier.
+      repeat(choice(
+        seq(',', choice('no_check', 'trunc')),
+        $.force_modifier,
+      )),
       choice(
         seq('(', field('type', $._expression), ')', field('value', $._expression)),
         seq('(', field('type', $._expression), ',', field('value', $._expression), ')'),
       ),
     )),
+
+    // `,force` lexed as one token so the bare word cannot tie with an
+    // identifier; named so queries can highlight it.
+    force_modifier: _ => token(seq(',', 'force')),
 
     xx_expression: $ => prec.right(PREC.PREFIX, seq(
       'xx',

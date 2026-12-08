@@ -1,0 +1,76 @@
+==================
+heredoc as import module
+==================
+
+#import,string #string DONE
+factorial2 :: (x: int) -> int {
+    return 1;
+}
+DONE
+;
+
+---
+
+(source_file
+  (import_statement
+    (heredoc)))
+
+==================
+discard parameter modifier
+==================
+
+assert :: (#discard arg: bool, #discard message := "", #discard loc := #caller_location) #expand {
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list
+        (identifier)
+        (identifier)
+        (identifier)
+        (string)
+        (identifier)
+        (caller_location_directive))
+      (block))))
+
+==================
+cast with force modifier
+==================
+
+f :: () -> S128 {
+    x := cast,force(S128) (cast,force(U128)a - cast,force(U128)b);
+    return x;
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list)
+      (procedure_return_type
+        (procedure_return_item
+          (identifier)))
+      (block
+        (declaration
+          (identifier)
+          (cast_expression
+            (force_modifier)
+            (identifier)
+            (parenthesized_list
+              (binary_expression
+                (cast_expression
+                  (force_modifier)
+                  (identifier)
+                  (identifier))
+                (cast_expression
+                  (force_modifier)
+                  (identifier)
+                  (identifier))))))
+        (return_statement
+          (identifier))))))

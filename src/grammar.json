@@ -3368,8 +3368,17 @@
             "type": "FIELD",
             "name": "module",
             "content": {
-              "type": "SYMBOL",
-              "name": "string"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "string"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "heredoc"
+                }
+              ]
             }
           },
           {
@@ -5585,8 +5594,17 @@
                 "type": "CHOICE",
                 "members": [
                   {
-                    "type": "STRING",
-                    "value": "using"
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "STRING",
+                        "value": "using"
+                      },
+                      {
+                        "type": "STRING",
+                        "value": "#discard"
+                      }
+                    ]
                   },
                   {
                     "type": "BLANK"
@@ -7555,32 +7573,33 @@
           {
             "type": "REPEAT",
             "content": {
-              "type": "SEQ",
+              "type": "CHOICE",
               "members": [
                 {
-                  "type": "STRING",
-                  "value": ","
-                },
-                {
-                  "type": "CHOICE",
+                  "type": "SEQ",
                   "members": [
                     {
                       "type": "STRING",
-                      "value": "no_check"
+                      "value": ","
                     },
                     {
-                      "type": "STRING",
-                      "value": "trunc"
-                    },
-                    {
-                      "type": "STRING",
-                      "value": "force"
-                    },
-                    {
-                      "type": "STRING",
-                      "value": "FORCE"
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "STRING",
+                          "value": "no_check"
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "trunc"
+                        }
+                      ]
                     }
                   ]
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "force_modifier"
                 }
               ]
             }
@@ -7651,6 +7670,22 @@
                 ]
               }
             ]
+          }
+        ]
+      }
+    },
+    "force_modifier": {
+      "type": "TOKEN",
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "STRING",
+            "value": ","
+          },
+          {
+            "type": "STRING",
+            "value": "force"
           }
         ]
       }
