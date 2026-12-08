@@ -1,0 +1,74 @@
+==================
+foreign prototype with two C++ modifiers
+==================
+
+create_map :: (this: *Surface, power: float) -> Surface #cpp_method #cpp_return_type_is_non_pod #foreign libnvtt "symbol";
+
+---
+
+(source_file
+  (declaration
+    name: (identifier)
+    value: (procedure_prototype
+      parameters: (parenthesized_list
+        name: (identifier)
+        type: (pointer_expression
+          type: (identifier))
+        name: (identifier)
+        type: (identifier))
+      returns: (procedure_return_type
+        (procedure_return_item
+          value: (identifier)))
+      (procedure_prototype_cpp_modifier_pair)
+      modifier: (foreign_modifier
+        library: (identifier)
+        foreign_name: (string)))))
+
+==================
+foreign prototype with one modifier
+==================
+
+create_map :: (this: *Surface) -> Surface #cpp_method #foreign libnvtt "symbol";
+
+---
+
+(source_file
+  (declaration
+    name: (identifier)
+    value: (procedure_prototype
+      parameters: (parenthesized_list
+        name: (identifier)
+        type: (pointer_expression
+          type: (identifier)))
+      returns: (procedure_return_type
+        (procedure_return_item
+          value: (identifier)))
+      modifier: (foreign_modifier
+        library: (identifier)
+        foreign_name: (string)))))
+
+==================
+procedure literal with two C++ modifiers
+==================
+
+create_map :: (this: *Surface) -> Surface #cpp_method #cpp_return_type_is_non_pod {
+    return this.*;
+}
+
+---
+
+(source_file
+  (block_declaration
+    name: (identifier)
+    value: (procedure_literal
+      parameters: (parenthesized_list
+        name: (identifier)
+        type: (pointer_expression
+          type: (identifier)))
+      returns: (procedure_return_type
+        (procedure_return_item
+          value: (identifier)))
+      body: (block
+        (return_statement
+          value: (postfix_expression
+            object: (identifier)))))))

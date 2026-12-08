@@ -1066,13 +1066,21 @@ module.exports = grammar({
       ')',
     )),
 
+    // NVTT uses this exact two-keyword combination before #foreign. Keep
+    // the pair intact so the parser does not reduce the first token as a
+    // procedure-literal modifier before it sees the mandatory prototype tail.
+    procedure_prototype_cpp_modifier_pair: $ => prec.right(3, choice(
+      seq('#cpp_method', '#cpp_return_type_is_non_pod'),
+      seq('#cpp_return_type_is_non_pod', '#cpp_method'),
+    )),
+
     procedure_prototype: $ => prec.right(PREC.POSTFIX + 3, seq(
       field('parameters', $.parenthesized_list),
       optional(field('returns', choice(
         $.procedure_prototype_return_type,
         $.procedure_return_type,
       ))),
-      repeat($._procedure_prototype_modifier),
+      repeat(choice($.procedure_prototype_cpp_modifier_pair, $._procedure_prototype_modifier)),
       field('modifier', choice(
         $.foreign_modifier,
         $.compiler_modifier,

@@ -13665,9 +13665,18 @@
         {
           "type": "procedure_modifier",
           "named": true
+        },
+        {
+          "type": "procedure_prototype_cpp_modifier_pair",
+          "named": true
         }
       ]
     }
+  },
+  {
+    "type": "procedure_prototype_cpp_modifier_pair",
+    "named": true,
+    "fields": {}
   },
   {
     "type": "procedure_prototype_return_type",
@@ -21373,11 +21382,11 @@
   },
   {
     "type": "string",
-    "named": false
+    "named": true
   },
   {
     "type": "string",
-    "named": true
+    "named": false
   },
   {
     "type": "struct",

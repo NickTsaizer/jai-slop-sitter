@@ -5686,6 +5686,41 @@
         ]
       }
     },
+    "procedure_prototype_cpp_modifier_pair": {
+      "type": "PREC_RIGHT",
+      "value": 3,
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "#cpp_method"
+              },
+              {
+                "type": "STRING",
+                "value": "#cpp_return_type_is_non_pod"
+              }
+            ]
+          },
+          {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "#cpp_return_type_is_non_pod"
+              },
+              {
+                "type": "STRING",
+                "value": "#cpp_method"
+              }
+            ]
+          }
+        ]
+      }
+    },
     "procedure_prototype": {
       "type": "PREC_RIGHT",
       "value": 17,
@@ -5728,8 +5763,17 @@
           {
             "type": "REPEAT",
             "content": {
-              "type": "SYMBOL",
-              "name": "_procedure_prototype_modifier"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "procedure_prototype_cpp_modifier_pair"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_procedure_prototype_modifier"
+                }
+              ]
             }
           },
           {
