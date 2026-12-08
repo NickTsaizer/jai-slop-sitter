@@ -6288,11 +6288,19 @@
           "named": true
         },
         {
+          "type": "import_statement",
+          "named": true
+        },
+        {
           "type": "insert_statement",
           "named": true
         },
         {
           "type": "multi_assignment",
+          "named": true
+        },
+        {
+          "type": "note",
           "named": true
         },
         {

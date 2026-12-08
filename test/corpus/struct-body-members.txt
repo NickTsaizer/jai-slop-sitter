@@ -1,0 +1,71 @@
+==================
+import inside struct body
+==================
+
+T :: struct {
+    #import "Jay_Core";
+    x: int;
+}
+
+---
+
+(source_file
+  (block_declaration
+    name: (identifier)
+    value: (struct_definition
+      (field_block
+        (import_statement
+          module: (string))
+        (declaration
+          name: (identifier)
+          type: (identifier))))))
+
+==================
+note after a struct member
+==================
+
+T :: struct {
+    _gpu: Uploaded;
+    x: int; @jpkg_ignore
+}
+
+---
+
+(source_file
+  (block_declaration
+    name: (identifier)
+    value: (struct_definition
+      (field_block
+        (declaration
+          name: (identifier)
+          type: (identifier))
+        (declaration
+          name: (identifier)
+          type: (identifier))
+        (note
+          name: (identifier))))))
+
+==================
+note between struct members
+==================
+
+T :: struct {
+    a: int; @note
+    b: int;
+}
+
+---
+
+(source_file
+  (block_declaration
+    name: (identifier)
+    value: (struct_definition
+      (field_block
+        (declaration
+          name: (identifier)
+          type: (identifier))
+        (note
+          name: (identifier))
+        (declaration
+          name: (identifier)
+          type: (identifier))))))

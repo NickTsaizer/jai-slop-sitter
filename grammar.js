@@ -1143,6 +1143,11 @@ module.exports = grammar({
       $.insert_statement,
       // A struct body may also check itself: `#assert N > 0 "bad";`.
       $.assert_statement,
+      // A struct body may import a module for its own members.
+      $.import_statement,
+      // A note may sit on its own line after the member it describes:
+      // `_gpu: Uploaded_Mesh; @jpkg_ignore`.
+      $.note,
       ';',
     )),
 
