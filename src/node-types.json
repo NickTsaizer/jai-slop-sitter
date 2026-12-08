@@ -935,6 +935,16 @@
             "named": true
           }
         ]
+      },
+      "modifier": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "stallable",
+            "named": false
+          }
+        ]
       }
     }
   },

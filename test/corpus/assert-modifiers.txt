@@ -1,0 +1,30 @@
+==================
+assert statement with a stall modifier
+==================
+
+f :: () {
+    #assert,stallable(size_of(A) <= B);
+    #assert A <= B, "bad";
+}
+
+---
+
+(source_file
+  (block_declaration
+    name: (identifier)
+    value: (procedure_literal
+      parameters: (parenthesized_list)
+      body: (block
+        (assert_statement
+          condition: (parenthesized_list
+            value: (binary_expression
+              left: (postfix_expression
+                function: (identifier)
+                arguments: (parenthesized_list
+                  value: (identifier)))
+              right: (identifier))))
+        (assert_statement
+          condition: (binary_expression
+            left: (identifier)
+            right: (identifier))
+          message: (string))))))

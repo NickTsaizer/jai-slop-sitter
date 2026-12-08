@@ -694,6 +694,8 @@ module.exports = grammar({
 
     assert_statement: $ => prec.right(seq(
       '#assert',
+      // `#assert,stallable(...)` may stall the thread while the check holds.
+      optional(seq(',', field('modifier', 'stallable'))),
       field('condition', $._expression),
       optional(choice(
         seq(',', field('message', $._expression)),
