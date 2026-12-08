@@ -262,10 +262,22 @@ module.exports = grammar({
     // `} #no_padding;` follow the closing brace of the body they describe.
     block_declaration: $ => prec.dynamic(100, prec.right(declaration_rule($, $._block_binding))),
 
-    _block_binding: $ => seq(
-      field('operator', choice('::', ':=')),
-      field('value', $._block_value),
-    ),
+    _block_binding: $ => prec(2, choice(
+      seq(
+        field('operator', choice('::', ':=')),
+        field('value', $._block_value),
+      ),
+      // `Test_Stages: enum_flags u64 { ... }` binds a definition with `:`, and
+      // the statement ends on the closing brace just as `::` does.
+      seq(
+        field('operator', ':'),
+        field('value', $.struct_definition),
+      ),
+      seq(
+        field('operator', ':'),
+        field('value', $.enum_definition),
+      ),
+    )),
 
     _block_value: $ => prec(PREC.POSTFIX + 3, choice(
       $.procedure_literal,

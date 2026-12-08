@@ -1,0 +1,52 @@
+==================
+a colon binding may define an enum
+==================
+
+Test_Stages: enum_flags u64 {
+    A;
+    MAX;
+}
+
+SOME_COUNT :: 999;
+
+---
+
+(source_file
+  (block_declaration
+    name: (identifier)
+    value: (enum_definition
+      base_type: (identifier)
+      (field_block
+        (bare_declaration
+          name: (identifier))
+        (bare_declaration
+          name: (identifier)))))
+  (declaration
+    name: (identifier)
+    value: (number)))
+
+==================
+a colon binding may define a struct
+==================
+
+T: struct {
+    a: int;
+}
+
+f :: () { }
+
+---
+
+(source_file
+  (block_declaration
+    name: (identifier)
+    value: (struct_definition
+      (field_block
+        (declaration
+          name: (identifier)
+          type: (identifier)))))
+  (block_declaration
+    name: (identifier)
+    value: (procedure_literal
+      parameters: (parenthesized_list)
+      body: (block))))
