@@ -1,0 +1,89 @@
+==================
+Deprecated foreign prototype
+==================
+
+QueryPerformanceCounter :: (pc: *s64) -> s32 #deprecated #foreign kernel32;
+
+---
+
+(source_file
+  (declaration
+    (identifier)
+    (procedure_prototype
+      (parenthesized_list
+        (identifier)
+        (pointer_expression
+          (identifier)))
+      (procedure_return_type
+        (procedure_return_item
+          (identifier)))
+      (deprecated_foreign_modifier
+        (identifier)))))
+
+==================
+Second deprecated foreign prototype
+==================
+
+OldCall :: () -> void #deprecated #foreign kernel32;
+
+---
+
+(source_file
+  (declaration
+    (identifier)
+    (procedure_prototype
+      (parenthesized_list)
+      (procedure_return_type
+        (procedure_return_item
+          (identifier)))
+      (deprecated_foreign_modifier
+        (identifier)))))
+
+==================
+Foreign prototype with trailing deprecation message
+==================
+
+OldCall :: () -> void #foreign libc #deprecated "Use NewCall";
+
+---
+
+(source_file
+  (declaration
+    (identifier)
+    (procedure_prototype
+      (parenthesized_list)
+      (procedure_return_type
+        (procedure_return_item
+          (identifier)))
+      (foreign_modifier
+        (identifier)
+        (string)))))
+
+==================
+Deprecated procedure literal keeps its message
+==================
+
+check :: (object: *$T) #expand #deprecated "Use JniCheck instead" {
+    assert(object != null);
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list
+        (identifier)
+        (pointer_expression
+          (polymorph_variable
+            (identifier))))
+      (string)
+      (block
+        (expression_statement
+          (postfix_expression
+            (identifier)
+            (parenthesized_list
+              (binary_expression
+                (identifier)
+                (null_literal)))))))))

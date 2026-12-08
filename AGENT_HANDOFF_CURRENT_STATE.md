@@ -1,6 +1,6 @@
 # Handoff: текущее состояние Jai Tree-sitter
 
-**Дата:** 2026-12-07  
+**Дата:** 2026-12-08
 **Проект:** /home/nick/jai/tree-sitter  
 **Ветка:** main  
 **Для кого:** следующий coding agent, продолжающий работу над grammar/scanner и покрытием Jai SDK.
@@ -20,20 +20,20 @@
 | Tree-sitter CLI | 0.25.10 |
 | Node.js | v26.14.0 |
 | GCC | 16.2.1 |
-| Tree-sitter corpus | **87/87 проходят** |
-| Jai SDK | **666/719 файлов без ERROR/MISSING (92.6%)** |
-| Проект Jay (без `.build`) | **164/190 файлов чисто (86.3%)** |
-| Parser STATE_COUNT | **18 439** |
-| Parser LARGE_STATE_COUNT | **13 472** |
-| Parser SYMBOL_COUNT | **356** |
-| src/parser.c | **71 665 211 bytes** |
-| src/scanner.c | **14 144 bytes** |
-| grammar.js | **42 049 bytes** |
-| src/grammar.json | **189 103 bytes** |
-| src/node-types.json | **456 612 bytes** |
+| Tree-sitter corpus | **120/120 проходят** |
+| Jai SDK | **697/719 файлов без ERROR/MISSING (96.9%)** |
+| Проект Jay (без `.build`) | **184/190 файлов чисто (96.8%)** |
+| Parser STATE_COUNT | **22 015** |
+| Parser LARGE_STATE_COUNT | **16 019** |
+| Parser SYMBOL_COUNT | **366** |
+| src/parser.c | **85 139 505 bytes** |
+| src/scanner.c | **14 333 bytes** |
+| grammar.js | **47 295 bytes** |
+| src/grammar.json | **208 898 bytes** |
+| src/node-types.json | **464 820 bytes** |
 
-Последняя успешная генерация закончилась за **114.02 s**, peak RSS около
-7.0 GiB (порядок тот же, что и раньше).
+Последняя успешная генерация закончилась за **173.79 s**, peak RSS около
+9.6 GiB.
 `/usr/bin/time` в системе отсутствует, поэтому пик RSS измерен через
 `resource.getrusage(RUSAGE_CHILDREN)` для дочернего процесса генерации.
 Повторная генерация на тех же исходниках дала те же md5 для `src/parser.c`
@@ -271,6 +271,28 @@ nvim-treesitter, exit code при этом 0.
 
 `parse --debug` перед правкой scanner обязателен: без него не видно, где
 проблема — в токене или в правиле.
+
+
+### 4.9. Deprecated foreign prototypes
+
+Поддержаны оба порядка модификаторов у foreign prototype:
+
+- `#deprecated #foreign kernel32` — отдельный лексический токен
+  `deprecated_foreign_modifier`, чтобы не смешивать его с обычным
+  `#deprecated "message"` у процедурных литералов;
+- `#foreign libc #deprecated "message"` — завершающий deprecated message
+  внутри `foreign_modifier`.
+
+Обычный `#deprecated "Use ..."` у procedure literal сохранён. Покрытие:
+`test/corpus/deprecated-prototypes.txt` (4 теста). Исправлен
+`modules/Windows.jai`; сравнение с parser.c из HEAD: SDK +1 чистый файл,
+0 регрессий; Jay без изменений.
+
+После сборки Neovim parser установлен в `~/.config/nvim/parser/jai.so`
+(это фактический runtime candidate) и `~/.local/share/nvim/parser/jai.so`.
+Queries синхронизированы в `~/.config/nvim/queries/jai/`; в highlights.scm
+добавлен capture для `(deprecated_foreign_modifier)`. Headless Neovim проверка:
+Windows.jai без ERROR, highlights query загружается.
 
 ## 5. Что осталось исправить — приоритеты
 
@@ -721,10 +743,13 @@ CLI может завершиться с exit code 0, даже если в де�
 
 ## 8. Рекомендуемый следующий шаг
 
-Последняя контрольная точка: 659/718 в SDK (91.8%), 161/190 в проекте Jay,
-corpus 82/82, STATE_COUNT 18 389, parser.c 71.40 MB.
+Последняя контрольная точка: 697/719 в SDK (96.9%), 184/190 в проекте Jay,
+corpus 120/120, STATE_COUNT 22 015, parser.c 85 139 505 bytes.
+Текущие логи: /tmp/jai-sdk-validation-current-final.txt и
+/tmp/jay-validation-current-final.txt; baseline из HEAD:
+/tmp/jai-sdk-validation-head-cacheclean.txt и /tmp/jay-validation-head-cacheclean.txt.
 
-Остаток SDK (48 строк ошибок в /tmp/jai-sdk-validation-17.txt):
+Остаток SDK (актуальные ошибки см. в /tmp/jai-sdk-validation-current-final.txt; список ниже — направления для дальнейшей проверки):
 
 1. `#insert` remapping (5 файлов): `#insert,scope(s) (break=break y) body;`,
    `#insert(break = break arch, remove = #assert(false)) body;`.
@@ -743,10 +768,10 @@ corpus 82/82, STATE_COUNT 18 389, parser.c 71.40 MB.
 5. Мелочи: `_float64 = x;` в cephes.jai, `#assert` в отдельных контекстах.
 
 Перед каждой новой серией: `pgrep -af '[t]ree-sitter (generate|test|parse)'`,
-потом одна генерация, `tree-sitter test --rebuild` (норма — 82/82), SDK scan
+потом одна генерация, `tree-sitter test --rebuild` (норма — 120/120), SDK scan
 по `/tmp/jai-sdk-paths-current.txt` и Jay scan по `/tmp/jay-real-paths.txt`,
-сравнение против 659/718 и 161/190.
+сравнение против 697/719 и 184/190.
 
-**Текущая задача не завершена:** 59 из 718 файлов SDK и 29 из 190 файлов Jay
-ещё содержат ошибки разбора. Не сообщай о готовности языка, пока эти ошибки
+**Текущая задача не завершена:** 22 из 719 файлов SDK и 6 из 190 файлов Jay
+ещё содержат ошибки разбора по контрольной точке 2026-12-08. Не сообщай о готовности языка, пока эти ошибки
 не классифицированы и не проверены.

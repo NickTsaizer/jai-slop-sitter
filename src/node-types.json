@@ -5611,6 +5611,32 @@
     }
   },
   {
+    "type": "deprecated_foreign_modifier",
+    "named": true,
+    "fields": {
+      "foreign_name": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "string",
+            "named": true
+          }
+        ]
+      },
+      "library": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "elsewhere_modifier",
     "named": true,
     "fields": {
@@ -7250,6 +7276,16 @@
         "types": [
           {
             "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "message": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "string",
             "named": true
           }
         ]
@@ -13617,6 +13653,10 @@
           },
           {
             "type": "compiler_modifier",
+            "named": true
+          },
+          {
+            "type": "deprecated_foreign_modifier",
             "named": true
           },
           {

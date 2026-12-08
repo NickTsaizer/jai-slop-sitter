@@ -358,6 +358,15 @@ module.exports = grammar({
       '#foreign',
       optional(field('library', $.identifier)),
       optional(field('foreign_name', $.string)),
+      optional(seq('#deprecated', optional(field('message', $.string)))),
+    )),
+
+    // Keep this pair lexical: #deprecated alone remains a regular modifier,
+    // while #deprecated #foreign is only valid as a prototype terminator.
+    deprecated_foreign_modifier: $ => prec.right(seq(
+      token(prec(2, seq('#deprecated', /\s+/, '#foreign'))),
+      optional(field('library', $.identifier)),
+      optional(field('foreign_name', $.string)),
     )),
 
     compiler_modifier: _ => '#compiler',
@@ -1082,6 +1091,7 @@ module.exports = grammar({
       ))),
       repeat(choice($.procedure_prototype_cpp_modifier_pair, $._procedure_prototype_modifier)),
       field('modifier', choice(
+        $.deprecated_foreign_modifier,
         $.foreign_modifier,
         $.compiler_modifier,
         $.intrinsic_modifier,

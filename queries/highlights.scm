@@ -157,6 +157,7 @@
   (caller_location_directive)
   (compile_time_directive)
   (compiler_modifier)
+  (deprecated_foreign_modifier)
   (file_directive)
   (filepath_directive)
   (line_directive)
