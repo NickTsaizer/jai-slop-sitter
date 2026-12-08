@@ -220,6 +220,9 @@ module.exports = grammar({
       $.backticked_statement,
       $.modified_block_statement,
       $.insert_block_statement,
+      // `using coords[u]` brings one indexed element into scope and needs no
+      // `;` of its own.
+      $.using_namespace_statement,
     )),
 
     _simple_body: $ => prec(1, choice(
@@ -331,7 +334,7 @@ module.exports = grammar({
       ),
       seq(
         ':',
-        field('type', choice($.procedure_type, $._expression)),
+        field('type', choice($.zero_return_c_call_type, $.procedure_type, $._expression)),
         optional(seq(
           field('operator', choice('=', ':')),
           field('value', $._value_expression),
@@ -372,6 +375,11 @@ module.exports = grammar({
 
     // `using,except(a, b)` filters by type, `using,except .["x", "y"]` by the
     // stored field names, and `using,except SKIP_THESE` by any other value.
+    using_namespace_statement: $ => prec.right(2, seq(
+      'using',
+      field('namespace', $.postfix_expression),
+    )),
+
     using_modifier: $ => seq(
       ',',
       field('kind', choice('except', 'only', 'map')),
@@ -994,8 +1002,9 @@ module.exports = grammar({
     ),
 
     array_literal_members: $ => seq(
-      $._expression,
-      repeat(seq(',', $._expression)),
+      // `Op.[ (n: int) -> int { ... }, ... ]` stores procedures in a table.
+      choice($.procedure_literal, $._expression),
+      repeat(seq(',', choice($.procedure_literal, $._expression))),
       optional(','),
     ),
 
@@ -1039,9 +1048,30 @@ module.exports = grammar({
       '#type_info_procedures_are_void_pointers',
     )),
 
+    // A C callback type has a deliberately narrow form. Keeping #c_call
+    // terminal here avoids competing with procedure-literal modifier runs.
+    c_call_procedure_type: $ => prec(4, seq(
+      field('parameters', $.parenthesized_list),
+      field('returns', $.return_type),
+      field('modifier', '#c_call'),
+    )),
+
+    // A foreign prototype may return a callback type as one parenthesized
+    // value: -> ((arg: s32) -> void #c_call). Keep this out of the shared
+    // procedure_return_type, which is also used by #insert shorthand.
+    procedure_prototype_return_type: $ => prec(4, seq(
+      '->',
+      '(',
+      field('target', $.c_call_procedure_type),
+      ')',
+    )),
+
     procedure_prototype: $ => prec.right(PREC.POSTFIX + 3, seq(
       field('parameters', $.parenthesized_list),
-      optional(field('returns', $.procedure_return_type)),
+      optional(field('returns', choice(
+        $.procedure_prototype_return_type,
+        $.procedure_return_type,
+      ))),
       repeat($._procedure_prototype_modifier),
       field('modifier', choice(
         $.foreign_modifier,
@@ -1051,6 +1081,15 @@ module.exports = grammar({
         '#entry_point',
       )),
       repeat($._procedure_prototype_modifier),
+    )),
+
+    // A zero-value C callback return uses an empty tuple before its modifier.
+    zero_return_c_call_type: $ => prec(5, seq(
+      field('parameters', $.parenthesized_list),
+      '->',
+      '(',
+      ')',
+      field('modifier', '#c_call'),
     )),
 
     procedure_type: $ => prec.right(PREC.POSTFIX + 3, seq(
@@ -1094,7 +1133,7 @@ module.exports = grammar({
         optional(choice('using', '#discard')),
         optional(choice('$$', '$')),
         field('name', alias(choice($.named_argument_identifier, $.declaration_identifier), $.identifier)),
-        optional(seq(':', field('type', choice($.procedure_type, $._expression)))),
+        optional(seq(':', field('type', choice(prec.dynamic(100, seq('(', $.c_call_procedure_type, ')')), $.c_call_procedure_type, $.procedure_type, $._expression)))),
         // `R: $I/interface T = default` puts the constraint before the default.
         optional(seq('/', optional('interface'), field('constraint', $._expression))),
         // A default may be a procedure with a body:

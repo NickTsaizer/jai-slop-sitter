@@ -192,6 +192,10 @@
           "named": true
         },
         {
+          "type": "procedure_literal",
+          "named": true
+        },
+        {
           "type": "procedure_name_directive",
           "named": true
         },
@@ -1593,6 +1597,10 @@
           "named": true
         },
         {
+          "type": "using_namespace_statement",
+          "named": true
+        },
+        {
           "type": "using_statement",
           "named": true
         },
@@ -2484,6 +2492,10 @@
           "named": true
         },
         {
+          "type": "using_namespace_statement",
+          "named": true
+        },
+        {
           "type": "using_statement",
           "named": true
         },
@@ -3090,6 +3102,42 @@
     }
   },
   {
+    "type": "c_call_procedure_type",
+    "named": true,
+    "fields": {
+      "modifier": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "#c_call",
+            "named": false
+          }
+        ]
+      },
+      "parameters": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "parenthesized_list",
+            "named": true
+          }
+        ]
+      },
+      "returns": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "return_type",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "case_block",
     "named": true,
     "fields": {},
@@ -3457,6 +3505,10 @@
         },
         {
           "type": "using_block_statement",
+          "named": true
+        },
+        {
+          "type": "using_namespace_statement",
           "named": true
         },
         {
@@ -4857,6 +4909,10 @@
           {
             "type": "xx_expression",
             "named": true
+          },
+          {
+            "type": "zero_return_c_call_type",
+            "named": true
           }
         ]
       },
@@ -5118,6 +5174,10 @@
           },
           {
             "type": "xx_expression",
+            "named": true
+          },
+          {
+            "type": "zero_return_c_call_type",
             "named": true
           }
         ]
@@ -5522,6 +5582,10 @@
           },
           {
             "type": "using_block_statement",
+            "named": true
+          },
+          {
+            "type": "using_namespace_statement",
             "named": true
           },
           {
@@ -6489,6 +6553,10 @@
             "named": true
           },
           {
+            "type": "using_namespace_statement",
+            "named": true
+          },
+          {
             "type": "using_statement",
             "named": true
           },
@@ -7341,6 +7409,10 @@
             "named": true
           },
           {
+            "type": "using_namespace_statement",
+            "named": true
+          },
+          {
             "type": "using_statement",
             "named": true
           },
@@ -7712,6 +7784,10 @@
           },
           {
             "type": "using_block_statement",
+            "named": true
+          },
+          {
+            "type": "using_namespace_statement",
             "named": true
           },
           {
@@ -10112,6 +10188,10 @@
           {
             "type": "xx_expression",
             "named": true
+          },
+          {
+            "type": "zero_return_c_call_type",
+            "named": true
           }
         ]
       },
@@ -10347,6 +10427,10 @@
           },
           {
             "type": "xx_expression",
+            "named": true
+          },
+          {
+            "type": "zero_return_c_call_type",
             "named": true
           }
         ]
@@ -11228,6 +11312,14 @@
         "required": false,
         "types": [
           {
+            "type": "(",
+            "named": false
+          },
+          {
+            "type": ")",
+            "named": false
+          },
+          {
             "type": "array_literal",
             "named": true
           },
@@ -11241,6 +11333,10 @@
           },
           {
             "type": "boolean",
+            "named": true
+          },
+          {
+            "type": "c_call_procedure_type",
             "named": true
           },
           {
@@ -13552,6 +13648,10 @@
         "required": false,
         "types": [
           {
+            "type": "procedure_prototype_return_type",
+            "named": true
+          },
+          {
             "type": "procedure_return_type",
             "named": true
           }
@@ -13567,6 +13667,22 @@
           "named": true
         }
       ]
+    }
+  },
+  {
+    "type": "procedure_prototype_return_type",
+    "named": true,
+    "fields": {
+      "target": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "c_call_procedure_type",
+            "named": true
+          }
+        ]
+      }
     }
   },
   {
@@ -15661,6 +15777,14 @@
         "required": false,
         "types": [
           {
+            "type": "(",
+            "named": false
+          },
+          {
+            "type": ")",
+            "named": false
+          },
+          {
             "type": "array_literal",
             "named": true
           },
@@ -15674,6 +15798,10 @@
           },
           {
             "type": "boolean",
+            "named": true
+          },
+          {
+            "type": "c_call_procedure_type",
             "named": true
           },
           {
@@ -16491,6 +16619,10 @@
         },
         {
           "type": "using_block_statement",
+          "named": true
+        },
+        {
+          "type": "using_namespace_statement",
           "named": true
         },
         {
@@ -18785,6 +18917,22 @@
     }
   },
   {
+    "type": "using_namespace_statement",
+    "named": true,
+    "fields": {
+      "namespace": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "postfix_expression",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "using_statement",
     "named": true,
     "fields": {
@@ -19026,6 +19174,10 @@
           },
           {
             "type": "xx_expression",
+            "named": true
+          },
+          {
+            "type": "zero_return_c_call_type",
             "named": true
           }
         ]
@@ -19474,6 +19626,10 @@
           },
           {
             "type": "xx_expression",
+            "named": true
+          },
+          {
+            "type": "zero_return_c_call_type",
             "named": true
           }
         ]
@@ -20073,6 +20229,10 @@
             "named": true
           },
           {
+            "type": "using_namespace_statement",
+            "named": true
+          },
+          {
             "type": "using_statement",
             "named": true
           },
@@ -20510,6 +20670,32 @@
           },
           {
             "type": "xx_expression",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "zero_return_c_call_type",
+    "named": true,
+    "fields": {
+      "modifier": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "#c_call",
+            "named": false
+          }
+        ]
+      },
+      "parameters": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "parenthesized_list",
             "named": true
           }
         ]
@@ -21187,11 +21373,11 @@
   },
   {
     "type": "string",
-    "named": true
+    "named": false
   },
   {
     "type": "string",
-    "named": false
+    "named": true
   },
   {
     "type": "struct",

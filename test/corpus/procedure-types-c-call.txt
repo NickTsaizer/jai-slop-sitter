@@ -1,0 +1,63 @@
+==================
+zero-return C callback type
+==================
+
+metal_fn :: () {
+    _func: (obj: *void, selector: *void, device: *void) -> () #c_call;
+}
+
+---
+
+(source_file
+  (block_declaration
+    name: (identifier)
+    value: (procedure_literal
+      parameters: (parenthesized_list)
+      body: (block
+        (declaration
+          name: (identifier)
+          type: (zero_return_c_call_type
+            parameters: (parenthesized_list
+              name: (identifier)
+              type: (pointer_expression
+                type: (identifier))
+              name: (identifier)
+              type: (pointer_expression
+                type: (identifier))
+              name: (identifier)
+              type: (pointer_expression
+                type: (identifier)))))))))
+
+==================
+procedure type as a procedure return type
+==================
+
+signal :: (sig: s32, handler: #type (arg: s32) -> void #c_call) -> ((arg: s32) -> void #c_call) #foreign libc;
+
+---
+
+(source_file
+  (declaration
+    name: (identifier)
+    value: (procedure_prototype
+      parameters: (parenthesized_list
+        name: (identifier)
+        type: (identifier)
+        name: (identifier)
+        type: (type_directive
+          parameters: (parenthesized_list
+            name: (identifier)
+            type: (identifier))
+          returns: (procedure_return_type
+            (procedure_return_item
+              value: (identifier)))
+          (procedure_modifier)))
+      returns: (procedure_prototype_return_type
+        target: (c_call_procedure_type
+          parameters: (parenthesized_list
+            name: (identifier)
+            type: (identifier))
+          returns: (return_type
+            value: (identifier))))
+      modifier: (foreign_modifier
+        library: (identifier)))))

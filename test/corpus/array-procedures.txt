@@ -1,0 +1,82 @@
+==================
+an array literal holds procedures
+==================
+
+Op :: #type (int) -> int;
+
+SAMPLE :: Op.[
+    (n: int) -> int { return 1; },
+    (n: int) -> int { return 2; },
+];
+
+---
+
+(source_file
+  (declaration
+    name: (identifier)
+    value: (type_directive
+      parameters: (parenthesized_list
+        value: (identifier))
+      returns: (procedure_return_type
+        (procedure_return_item
+          value: (identifier)))))
+  (declaration
+    name: (identifier)
+    value: (array_literal
+      type: (literal_type_identifier)
+      (array_literal_members
+        (procedure_literal
+          parameters: (parenthesized_list
+            name: (identifier)
+            type: (identifier))
+          returns: (procedure_return_type
+            (procedure_return_item
+              value: (identifier)))
+          body: (block
+            (return_statement
+              value: (number))))
+        (procedure_literal
+          parameters: (parenthesized_list
+            name: (identifier)
+            type: (identifier))
+          returns: (procedure_return_type
+            (procedure_return_item
+              value: (identifier)))
+          body: (block
+            (return_statement
+              value: (number))))))))
+
+==================
+a using statement may bring one indexed element into scope
+==================
+
+f :: () {
+    for u: nodes {
+        using coords[u]
+        grid[x][y] = u;
+    }
+}
+
+---
+
+(source_file
+  (block_declaration
+    name: (identifier)
+    value: (procedure_literal
+      parameters: (parenthesized_list)
+      body: (block
+        (for_statement
+          iterator: (identifier)
+          iterable: (identifier)
+          body: (block
+            (using_namespace_statement
+              namespace: (postfix_expression
+                object: (identifier)
+                index: (identifier)))
+            (assignment
+              left: (postfix_expression
+                object: (postfix_expression
+                  object: (identifier)
+                  index: (identifier))
+                index: (identifier))
+              right: (identifier))))))))
