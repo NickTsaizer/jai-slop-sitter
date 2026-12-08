@@ -705,8 +705,15 @@ module.exports = grammar({
     run_statement: $ => prec.right(seq(
       '#run',
       repeat(seq(',', field('modifier', choice('host', 'stallable')))),
-      optional(field('returns', $.return_type)),
-      choice(field('body', $.block), field('value', $._expression)),
+      choice(
+        // #run may execute an immediately-invoked anonymous procedure:
+        // `#run () -> string { ... }()`.
+        field('value', $.procedure_literal),
+        seq(
+          optional(field('returns', $.return_type)),
+          choice(field('body', $.block), field('value', $._expression)),
+        ),
+      ),
     )),
 
     assert_statement: $ => prec.right(seq(
@@ -833,7 +840,7 @@ module.exports = grammar({
     code_directive: $ => prec.right(seq(
       '#code',
       optional(choice(',typed', ',null')),
-      optional(field('value', choice($.block, $.code_declaration, $._expression))),
+      optional(field('value', choice($.block, $.code_declaration, $.code_assignment, $._expression))),
     )),
 
     // `#code a := Vector3.{1, 1, 1}` and `#code Banana :: 5`: one name with
@@ -844,6 +851,16 @@ module.exports = grammar({
       field('operator', choice('::', ':=')),
       field('value', $._expression),
     ),
+
+    // The short #code form also permits an assignment expression:
+    // `return #code x = (x * 10) + 3495;`. Keep this narrow instead of
+    // reusing the general assignment rule, whose recursive lvalue grammar
+    // competes with ordinary expressions here.
+    code_assignment: $ => prec.right(1, seq(
+      field('left', $.identifier),
+      field('operator', '='),
+      field('right', $._expression),
+    )),
 
     // `#code` may also store a whole directive statement, which the SDK does for
     // a context member added later:

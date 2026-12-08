@@ -20,20 +20,21 @@
 | Tree-sitter CLI | 0.25.10 |
 | Node.js | v26.14.0 |
 | GCC | 16.2.1 |
-| Tree-sitter corpus | **120/120 проходят** |
-| Jai SDK | **697/719 файлов без ERROR/MISSING (96.9%)** |
-| Проект Jay (без `.build`) | **184/190 файлов чисто (96.8%)** |
-| Parser STATE_COUNT | **22 015** |
-| Parser LARGE_STATE_COUNT | **16 019** |
-| Parser SYMBOL_COUNT | **366** |
-| src/parser.c | **85 139 505 bytes** |
+| Tree-sitter corpus | **122/122 проходят** |
+| Jai SDK | **698/719 файлов без ERROR/MISSING (97.1%)** |
+| Проект Jay (без `.build`) | **184/190 файлов чисто (96.8%); 6 прежних ошибок, регрессий нет** |
+| Parser STATE_COUNT | **23 601** |
+| Parser LARGE_STATE_COUNT | **17 203** |
+| Parser SYMBOL_COUNT | **367** |
+| src/parser.c | **91 266 050 bytes** |
 | src/scanner.c | **14 333 bytes** |
-| grammar.js | **47 295 bytes** |
-| src/grammar.json | **208 898 bytes** |
-| src/node-types.json | **464 820 bytes** |
+| grammar.js | **47 946 bytes** |
+| src/grammar.json | **210 478 bytes** |
+| src/node-types.json | **470 118 bytes** |
 
-Последняя успешная генерация закончилась за **173.79 s**, peak RSS около
-9.6 GiB.
+Последняя успешная генерация закончилась за **241.27 s**, peak RSS около
+11.9 GiB (максимум, измеренный опросом процесса). Автомат вырос на 1 586
+states (+7.2%) относительно предыдущей контрольной точки.
 `/usr/bin/time` в системе отсутствует, поэтому пик RSS измерен через
 `resource.getrusage(RUSAGE_CHILDREN)` для дочернего процесса генерации.
 Повторная генерация на тех же исходниках дала те же md5 для `src/parser.c`
@@ -52,15 +53,16 @@
 
 Последний corpus-прогон:
 
-    Total parses: 76
-    successful parses: 76
+    Total parses: 122
+    successful parses: 122
     failed parses: 0
     success percentage: 100.00%
 
 Последний SDK-прогон:
 
-    parsed=718 failed=101 clean=617
-    failure dirs: modules=82, examples=10, how_to=9
+    parsed=719 failed=21 clean=698
+    fixed vs previous checkpoint: how_to/600_insert.jai
+    regressions vs previous checkpoint: 0
 
 **Активных процессов** tree-sitter generate/test/parse не было при последней проверке 2026-12-07. Перед новой генерацией проверь это снова.
 
@@ -293,6 +295,28 @@ nvim-treesitter, exit code при этом 0.
 Queries синхронизированы в `~/.config/nvim/queries/jai/`; в highlights.scm
 добавлен capture для `(deprecated_foreign_modifier)`. Headless Neovim проверка:
 Windows.jai без ERROR, highlights query загружается.
+
+
+### 4.10. `#insert #run` и короткая форма `#insert -> Code`
+
+Добавлены две формы из `how_to/600_insert.jai`:
+
+- `run_statement` допускает `procedure_literal` в качестве value, что покрывает
+  немедленный вызов `#insert #run () -> string { ... }()`;
+- `code_directive` допускает отдельный `code_assignment` для короткой формы
+  `#code x = expression`. Это намеренно узкое правило с identifier слева:
+  переиспользование общего `assignment` конфликтовало с обычным expression.
+
+Corpus: `test/corpus/insert-run-procedure.txt` (2 теста). Полный corpus —
+122/122. SDK: 698/719 clean, 21 ошибок вместо 22, исправлен
+`how_to/600_insert.jai`, регрессий на ранее чистых SDK-файлах нет. Jay:
+184/190 clean, все 6 ошибок совпадают с предыдущим baseline.
+
+Neovim parser пересобран через `tree-sitter build` и установлен в:
+`~/.config/nvim/parser/jai.so` и `~/.local/share/nvim/parser/jai.so`.
+Queries скопированы в `~/.config/nvim/queries/jai/`. Headless Neovim проверил
+`600_insert.jai`, `Windows.jai` и probe с обеими новыми формами:
+везде `has_error=false`, highlights query загружается.
 
 ## 5. Что осталось исправить — приоритеты
 
@@ -689,7 +713,7 @@ SDK использует postfix notes после закрывающей ско�
 
     tree-sitter test --rebuild
 
-Норма на текущей точке — **76/76**.
+Норма на текущей точке — **122/122**.
 
 Когда test падает:
 1. выясни, есть ли ERROR/MISSING в фактическом дереве;
@@ -717,7 +741,7 @@ CLI может завершиться с exit code 0, даже если в де�
     failed = [line for line in parsed if re.search(r"ERROR|MISSING", line)]
     print(f"parsed={len(parsed)} failed={len(failed)} clean={len(parsed)-len(failed)}")
 
-Сравни результат с текущим 617/718 (SDK) и 171/225 (/tmp/jay-paths.txt). Если число clean выросло, выясни, какие каталоги/файлы улучшились и не появились ли новые регрессии на ранее чистых примерах.
+Сравни результат с текущим 698/719 (SDK) и 184/190 (Jay). Если число clean выросло, выясни, какие каталоги/файлы улучшились и не появились ли новые регрессии на ранее чистых примерах.
 
 ### Шаг 7. Проверь выходные артефакты
 
@@ -743,22 +767,32 @@ CLI может завершиться с exit code 0, даже если в де�
 
 ## 8. Рекомендуемый следующий шаг
 
-Последняя контрольная точка: 697/719 в SDK (96.9%), 184/190 в проекте Jay,
-corpus 120/120, STATE_COUNT 22 015, parser.c 85 139 505 bytes.
-Текущие логи: /tmp/jai-sdk-validation-current-final.txt и
-/tmp/jay-validation-current-final.txt; baseline из HEAD:
-/tmp/jai-sdk-validation-head-cacheclean.txt и /tmp/jay-validation-head-cacheclean.txt.
+Последняя контрольная точка: 698/719 в SDK (97.1%), 184/190 в проекте Jay,
+corpus 122/122, STATE_COUNT 23 601, LARGE_STATE_COUNT 17 203,
+SYMBOL_COUNT 367, parser.c 91 266 050 bytes.
+Текущие логи: /tmp/jai-corpus-insert-run-final.txt,
+/tmp/jai-sdk-validation-insert-run.txt и /tmp/jay-validation-insert-run.txt.
+SDK baseline: /tmp/jai-sdk-validation-current-final.txt; Jay baseline:
+/tmp/jay-validation-current-final.txt. Ошибки Jay совпадают с baseline;
+symlink `modules/jails_diagnostics/module.jai` также проверен отдельно и чист.
 
-Остаток SDK (актуальные ошибки см. в /tmp/jai-sdk-validation-current-final.txt; список ниже — направления для дальнейшей проверки):
+Остаток SDK (актуальные ошибки см. в /tmp/jai-sdk-validation-insert-run.txt; список ниже — направления для дальнейшей проверки):
 
 1. `#insert` remapping (5 файлов): `#insert,scope(s) (break=break y) body;`,
    `#insert(break = break arch, remove = #assert(false)) body;`.
-   **Замерено и отклонено:** remapping_list с кодом справа даёт 48 152 states
-   и 306 s; `_value_expression` в `run_statement` — 46 421 states. Отдельная
-   альтернатива `#insert #run (params) -> T { }` стоит +592 states и не
-   исправляет ни одного файла (600_insert.jai падает дальше, на `#insert -> Code`).
-   Возвращаться только с новой идеей: вероятно, нужен отдельный узел для
-   «кода» (Code), а не переиспользование statement-грамматики.
+   **Уже поддержано в текущем HEAD рабочей копии:**
+   - `#insert #run () -> string { ... }()` — `run_statement` принимает
+     procedure literal как значение;
+   - `#insert -> Code { return #code x = (x * 10) + 3495; }` — отдельный узкий
+     `code_assignment` (identifier `=` expression), не общий `assignment`;
+   - `how_to/600_insert.jai` теперь парсится без ERROR/MISSING.
+
+   Остались remapping forms (5 файлов). Не возвращай общий `$.assignment` в
+   `code_directive`: он проигрывает expression-пути и даёт ERROR на `=`.
+   Обёртка `prec(100, $.assignment)` резко раздула генерацию (15.6 GB RSS,
+   генерация вручную остановлена). Узкий `code_assignment` с `prec.right(1, ...)`
+   генерируется успешно, но вся новая грамматика стоит +1 586 states и
+   241.27 s (peak RSS около 11.9 GiB) — учитывать это при следующих изменениях.
 2. `for i: a+1..b-1 stmt` (4 файла): парсер заканчивает iterable на первом
    имени. static prec на iterable не помог; нужен разбор S/R через
    parse --debug и, возможно, отдельная форма с range_expression.
@@ -768,10 +802,10 @@ corpus 120/120, STATE_COUNT 22 015, parser.c 85 139 505 bytes.
 5. Мелочи: `_float64 = x;` в cephes.jai, `#assert` в отдельных контекстах.
 
 Перед каждой новой серией: `pgrep -af '[t]ree-sitter (generate|test|parse)'`,
-потом одна генерация, `tree-sitter test --rebuild` (норма — 120/120), SDK scan
-по `/tmp/jai-sdk-paths-current.txt` и Jay scan по `/tmp/jay-real-paths.txt`,
-сравнение против 697/719 и 184/190.
+потом одна генерация, `tree-sitter test --rebuild` (норма — 122/122), SDK scan
+по `/tmp/jai-sdk-paths-current.txt` и Jay scan с включением symlink-путей,
+сравнение против 698/719 и 184/190.
 
-**Текущая задача не завершена:** 22 из 719 файлов SDK и 6 из 190 файлов Jay
+**Текущая задача не завершена:** 21 из 719 файлов SDK и 6 из 190 файлов Jay
 ещё содержат ошибки разбора по контрольной точке 2026-12-08. Не сообщай о готовности языка, пока эти ошибки
 не классифицированы и не проверены.

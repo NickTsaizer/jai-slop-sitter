@@ -1,0 +1,64 @@
+==================
+Insert run anonymous procedure expression
+==================
+
+foo :: () {
+    #insert #run () -> string {
+        return "x *= x;";
+    }();
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list)
+      (block
+        (insert_statement
+          (postfix_expression
+            (run_statement
+              (procedure_literal
+                (parenthesized_list)
+                (procedure_return_type
+                  (procedure_return_item
+                    (identifier)))
+                (block
+                  (return_statement
+                    (string)))))
+            (parenthesized_list)))))))
+
+==================
+Insert shorthand returns Code with assignment
+==================
+
+foo :: () {
+    #insert -> Code {
+        return #code x = (x * 10) + 3495;
+    }
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list)
+      (block
+        (insert_block_statement
+          (procedure_return_type
+            (procedure_return_item
+              (identifier)))
+          (block
+            (return_statement
+              (code_directive
+                (code_assignment
+                  (identifier)
+                  (binary_expression
+                    (parenthesized_list
+                      (binary_expression
+                        (identifier)
+                        (number)))
+                    (number)))))))))))
