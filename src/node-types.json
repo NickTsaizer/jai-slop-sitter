@@ -11118,6 +11118,10 @@
             "named": true
           },
           {
+            "type": "procedure_literal",
+            "named": true
+          },
+          {
             "type": "procedure_name_directive",
             "named": true
           },
@@ -15537,6 +15541,10 @@
             "named": true
           },
           {
+            "type": "procedure_literal",
+            "named": true
+          },
+          {
             "type": "procedure_name_directive",
             "named": true
           },
@@ -16930,6 +16938,10 @@
           },
           {
             "type": "prefix_dereference_expression",
+            "named": true
+          },
+          {
+            "type": "procedure_literal",
             "named": true
           },
           {

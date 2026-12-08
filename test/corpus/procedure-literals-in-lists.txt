@@ -1,0 +1,109 @@
+==================
+procedure literal as a list default
+==================
+
+#module_parameters(
+    A := false,
+    F := () -> *void { return null; },
+    B := true
+);
+
+---
+
+(source_file
+  (module_parameters_statement
+    (parenthesized_list
+      name: (identifier)
+      default: (boolean)
+      name: (identifier)
+      default: (procedure_literal
+        parameters: (parenthesized_list)
+        returns: (procedure_return_type
+          (procedure_return_item
+            value: (pointer_expression
+              type: (identifier))))
+        body: (block
+          (return_statement
+            value: (null_literal))))
+      name: (identifier)
+      default: (boolean))))
+
+==================
+procedure literal as a struct literal member
+==================
+
+p :: Entity_Procs.{
+    new_entity = (c: ..Any) -> Entity {
+        return 1;
+    },
+    get = (e: Entity) -> *void {
+        return null;
+    },
+};
+
+---
+
+(source_file
+  (declaration
+    name: (identifier)
+    value: (struct_literal
+      type: (identifier)
+      (struct_literal_members
+        (struct_literal_member
+          field: (identifier)
+          value: (procedure_literal
+            parameters: (parenthesized_list
+              name: (identifier)
+              type: (varargs_expression
+                value: (identifier)))
+            returns: (procedure_return_type
+              (procedure_return_item
+                value: (identifier)))
+            body: (block
+              (return_statement
+                value: (number)))))
+        (struct_literal_member
+          field: (identifier)
+          value: (procedure_literal
+            parameters: (parenthesized_list
+              name: (identifier)
+              type: (identifier))
+            returns: (procedure_return_type
+              (procedure_return_item
+                value: (pointer_expression
+                  type: (identifier))))
+            body: (block
+              (return_statement
+                value: (null_literal)))))))))
+
+==================
+procedure literal default in a call
+==================
+
+f :: () {
+    call(cb = (a: int) -> int { return a; });
+}
+
+---
+
+(source_file
+  (block_declaration
+    name: (identifier)
+    value: (procedure_literal
+      parameters: (parenthesized_list)
+      body: (block
+        (expression_statement
+          (postfix_expression
+            function: (identifier)
+            arguments: (parenthesized_list
+              name: (identifier)
+              default: (procedure_literal
+                parameters: (parenthesized_list
+                  name: (identifier)
+                  type: (identifier))
+                returns: (procedure_return_type
+                  (procedure_return_item
+                    value: (identifier)))
+                body: (block
+                  (return_statement
+                    value: (identifier)))))))))))

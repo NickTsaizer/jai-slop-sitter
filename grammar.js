@@ -928,7 +928,8 @@ module.exports = grammar({
     ),
 
     struct_literal_member: $ => choice(
-      prec.dynamic(1, seq(field('field', $._member_path), '=', field('value', $._expression))),
+      // A member may hold a procedure: `new_entity = (c: ..Any) -> Entity { ... }`.
+      prec.dynamic(1, seq(field('field', $._member_path), '=', field('value', choice($.procedure_literal, $._expression)))),
       $._expression,
     ),
 
@@ -1057,7 +1058,9 @@ module.exports = grammar({
         optional(seq(':', field('type', choice($.procedure_type, $._expression)))),
         // `R: $I/interface T = default` puts the constraint before the default.
         optional(seq('/', optional('interface'), field('constraint', $._expression))),
-        optional(seq(choice('=', ':='), field('default', $._expression))),
+        // A default may be a procedure with a body:
+        // `SLANG_VFS := () -> *void { return null; }`.
+        optional(seq(choice('=', ':='), field('default', choice($.procedure_literal, $._expression)))),
       ),
       field('value', choice($.procedure_literal, $._expression)),
     )),
