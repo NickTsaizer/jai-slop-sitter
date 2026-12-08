@@ -1511,6 +1511,10 @@
           "named": true
         },
         {
+          "type": "insert_block_statement",
+          "named": true
+        },
+        {
           "type": "insert_statement",
           "named": true
         },
@@ -2395,6 +2399,10 @@
         },
         {
           "type": "inline_statement",
+          "named": true
+        },
+        {
+          "type": "insert_block_statement",
           "named": true
         },
         {
@@ -3359,6 +3367,10 @@
         },
         {
           "type": "inline_statement",
+          "named": true
+        },
+        {
+          "type": "insert_block_statement",
           "named": true
         },
         {
@@ -5423,6 +5435,10 @@
             "named": true
           },
           {
+            "type": "insert_block_statement",
+            "named": true
+          },
+          {
             "type": "insert_statement",
             "named": true
           },
@@ -6248,6 +6264,10 @@
           "named": true
         },
         {
+          "type": "assert_statement",
+          "named": true
+        },
+        {
           "type": "assignment",
           "named": true
         },
@@ -6368,6 +6388,10 @@
           },
           {
             "type": "inline_statement",
+            "named": true
+          },
+          {
+            "type": "insert_block_statement",
             "named": true
           },
           {
@@ -7219,6 +7243,10 @@
             "named": true
           },
           {
+            "type": "insert_block_statement",
+            "named": true
+          },
+          {
             "type": "insert_statement",
             "named": true
           },
@@ -7586,6 +7614,10 @@
           },
           {
             "type": "inline_statement",
+            "named": true
+          },
+          {
+            "type": "insert_block_statement",
             "named": true
           },
           {
@@ -8526,6 +8558,56 @@
       "types": [
         {
           "type": "expression_statement",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "insert_block_statement",
+    "named": true,
+    "fields": {
+      "body": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "block",
+            "named": true
+          }
+        ]
+      },
+      "modifier": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "file",
+            "named": false
+          },
+          {
+            "type": "scope",
+            "named": false
+          }
+        ]
+      },
+      "returns": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "procedure_return_type",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "parenthesized_list",
           "named": true
         }
       ]
@@ -16292,6 +16374,10 @@
           "named": true
         },
         {
+          "type": "insert_block_statement",
+          "named": true
+        },
+        {
           "type": "insert_statement",
           "named": true
         },
@@ -19844,6 +19930,10 @@
           },
           {
             "type": "inline_statement",
+            "named": true
+          },
+          {
+            "type": "insert_block_statement",
             "named": true
           },
           {

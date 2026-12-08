@@ -151,6 +151,10 @@
           {
             "type": "SYMBOL",
             "name": "modified_block_statement"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "insert_block_statement"
           }
         ]
       }
@@ -3074,6 +3078,89 @@
                   "name": "_expression"
                 }
               ]
+            }
+          }
+        ]
+      }
+    },
+    "insert_block_statement": {
+      "type": "PREC_RIGHT",
+      "value": 2,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "#insert"
+          },
+          {
+            "type": "REPEAT",
+            "content": {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": ","
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "modifier",
+                      "content": {
+                        "type": "STRING",
+                        "value": "file"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": ","
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "modifier",
+                      "content": {
+                        "type": "STRING",
+                        "value": "scope"
+                      }
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "parenthesized_list"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "FIELD",
+                "name": "returns",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "procedure_return_type"
+                }
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          },
+          {
+            "type": "FIELD",
+            "name": "body",
+            "content": {
+              "type": "SYMBOL",
+              "name": "block"
             }
           }
         ]
@@ -6203,6 +6290,10 @@
           {
             "type": "SYMBOL",
             "name": "insert_statement"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "assert_statement"
           },
           {
             "type": "STRING",

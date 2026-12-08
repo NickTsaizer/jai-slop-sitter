@@ -219,6 +219,7 @@ module.exports = grammar({
       $.asm_statement,
       $.backticked_statement,
       $.modified_block_statement,
+      $.insert_block_statement,
     )),
 
     _simple_body: $ => prec(1, choice(
@@ -632,6 +633,19 @@ module.exports = grammar({
       )),
       optional(field('returns', $.procedure_return_type)),
       field('value', choice($.block, $._expression)),
+    )),
+
+    // `#insert -> string { ... }` inside a body ends itself like a block, so
+    // it is a block statement and needs no `;`. Precedence decides for this
+    // rule over the expression form when the block is followed by `;`.
+    insert_block_statement: $ => prec.right(2, seq(
+      '#insert',
+      repeat(choice(
+        seq(',', field('modifier', 'file')),
+        seq(',', field('modifier', 'scope'), $.parenthesized_list),
+      )),
+      optional(field('returns', $.procedure_return_type)),
+      field('body', $.block),
     )),
 
     run_statement: $ => prec.right(seq(
@@ -1127,6 +1141,8 @@ module.exports = grammar({
       // A struct body may generate members: `#insert #run generate_assignments(...);`
       // and the `#insert -> string { ... }` form that returns them.
       $.insert_statement,
+      // A struct body may also check itself: `#assert N > 0 "bad";`.
+      $.assert_statement,
       ';',
     )),
 

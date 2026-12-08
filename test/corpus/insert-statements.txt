@@ -1,0 +1,113 @@
+==================
+insert block statement
+==================
+
+f :: () {
+    #insert -> string {
+        return "x";
+    }
+    return 1;
+}
+
+---
+
+(source_file
+  (block_declaration
+    name: (identifier)
+    value: (procedure_literal
+      parameters: (parenthesized_list)
+      body: (block
+        (insert_block_statement
+          returns: (procedure_return_type
+            (procedure_return_item
+              value: (identifier)))
+          body: (block
+            (return_statement
+              value: (string))))
+        (return_statement
+          value: (number))))))
+
+==================
+insert block with semicolon
+==================
+
+f :: () {
+    #insert -> string {
+        return "x";
+    };
+}
+
+---
+
+(source_file
+  (block_declaration
+    name: (identifier)
+    value: (procedure_literal
+      parameters: (parenthesized_list)
+      body: (block
+        (insert_block_statement
+          returns: (procedure_return_type
+            (procedure_return_item
+              value: (identifier)))
+          body: (block
+            (return_statement
+              value: (string))))))))
+
+==================
+insert block as expression
+==================
+
+f :: () {
+    s := #insert -> string {
+        return "x";
+    };
+}
+
+---
+
+(source_file
+  (block_declaration
+    name: (identifier)
+    value: (procedure_literal
+      parameters: (parenthesized_list)
+      body: (block
+        (declaration
+          name: (identifier)
+          value: (insert_statement
+            returns: (procedure_return_type
+              (procedure_return_item
+                value: (identifier)))
+            value: (block
+              (return_statement
+                value: (string)))))))))
+
+==================
+insert block in struct body
+==================
+
+T :: struct {
+    #assert 1 > 0 "bad";
+    #insert -> string {
+        return "x";
+    }
+}
+
+---
+
+(source_file
+  (block_declaration
+    name: (identifier)
+    value: (struct_definition
+      (field_block
+        (assert_statement
+          condition: (binary_expression
+            left: (number)
+            right: (number))
+          message: (string))
+        (insert_statement
+          returns: (procedure_return_type
+            (procedure_return_item
+              value: (identifier)))
+          value: (block
+            (return_statement
+              value: (string))))))))
