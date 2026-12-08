@@ -3333,72 +3333,191 @@
         }
       ]
     },
+    "_insert_prefix": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "#insert"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "STRING",
+                    "value": ","
+                  },
+                  {
+                    "type": "FIELD",
+                    "name": "modifier",
+                    "content": {
+                      "type": "STRING",
+                      "value": "file"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "STRING",
+                    "value": ","
+                  },
+                  {
+                    "type": "FIELD",
+                    "name": "modifier",
+                    "content": {
+                      "type": "STRING",
+                      "value": "scope"
+                    }
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "parenthesized_list"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "returns",
+              "content": {
+                "type": "SYMBOL",
+                "name": "procedure_return_type"
+              }
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        }
+      ]
+    },
     "insert_statement": {
-      "type": "PREC_RIGHT",
-      "value": 0,
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "PREC_RIGHT",
+          "value": 3,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_insert_prefix"
+              },
+              {
+                "type": "FIELD",
+                "name": "remappings",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "insert_remapping_list"
+                }
+              },
+              {
+                "type": "FIELD",
+                "name": "value",
+                "content": {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "block"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_expression"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "PREC_RIGHT",
+          "value": 0,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_insert_prefix"
+              },
+              {
+                "type": "FIELD",
+                "name": "value",
+                "content": {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "block"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_expression"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "insert_remapping_list": {
+      "type": "PREC",
+      "value": 2,
       "content": {
         "type": "SEQ",
         "members": [
           {
             "type": "STRING",
-            "value": "#insert"
+            "value": "("
           },
           {
-            "type": "REPEAT",
-            "content": {
-              "type": "CHOICE",
-              "members": [
-                {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "insert_remapping"
+              },
+              {
+                "type": "REPEAT",
+                "content": {
                   "type": "SEQ",
                   "members": [
                     {
                       "type": "STRING",
                       "value": ","
-                    },
-                    {
-                      "type": "FIELD",
-                      "name": "modifier",
-                      "content": {
-                        "type": "STRING",
-                        "value": "file"
-                      }
-                    }
-                  ]
-                },
-                {
-                  "type": "SEQ",
-                  "members": [
-                    {
-                      "type": "STRING",
-                      "value": ","
-                    },
-                    {
-                      "type": "FIELD",
-                      "name": "modifier",
-                      "content": {
-                        "type": "STRING",
-                        "value": "scope"
-                      }
                     },
                     {
                       "type": "SYMBOL",
-                      "name": "parenthesized_list"
+                      "name": "insert_remapping"
                     }
                   ]
                 }
-              ]
-            }
+              }
+            ]
           },
           {
             "type": "CHOICE",
             "members": [
               {
-                "type": "FIELD",
-                "name": "returns",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "procedure_return_type"
-                }
+                "type": "STRING",
+                "value": ","
               },
               {
                 "type": "BLANK"
@@ -3406,24 +3525,88 @@
             ]
           },
           {
-            "type": "FIELD",
-            "name": "value",
+            "type": "STRING",
+            "value": ")"
+          }
+        ]
+      }
+    },
+    "insert_assert_value": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "#assert"
+        },
+        {
+          "type": "FIELD",
+          "name": "condition",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_expression"
+          }
+        }
+      ]
+    },
+    "insert_remapping": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "ALIAS",
             "content": {
               "type": "CHOICE",
               "members": [
                 {
                   "type": "SYMBOL",
-                  "name": "block"
+                  "name": "named_argument_identifier"
                 },
                 {
                   "type": "SYMBOL",
-                  "name": "_expression"
+                  "name": "identifier"
                 }
               ]
-            }
+            },
+            "named": true,
+            "value": "identifier"
           }
-        ]
-      }
+        },
+        {
+          "type": "STRING",
+          "value": "="
+        },
+        {
+          "type": "FIELD",
+          "name": "value",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "block"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "break_statement"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "continue_statement"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "remove_statement"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "insert_assert_value"
+              }
+            ]
+          }
+        }
+      ]
     },
     "insert_block_statement": {
       "type": "PREC_RIGHT",

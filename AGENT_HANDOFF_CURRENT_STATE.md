@@ -20,21 +20,21 @@
 | Tree-sitter CLI | 0.25.10 |
 | Node.js | v26.14.0 |
 | GCC | 16.2.1 |
-| Tree-sitter corpus | **122/122 проходят** |
-| Jai SDK | **698/719 файлов без ERROR/MISSING (97.1%)** |
+| Tree-sitter corpus | **124/124 проходят** |
+| Jai SDK | **703/719 файлов без ERROR/MISSING (97.8%)** |
 | Проект Jay (без `.build`) | **184/190 файлов чисто (96.8%); 6 прежних ошибок, регрессий нет** |
-| Parser STATE_COUNT | **23 601** |
-| Parser LARGE_STATE_COUNT | **17 203** |
-| Parser SYMBOL_COUNT | **367** |
-| src/parser.c | **91 266 050 bytes** |
+| Parser STATE_COUNT | **23 567** |
+| Parser LARGE_STATE_COUNT | **17 101** |
+| Parser SYMBOL_COUNT | **372** |
+| src/parser.c | **91 069 565 bytes** |
 | src/scanner.c | **14 333 bytes** |
-| grammar.js | **47 946 bytes** |
-| src/grammar.json | **210 478 bytes** |
-| src/node-types.json | **470 118 bytes** |
+| grammar.js | **49 392 bytes** |
+| src/grammar.json | **214 690 bytes** |
+| src/node-types.json | **476 162 bytes** |
 
-Последняя успешная генерация закончилась за **241.27 s**, peak RSS около
-11.9 GiB (максимум, измеренный опросом процесса). Автомат вырос на 1 586
-states (+7.2%) относительно предыдущей контрольной точки.
+Последняя успешная генерация закончилась за **378.61 s**, peak RSS около
+11.9 GiB (максимум, измеренный опросом процесса). Относительно предыдущей
+версии parser.c уменьшился на 196 485 bytes, STATE_COUNT — на 34.
 `/usr/bin/time` в системе отсутствует, поэтому пик RSS измерен через
 `resource.getrusage(RUSAGE_CHILDREN)` для дочернего процесса генерации.
 Повторная генерация на тех же исходниках дала те же md5 для `src/parser.c`
@@ -318,6 +318,34 @@ Queries скопированы в `~/.config/nvim/queries/jai/`. Headless Neovim
 `600_insert.jai`, `Windows.jai` и probe с обеими новыми формами:
 везде `has_error=false`, highlights query загружается.
 
+
+### 4.11. `#insert` remapping list
+
+Реализованы реальные формы:
+
+- `#insert,scope(body_scope) (remove=#assert(false), break=break slot) body;`
+- `#insert,scope(body_scope) (break=break bucket, remove={ ... }) body;`
+
+Ключевые детали реализации:
+
+- `insert_statement` использует отдельную высокоприоритетную ветку с обязательным
+  `insert_remapping_list`, а не `optional(...)`: иначе парсер предпочитал
+  трактовать скобки как обычное expression value;
+- scanner выдаёт `NAMED_ARGUMENT_IDENTIFIER` для ключа перед `=`, поэтому
+  `insert_remapping.name` принимает этот токен через alias;
+- `assert_statement` имеет optional comma-message, который поглощал запятую
+  между remapping entries. Для этого контекста добавлен узкий `insert_assert_value`.
+
+Исправлены все 5 файлов: `Bit_Array.jai`, `Bucket_Array.jai`, `Hash_Table.jai`,
+`Xar/module.jai`, `how_to/730_for_expansions.jai`. SDK: 703/719 clean,
+16 ошибок вместо 21, 0 регрессий. Jay: 184/190, те же 6 ошибок.
+Corpus: `insert-remappings.txt` (2 теста), полный corpus 124/124.
+
+Neovim parser пересобран и установлен в оба runtime-каталога; queries
+синхронизированы. Headless Neovim проверил пять SDK-файлов, `600_insert.jai`
+и синтетический пример с обоими видами remapping: `has_error=false`,
+highlights captures присутствуют.
+
 ## 5. Что осталось исправить — приоритеты
 
 Ошибки ниже взяты из последнего полного SDK scan. Числа по токенам — приблизительные группы из диагностического отчёта; один файл может содержать более одного типа ошибки.
@@ -547,7 +575,7 @@ SDK использует такие сигнатуры:
 
 Не ломать parse обычных верхнеуровневых declarations после directive.
 
-### Приоритет 4 — #insert с remapping и return type — сделано частично
+### Приоритет 4 — #insert с remapping и return type — сделано
 
 Поддержано:
 - `#insert -> string { ... }` — optional `field('returns', $.procedure_return_type)`
@@ -557,27 +585,17 @@ SDK использует такие сигнатуры:
   `#insert -> string { ... }` внутри struct. Починены modules/Command_Line.jai
   и modules/Soa.jai, у how_to/600_insert.jai ошибка переехала с 104 на 393.
 
-Не поддержано: remapping list `#insert,scope(body_scope) (remove=#assert(false),
-break=break slot) body;` (modules/Bit_Array.jai, modules/Bucket_Array.jai).
-Проверено на пробе: элементы списка — это код (`#assert(...)`,
-`break slot`), а не выражения, и `_list_item` их не принимает. Кроме того,
-`(...)` после scope конфликтует с value-выражением того же вида: все
-встреченные случаи идут после `,scope(...)`, но грамматике нужен отдельный
-rule для remapping-item с кодом справа. Без этого не добавлять.
+Ранее не поддерживалось. Исправлено в §4.11: добавлены отдельные
+`insert_remapping_list` / `insert_remapping` и `insert_assert_value`; учтён
+scanner token `NAMED_ARGUMENT_IDENTIFIER` для имени перед `=`. Все пять
+реальных файлов с remapping теперь парсятся чисто.
 
 Цена правки: 16 791 states (+452), parser.c 63 986 575 bytes, 81.97 s, peak RSS
 7234 MiB. Corpus 71/71, SDK 617/718, регрессий 0.
 
-Поддерживается базовая форма и ,scope(...), но остаются реальные варианты:
-
-    #insert,scope(body_scope) (break=break slot, remove={...}) body;
-    #insert -> string {
-        // generated string
-    }
-
-В первой форме parenthesized remapping list следует после scope modifier и перед вставляемым body. Сейчас grammar может принимать scope-list, но не весь remapping contract.
-
-Во второй форме #insert имеет return type и body; текущая insert_statement ожидает expression после modifiers. Добавь отдельную alternative, если она подтверждена минимальными тестами.
+Базовая форма, `,scope(...)`, return type, remapping list и remapping values
+(`break`, `continue`, `remove`, block, короткий `#assert`) теперь покрыты
+отдельными corpus tests и SDK fixtures. См. §4.10–§4.11.
 
 ### Приоритет 7 — annotations после procedure body — сделано для суффиксов
 
@@ -713,7 +731,7 @@ SDK использует postfix notes после закрывающей ско�
 
     tree-sitter test --rebuild
 
-Норма на текущей точке — **122/122**.
+Норма на текущей точке — **124/124**.
 
 Когда test падает:
 1. выясни, есть ли ERROR/MISSING в фактическом дереве;
@@ -741,7 +759,7 @@ CLI может завершиться с exit code 0, даже если в де�
     failed = [line for line in parsed if re.search(r"ERROR|MISSING", line)]
     print(f"parsed={len(parsed)} failed={len(failed)} clean={len(parsed)-len(failed)}")
 
-Сравни результат с текущим 698/719 (SDK) и 184/190 (Jay). Если число clean выросло, выясни, какие каталоги/файлы улучшились и не появились ли новые регрессии на ранее чистых примерах.
+Сравни результат с текущим 703/719 (SDK) и 184/190 (Jay). Если число clean выросло, выясни, какие каталоги/файлы улучшились и не появились ли новые регрессии на ранее чистых примерах.
 
 ### Шаг 7. Проверь выходные артефакты
 
@@ -767,32 +785,32 @@ CLI может завершиться с exit code 0, даже если в де�
 
 ## 8. Рекомендуемый следующий шаг
 
-Последняя контрольная точка: 698/719 в SDK (97.1%), 184/190 в проекте Jay,
-corpus 122/122, STATE_COUNT 23 601, LARGE_STATE_COUNT 17 203,
-SYMBOL_COUNT 367, parser.c 91 266 050 bytes.
-Текущие логи: /tmp/jai-corpus-insert-run-final.txt,
-/tmp/jai-sdk-validation-insert-run.txt и /tmp/jay-validation-insert-run.txt.
-SDK baseline: /tmp/jai-sdk-validation-current-final.txt; Jay baseline:
-/tmp/jay-validation-current-final.txt. Ошибки Jay совпадают с baseline;
+Последняя контрольная точка: 703/719 в SDK (97.8%), 184/190 в проекте Jay,
+corpus 124/124, STATE_COUNT 23 567, LARGE_STATE_COUNT 17 101,
+SYMBOL_COUNT 372, parser.c 91 069 565 bytes.
+Текущие логи: /tmp/jai-corpus-insert-remap-final.txt,
+/tmp/jai-sdk-validation-insert-remap.txt и /tmp/jay-validation-insert-remap.txt.
+Предыдущие логи: /tmp/jai-sdk-validation-insert-run.txt и
+/tmp/jay-validation-insert-run.txt. Ошибки Jay совпадают с baseline;
 symlink `modules/jails_diagnostics/module.jai` также проверен отдельно и чист.
 
-Остаток SDK (актуальные ошибки см. в /tmp/jai-sdk-validation-insert-run.txt; список ниже — направления для дальнейшей проверки):
+Остаток SDK (актуальные ошибки см. в /tmp/jai-sdk-validation-insert-remap.txt; список ниже — направления для дальнейшей проверки):
 
-1. `#insert` remapping (5 файлов): `#insert,scope(s) (break=break y) body;`,
-   `#insert(break = break arch, remove = #assert(false)) body;`.
-   **Уже поддержано в текущем HEAD рабочей копии:**
-   - `#insert #run () -> string { ... }()` — `run_statement` принимает
-     procedure literal как значение;
-   - `#insert -> Code { return #code x = (x * 10) + 3495; }` — отдельный узкий
-     `code_assignment` (identifier `=` expression), не общий `assignment`;
-   - `how_to/600_insert.jai` теперь парсится без ERROR/MISSING.
+1. `#insert` remapping — **DONE**, все 5 файлов исправлены:
+   - `insert_remapping_list` — отдельная ветка `insert_statement`, с приоритетом
+     над обычным expression value;
+   - `insert_remapping` принимает `NAMED_ARGUMENT_IDENTIFIER` (scanner выдаёт
+     его для имени перед `=`) и statement-like values;
+   - `insert_assert_value` намеренно не имеет optional comma-message, иначе
+     `#assert(false), break=...` поглощает разделитель следующего remapping;
+   - corpus: 2 теста, SDK: +5 чистых файлов, 0 регрессий;
+   - генерация 378.61 s, peak RSS около 11.9 GiB; при этом parser.c меньше
+     предыдущей версии на 196 KB, STATE_COUNT меньше на 34.
 
-   Остались remapping forms (5 файлов). Не возвращай общий `$.assignment` в
-   `code_directive`: он проигрывает expression-пути и даёт ERROR на `=`.
-   Обёртка `prec(100, $.assignment)` резко раздула генерацию (15.6 GB RSS,
-   генерация вручную остановлена). Узкий `code_assignment` с `prec.right(1, ...)`
-   генерируется успешно, но вся новая грамматика стоит +1 586 states и
-   241.27 s (peak RSS около 11.9 GiB) — учитывать это при следующих изменениях.
+   `#insert #run () -> string { ... }()` и короткая форма
+   `#insert -> Code { return #code x = expression; }` также остаются
+   поддержанными. Не возвращай общий `$.assignment` в `code_directive` и не
+   убирай отдельный `insert_assert_value`.
 2. `for i: a+1..b-1 stmt` (4 файла): парсер заканчивает iterable на первом
    имени. static prec на iterable не помог; нужен разбор S/R через
    parse --debug и, возможно, отдельная форма с range_expression.
@@ -802,10 +820,10 @@ symlink `modules/jails_diagnostics/module.jai` также проверен от�
 5. Мелочи: `_float64 = x;` в cephes.jai, `#assert` в отдельных контекстах.
 
 Перед каждой новой серией: `pgrep -af '[t]ree-sitter (generate|test|parse)'`,
-потом одна генерация, `tree-sitter test --rebuild` (норма — 122/122), SDK scan
+потом одна генерация, `tree-sitter test --rebuild` (норма — 124/124), SDK scan
 по `/tmp/jai-sdk-paths-current.txt` и Jay scan с включением symlink-путей,
-сравнение против 698/719 и 184/190.
+сравнение против 703/719 и 184/190.
 
-**Текущая задача не завершена:** 21 из 719 файлов SDK и 6 из 190 файлов Jay
+**Текущая задача не завершена:** 16 из 719 файлов SDK и 6 из 190 файлов Jay
 ещё содержат ошибки разбора по контрольной точке 2026-12-08. Не сообщай о готовности языка, пока эти ошибки
 не классифицированы и не проверены.

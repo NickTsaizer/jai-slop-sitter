@@ -679,19 +679,62 @@ module.exports = grammar({
     // node is shared between unrelated positions.
     // `#insert body`, `#insert,scope(s) body`, and the macro form
     // `#insert -> string { ... }`, which returns generated code as a block.
-    insert_statement: $ => prec.right(seq(
+    _insert_prefix: $ => seq(
       '#insert',
       repeat(choice(
         seq(',', field('modifier', 'file')),
         seq(',', field('modifier', 'scope'), $.parenthesized_list),
       )),
       optional(field('returns', $.procedure_return_type)),
-      field('value', choice($.block, $._expression)),
-    )),
+    ),
+
+    insert_statement: $ => choice(
+      // Prefer the explicit remapping form over treating its parentheses as
+      // an ordinary expression value followed by an unexpected body token.
+      prec.right(3, seq(
+        $._insert_prefix,
+        field('remappings', $.insert_remapping_list),
+        field('value', choice($.block, $._expression)),
+      )),
+      prec.right(seq(
+        $._insert_prefix,
+        field('value', choice($.block, $._expression)),
+      )),
+    ),
 
     // `#insert -> string { ... }` inside a body ends itself like a block, so
     // it is a block statement and needs no `;`. Precedence decides for this
     // rule over the expression form when the block is followed by `;`.
+    // `#insert,scope(s) (break=break label, remove={ ... }) body` remaps
+    // control-flow and remove operations in the inserted body. Keep the
+    // right-hand side narrow: these are statements, not arbitrary expressions.
+    insert_remapping_list: $ => prec(2, seq(
+      '(',
+      seq($.insert_remapping, repeat(seq(',', $.insert_remapping))),
+      optional(','),
+      ')',
+    )),
+
+    // Do not reuse assert_statement here: its optional comma-message would
+    // swallow the comma that separates the next remapping entry.
+    insert_assert_value: $ => seq(
+      '#assert',
+      field('condition', $._expression),
+    ),
+
+    insert_remapping: $ => seq(
+      // The scanner emits NAMED_ARGUMENT_IDENTIFIER for a name followed by `=`.
+      field('name', alias(choice($.named_argument_identifier, $.identifier), $.identifier)),
+      '=',
+      field('value', choice(
+        $.block,
+        $.break_statement,
+        $.continue_statement,
+        $.remove_statement,
+        $.insert_assert_value,
+      )),
+    ),
+
     insert_block_statement: $ => prec.right(2, seq(
       '#insert',
       repeat(choice(

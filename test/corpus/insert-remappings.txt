@@ -1,0 +1,79 @@
+==================
+Insert remapping: break and assert
+==================
+
+f :: () {
+    #insert,scope(body_scope) (remove=#assert(false), break=break slot) body;
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list)
+      (block
+        (insert_statement
+          (parenthesized_list
+            (identifier))
+          (insert_remapping_list
+            (insert_remapping
+              (identifier)
+              (insert_assert_value
+                (parenthesized_list
+                  (boolean))))
+            (insert_remapping
+              (identifier)
+              (break_statement
+                (identifier))))
+          (identifier))))))
+
+==================
+Insert remapping: break and statement block
+==================
+
+f :: () {
+    #insert,scope(body_scope) (break=break bucket, remove={
+        locator: Bucket_Locator;
+        locator.bucket_index = cast(u32) bi;
+        bucket_array_remove(array, locator);
+    }) body;
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list)
+      (block
+        (insert_statement
+          (parenthesized_list
+            (identifier))
+          (insert_remapping_list
+            (insert_remapping
+              (identifier)
+              (break_statement
+                (identifier)))
+            (insert_remapping
+              (identifier)
+              (block
+                (declaration
+                  (identifier)
+                  (identifier))
+                (assignment
+                  (postfix_expression
+                    (identifier)
+                    (identifier))
+                  (cast_expression
+                    (identifier)
+                    (identifier)))
+                (expression_statement
+                  (postfix_expression
+                    (identifier)
+                    (parenthesized_list
+                      (identifier)
+                      (identifier)))))))
+          (identifier))))))
