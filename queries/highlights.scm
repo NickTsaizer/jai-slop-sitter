@@ -70,8 +70,7 @@
   "no_check"
   "xx"
   "trunc"
-  "force"
-  "FORCE"
+  (force_modifier) @keyword
 ] @keyword
 
 ; Words that select a directive variant: `#import,file`, `#library,system`.
@@ -187,13 +186,9 @@
 
 ; ----------------------------------------------------------------------- types
 
-; The name of a struct, union or enum declaration is a type, not a value.
-(block_declaration
-  name: (identifier) @type.definition
-  value: [
-    (struct_definition)
-    (enum_definition)
-  ])
+; A definition names a type or a procedure, not a constant, even though it is
+; also bound with `::`. Those two rules sit after the constant rules at the
+; bottom of this file, because the later pattern wins.
 
 (declaration
   type: (identifier) @type)
@@ -245,13 +240,6 @@
 
 ; ------------------------------------------------------------------- functions
 
-(block_declaration
-  name: (identifier) @function.definition
-  value: [
-    (procedure_literal)
-    (procedure_prototype)
-  ])
-
 (postfix_expression
   function: (identifier) @function.call
   arguments: (parenthesized_list))
@@ -282,8 +270,48 @@
 (for_statement
   expansion: (identifier) @variable.definition)
 
-; A name in capitals is a constant by convention: `MAX_SIZE`, `_LIMIT`.
-; Placed after the declaration rules so it wins for those names.
+; A constant is a binding with `::`, whatever its spelling: `KB :: 1000` and
+; `Numbers :: Type.[s8, u8]` are constants, `x := 5` is not. Capitalization is
+; only a habit, so `KiB` counts the same as `KB`.
+(declaration
+  name: (identifier) @constant
+  operator: "::")
+
+; A typed constant writes its value after a second colon: `n : int : 5`.
+(declaration
+  name: (identifier) @constant
+  type: (_)
+  operator: ":")
+
+; A declaration whose value needs a block is a constant too, except the values
+; that define a type or a procedure under that name.
+(block_declaration
+  name: (identifier) @constant
+  operator: "::"
+  value: [
+    (heredoc)
+    (ifx_expression)
+    (run_statement)
+  ])
+
+; A `::` binding that defines a type or a procedure keeps its own capture.
+; Last of all the name rules, so it also overrides the constant rule for the
+; statement-prototype form `f :: (n: int) -> int;`, which is a declaration.
+[(declaration
+  name: (identifier) @type.definition
+  value: [(struct_definition) (enum_definition)])
+ (block_declaration
+  name: (identifier) @type.definition
+  value: [(struct_definition) (enum_definition)])]
+
+[(declaration
+  name: (identifier) @function.definition
+  value: [(procedure_literal) (procedure_prototype)])
+ (block_declaration
+  name: (identifier) @function.definition
+  value: [(procedure_literal) (procedure_prototype)])]
+
+; Placed last so it wins for plain uses of a capitals name.
 ((identifier) @constant
   (#match? @constant "^_*[A-Z][A-Z0-9_]*$"))
 
