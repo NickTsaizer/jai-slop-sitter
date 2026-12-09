@@ -12290,6 +12290,16 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "using_modifier",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -16768,6 +16778,16 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "using_modifier",
+          "named": true
+        }
+      ]
     }
   },
   {

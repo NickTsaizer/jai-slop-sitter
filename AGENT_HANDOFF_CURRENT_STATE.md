@@ -783,78 +783,92 @@ CLI может завершиться с exit code 0, даже если в де�
 7. **Сохраняй benchmark и контрольные числа.** Для новой версии сравнивай генерацию и SDK scan на одном и том же списке файлов.
 8. Не меняй scanner без отдельных тестов на whitespace, comments, lookahead, mark_end, token boundaries и serialization.
 
-## 8. Контрольная точка 2026-12-09 — арифметические границы for
+## 8. Контрольная точка 2026-12-09 — arithmetic for + using parameter filters
 
 ### Подтверждённые результаты
 
-- Jai SDK: **710/719** файлов без ERROR/MISSING; 9 проблемных.
+- Jai SDK: **711/719** файлов без ERROR/MISSING; 8 проблемных.
 - Jay Engine: **187/190** файлов без ERROR/MISSING; 3 проблемных.
-- Corpus: **126/126**.
-- Все оставшиеся ошибки входят в старый список проблем. Новых регрессий относительно baseline 703/719 и 184/190 нет.
-- Ошибки в Jay Math (types/matrix.jai, tests/matrix.jai, tests/number.jai) теперь закрыты.
+- Corpus: **127/127**.
+- Новых регрессий относительно baseline нет. В сравнении с предыдущей точкой исправлен ещё один SDK-файл: how_to/044_using_advanced/main.jai.
+- Арифметические диапазоны for и обычные postfix iterables остаются корректными.
 
 Текущие артефакты:
-- STATE_COUNT 23 305
-- LARGE_STATE_COUNT 17 011
+- STATE_COUNT 24 967
+- LARGE_STATE_COUNT 18 046
 - SYMBOL_COUNT 377
-- src/parser.c: 90 549 155 bytes
+- src/parser.c: 96 016 828 bytes
 
 Логи:
-- /tmp/jai-sdk-validation-for-arithmetic-final.txt
-- /tmp/jay-validation-for-arithmetic-final.txt
+- /tmp/jai-sdk-validation-using-parameter-filters.txt
+- /tmp/jay-validation-using-parameter-filters.txt
 
-### Исправление for iterable
+### Исправление using filters в параметрах
+
+В _list_item:
+- using теперь допускает optional using_modifier;
+- #discard оставлен отдельной альтернативой;
+- форма using,except(x,y,z) q: Quaternion сохраняет using_modifier и parenthesized_list в AST;
+- общий _expression не менялся.
+
+Новый corpus:
+- test/corpus/using-parameter-filters.txt
+- Проверяет bare using, using,except(x,y,z) и #discard в одном списке параметров.
+- Targeted tests проходят.
+
+### Исправление for iterable (предыдущая точка, без изменений)
 
 В grammar.js:
-- for_statement теперь использует отдельный _for_iterable с выбором специальной формы диапазона или обычного _expression;
+- for_statement использует отдельный _for_iterable;
 - левая граница диапазона остаётся обычным _expression;
-- только правая граница после уже распознанного .. использует _for_range_bound;
-- _for_range_bound содержит арифметическую рекурсию и отдельную postfix-цепочку;
-- внутренние правила alias-ятся обратно к стандартным binary_expression и postfix_expression, поэтому публичная форма AST сохранена;
-- специальные правила не участвуют в обычном iterable без .. и не ломают obj.field, func(), items.* и inline body.
+- только правая граница после .. использует _for_range_bound;
+- внутренние правила alias-ятся к стандартным binary_expression и postfix_expression;
+- обычные iterable obj.field, func(), items.* и inline body не затрагиваются.
 
-Corpus: test/corpus/for-arithmetic-ranges.txt:
-- For iterable arithmetic range bounds: begin+1..end-1, decl_index+1..decls.count-1, index+1..args.count-1, 0..get_count()-1, begin+step*2..end/2-1, begin+1..3 with an unbraced call body, reverse_count-1..0 in a reverse loop.
-- For ordinary postfix iterables: member expression, function call, pointer dereference iterable, inline body.
-
-Оба targeted-теста и весь corpus проходят.
+Corpus test/corpus/for-arithmetic-ranges.txt:
+- арифметика на обеих границах;
+- postfix member/call/index;
+- unbraced call body;
+- reverse loop;
+- ordinary postfix iterable cases.
 
 ### Neovim
 
 Native parser собран и установлен:
 - ~/.local/share/nvim/parser/jai.so
-- резервная копия предыдущей версии: ~/.local/share/nvim/parser/jai.so.before-for-arithmetic-20261209
-- SHA256 новой версии: 40edcf560c4cb3b42c959b28b4c76c0f3a7e9cd3ea35fa7a98fe8af3a5767c6d
+- backup: ~/.local/share/nvim/parser/jai.so.before-using-parameter-filters-20261209
+- SHA256: d2f5e79dd59069fbdebc796b32042e176292e27ef487ee394b36b2616752d4b6
 
-Проверка через nvim --headless подтвердила загрузку Jai parser и highlights query. Новые публичные capture/node names не добавлялись, поэтому queries/jai/highlights.scm менять не потребовалось.
+nvim --headless подтвердил загрузку Jai parser и queries/jai/highlights.scm. Публичные узлы не переименовывались; новый using_modifier уже существовал в AST.
 
-### Остаток SDK — 9 файлов
+### Остаток SDK — 8 файлов
 
-1. examples/dll/main.jai — сочетание #no_context и #elsewhere в прототипах.
-2. how_to/027_if_case.jai — сложный процедурный указатель.
-3. how_to/044_using_advanced/main.jai — using,except(x,y,z).
-4. modules/Android/Toolchain/android_studio.jai — XML в #string DONE.
-5. modules/Android/Toolchain/apk.jai — XML в #string DONE.
-6. modules/Basic/Int128.jai — ifx внутри выражения.
-7. modules/Compiler/Compiler.jai — #c_call и процедурный тип / prototype context.
-8. modules/Memory/supplementary/candidates.jai — пустой #code block.
-9. modules/Subtitles.jai — iterator loop form: for < :utf8_iter last.
+1. examples/dll/main.jai — #no_context #elsewhere Helper в прототипах.
+2. how_to/027_if_case.jai — сложный процедурный указатель в case type.
+3. modules/Android/Toolchain/android_studio.jai — MISSING ; после #string DONE.
+4. modules/Android/Toolchain/apk.jai — тот же MISSING ; в скопированном коде.
+5. modules/Basic/Int128.jai — ifx в правой части compound assignment.
+6. modules/Compiler/Compiler.jai — prototype #compiler с параметром loc := #caller_location.
+7. modules/Memory/supplementary/candidates.jai — copy_chunk :: #code {} без требуемого parser semicolon.
+8. modules/Subtitles.jai — iterator form for < :utf8_iter last.
 
 ### Остаток Jay — 3 файла
 
 1. engine/Jay_ECS/test/test_system_groups_rejected.jai — MISSING ).
-2. engine/Jay_ECS/query.jai — прежний ERROR в for_expansion.
+2. engine/Jay_ECS/query.jai — ERROR в for-expansion.
 3. bin/profiles/ecs-fix-before/query.jai — копия того же ERROR.
 
-### Следующий приоритет
+### Следующие приоритеты
 
-1. Процедурные объявления, #c_call и modifier chains: Compiler.jai, examples/dll/main.jai, связанные примеры Metal/POSIX и nvtt.
-2. Специальный iterator loop form в Subtitles.jai.
-3. Локальные формы: ifx, пустой #code, using,except и XML #string.
+1. _block_value для #code {}: проверить специальную block-форму, сохраняя общий expression-вариант #code.
+2. Prototype modifier chain для #no_context #elsewhere Helper и #compiler с #caller_location.
+3. ifx в compound assignment и вложенный procedure type в case pattern.
+4. Iterator loop form for < :utf8_iter last.
+5. Две ошибки Jay: macro-expanded for loop; malformed attribute expression в test fixture.
 
 Перед следующими изменениями:
-- сохранить baseline 710/719, 187/190, 126/126;
-- запускать одну генерацию за раз;
-- после концептуальной правки выполнять tree-sitter test --rebuild и полные SDK/Jay scans;
-- не использовать --update без проверки фактического дерева;
-- при изменениях parser grammar повторно собирать ~/.local/share/nvim/parser/jai.so с backup.
+- baseline 711/719, 187/190, 127/127;
+- одна генерация за раз;
+- после каждой концептуальной правки полный corpus и SDK/Jay scans;
+- не использовать --update до просмотра фактического дерева;
+- после генерации собирать ~/.local/share/nvim/parser/jai.so с backup и проверять highlights headless.

@@ -1,0 +1,34 @@
+==================
+Using parameters with filters
+==================
+
+f :: (using v: Vector3_With_Length, using,except(x,y,z) q: Quaternion, #discard result: bool) {
+    print("x is %; w is %", x, w);
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list
+        (identifier)
+        (identifier)
+        (using_modifier
+          (parenthesized_list
+            (identifier)
+            (identifier)
+            (identifier)))
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier))
+      (block
+        (expression_statement
+          (postfix_expression
+            (identifier)
+            (parenthesized_list
+              (string)
+              (identifier)
+              (identifier))))))))

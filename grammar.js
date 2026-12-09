@@ -1261,7 +1261,10 @@ module.exports = grammar({
     _list_item: $ => prec.right(1, choice(
       seq(
         // `(#discard arg: bool, #discard message := "")`
-        optional(choice('using', '#discard')),
+        optional(choice(
+          seq('using', optional($.using_modifier)),
+          '#discard',
+        )),
         optional(choice('$$', '$')),
         field('name', alias(choice($.named_argument_identifier, $.declaration_identifier), $.identifier)),
         optional(seq(':', field('type', choice(prec.dynamic(100, seq('(', $.c_call_procedure_type, ')')), $.c_call_procedure_type, $.procedure_type, $._expression)))),
