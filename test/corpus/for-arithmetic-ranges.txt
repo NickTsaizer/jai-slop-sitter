@@ -1,0 +1,219 @@
+==================
+For iterable arithmetic range bounds
+==================
+
+f :: (begin: int, end: int, step: int, decl_index: int, decls: [] int, args: [] string, index: int, reverse_count: int) {
+    for i: begin+1..end-1 {
+        value := i;
+    }
+    for i: decl_index+1..decls.count-1 {
+        value := decls[i];
+    }
+    for i: index+1..args.count-1 array_add(*args, args[i]);
+    for i: 0..get_count()-1 {
+        value := i;
+    }
+    for i: begin+step*2..end/2-1 {
+        value := i;
+    }
+    for k: begin+1..3 consume(k);
+    for < reverse_count-1..0 {
+        value := it;
+    }
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (type_array_expression
+          (identifier))
+        (identifier)
+        (type_array_expression
+          (identifier))
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier))
+      (block
+        (for_statement
+          (identifier)
+          (range_expression
+            (binary_expression
+              (identifier)
+              (number))
+            (binary_expression
+              (identifier)
+              (number)))
+          (block
+            (declaration
+              (identifier)
+              (identifier))))
+        (for_statement
+          (identifier)
+          (range_expression
+            (binary_expression
+              (identifier)
+              (number))
+            (binary_expression
+              (postfix_expression
+                (identifier)
+                (identifier))
+              (number)))
+          (block
+            (declaration
+              (identifier)
+              (postfix_expression
+                (identifier)
+                (identifier)))))
+        (for_statement
+          (identifier)
+          (range_expression
+            (binary_expression
+              (identifier)
+              (number))
+            (binary_expression
+              (postfix_expression
+                (identifier)
+                (identifier))
+              (number)))
+          (expression_statement
+            (postfix_expression
+              (identifier)
+              (parenthesized_list
+                (pointer_expression
+                  (identifier))
+                (postfix_expression
+                  (identifier)
+                  (identifier))))))
+        (for_statement
+          (identifier)
+          (range_expression
+            (number)
+            (binary_expression
+              (postfix_expression
+                (identifier)
+                (parenthesized_list))
+              (number)))
+          (block
+            (declaration
+              (identifier)
+              (identifier))))
+        (for_statement
+          (identifier)
+          (range_expression
+            (binary_expression
+              (identifier)
+              (binary_expression
+                (identifier)
+                (number)))
+            (binary_expression
+              (binary_expression
+                (identifier)
+                (number))
+              (number)))
+          (block
+            (declaration
+              (identifier)
+              (identifier))))
+        (for_statement
+          (identifier)
+          (range_expression
+            (binary_expression
+              (identifier)
+              (number))
+            (number))
+          (expression_statement
+            (postfix_expression
+              (identifier)
+              (parenthesized_list
+                (identifier)))))
+        (for_statement
+          (range_expression
+            (binary_expression
+              (identifier)
+              (number))
+            (number))
+          (block
+            (declaration
+              (identifier)
+              (identifier))))))))
+
+==================
+For ordinary postfix iterables
+==================
+
+f :: (codex_help: Codex_Help, items: [] int, input: Input_State) {
+    for codex_help.procedures {
+        value := it;
+    }
+    for Input.get_window_resizes() {
+        value := it;
+    }
+    for * p: items.* {
+        value := p;
+    }
+    for items.* if it > 0 remove;
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list
+        (identifier)
+        (identifier)
+        (identifier)
+        (type_array_expression
+          (identifier))
+        (identifier)
+        (identifier))
+      (block
+        (for_statement
+          (postfix_expression
+            (identifier)
+            (identifier))
+          (block
+            (declaration
+              (identifier)
+              (identifier))))
+        (for_statement
+          (postfix_expression
+            (postfix_expression
+              (identifier)
+              (identifier))
+            (parenthesized_list))
+          (block
+            (declaration
+              (identifier)
+              (identifier))))
+        (for_statement
+          (identifier)
+          (postfix_expression
+            (identifier))
+          (block
+            (declaration
+              (identifier)
+              (identifier))))
+        (for_statement
+          (postfix_expression
+            (identifier))
+          (if_statement
+            (binary_expression
+              (identifier)
+              (number))
+            (remove_statement)))))))

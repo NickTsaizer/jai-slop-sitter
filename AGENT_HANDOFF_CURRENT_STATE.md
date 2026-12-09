@@ -783,47 +783,78 @@ CLI может завершиться с exit code 0, даже если в де�
 7. **Сохраняй benchmark и контрольные числа.** Для новой версии сравнивай генерацию и SDK scan на одном и том же списке файлов.
 8. Не меняй scanner без отдельных тестов на whitespace, comments, lookahead, mark_end, token boundaries и serialization.
 
-## 8. Рекомендуемый следующий шаг
+## 8. Контрольная точка 2026-12-09 — арифметические границы for
 
-Последняя контрольная точка: 703/719 в SDK (97.8%), 184/190 в проекте Jay,
-corpus 124/124, STATE_COUNT 23 567, LARGE_STATE_COUNT 17 101,
-SYMBOL_COUNT 372, parser.c 91 069 565 bytes.
-Текущие логи: /tmp/jai-corpus-insert-remap-final.txt,
-/tmp/jai-sdk-validation-insert-remap.txt и /tmp/jay-validation-insert-remap.txt.
-Предыдущие логи: /tmp/jai-sdk-validation-insert-run.txt и
-/tmp/jay-validation-insert-run.txt. Ошибки Jay совпадают с baseline;
-symlink `modules/jails_diagnostics/module.jai` также проверен отдельно и чист.
+### Подтверждённые результаты
 
-Остаток SDK (актуальные ошибки см. в /tmp/jai-sdk-validation-insert-remap.txt; список ниже — направления для дальнейшей проверки):
+- Jai SDK: **710/719** файлов без ERROR/MISSING; 9 проблемных.
+- Jay Engine: **187/190** файлов без ERROR/MISSING; 3 проблемных.
+- Corpus: **126/126**.
+- Все оставшиеся ошибки входят в старый список проблем. Новых регрессий относительно baseline 703/719 и 184/190 нет.
+- Ошибки в Jay Math (types/matrix.jai, tests/matrix.jai, tests/number.jai) теперь закрыты.
 
-1. `#insert` remapping — **DONE**, все 5 файлов исправлены:
-   - `insert_remapping_list` — отдельная ветка `insert_statement`, с приоритетом
-     над обычным expression value;
-   - `insert_remapping` принимает `NAMED_ARGUMENT_IDENTIFIER` (scanner выдаёт
-     его для имени перед `=`) и statement-like values;
-   - `insert_assert_value` намеренно не имеет optional comma-message, иначе
-     `#assert(false), break=...` поглощает разделитель следующего remapping;
-   - corpus: 2 теста, SDK: +5 чистых файлов, 0 регрессий;
-   - генерация 378.61 s, peak RSS около 11.9 GiB; при этом parser.c меньше
-     предыдущей версии на 196 KB, STATE_COUNT меньше на 34.
+Текущие артефакты:
+- STATE_COUNT 23 305
+- LARGE_STATE_COUNT 17 011
+- SYMBOL_COUNT 377
+- src/parser.c: 90 549 155 bytes
 
-   `#insert #run () -> string { ... }()` и короткая форма
-   `#insert -> Code { return #code x = expression; }` также остаются
-   поддержанными. Не возвращай общий `$.assignment` в `code_directive` и не
-   убирай отдельный `insert_assert_value`.
-2. `for i: a+1..b-1 stmt` (4 файла): парсер заканчивает iterable на первом
-   имени. static prec на iterable не помог; нужен разбор S/R через
-   parse --debug и, возможно, отдельная форма с range_expression.
-3. `#c_call` и возвращаемый процедурный тип (Metal, POSIX macos/linux).
-4. Три модификатора перед обязательным: `#cpp_method
-   #cpp_return_type_is_non_pod #foreign libnvtt "sym"` (nvtt, 3 файла).
-5. Мелочи: `_float64 = x;` в cephes.jai, `#assert` в отдельных контекстах.
+Логи:
+- /tmp/jai-sdk-validation-for-arithmetic-final.txt
+- /tmp/jay-validation-for-arithmetic-final.txt
 
-Перед каждой новой серией: `pgrep -af '[t]ree-sitter (generate|test|parse)'`,
-потом одна генерация, `tree-sitter test --rebuild` (норма — 124/124), SDK scan
-по `/tmp/jai-sdk-paths-current.txt` и Jay scan с включением symlink-путей,
-сравнение против 703/719 и 184/190.
+### Исправление for iterable
 
-**Текущая задача не завершена:** 16 из 719 файлов SDK и 6 из 190 файлов Jay
-ещё содержат ошибки разбора по контрольной точке 2026-12-08. Не сообщай о готовности языка, пока эти ошибки
-не классифицированы и не проверены.
+В grammar.js:
+- for_statement теперь использует отдельный _for_iterable с выбором специальной формы диапазона или обычного _expression;
+- левая граница диапазона остаётся обычным _expression;
+- только правая граница после уже распознанного .. использует _for_range_bound;
+- _for_range_bound содержит арифметическую рекурсию и отдельную postfix-цепочку;
+- внутренние правила alias-ятся обратно к стандартным binary_expression и postfix_expression, поэтому публичная форма AST сохранена;
+- специальные правила не участвуют в обычном iterable без .. и не ломают obj.field, func(), items.* и inline body.
+
+Corpus: test/corpus/for-arithmetic-ranges.txt:
+- For iterable arithmetic range bounds: begin+1..end-1, decl_index+1..decls.count-1, index+1..args.count-1, 0..get_count()-1, begin+step*2..end/2-1, begin+1..3 with an unbraced call body, reverse_count-1..0 in a reverse loop.
+- For ordinary postfix iterables: member expression, function call, pointer dereference iterable, inline body.
+
+Оба targeted-теста и весь corpus проходят.
+
+### Neovim
+
+Native parser собран и установлен:
+- ~/.local/share/nvim/parser/jai.so
+- резервная копия предыдущей версии: ~/.local/share/nvim/parser/jai.so.before-for-arithmetic-20261209
+- SHA256 новой версии: 40edcf560c4cb3b42c959b28b4c76c0f3a7e9cd3ea35fa7a98fe8af3a5767c6d
+
+Проверка через nvim --headless подтвердила загрузку Jai parser и highlights query. Новые публичные capture/node names не добавлялись, поэтому queries/jai/highlights.scm менять не потребовалось.
+
+### Остаток SDK — 9 файлов
+
+1. examples/dll/main.jai — сочетание #no_context и #elsewhere в прототипах.
+2. how_to/027_if_case.jai — сложный процедурный указатель.
+3. how_to/044_using_advanced/main.jai — using,except(x,y,z).
+4. modules/Android/Toolchain/android_studio.jai — XML в #string DONE.
+5. modules/Android/Toolchain/apk.jai — XML в #string DONE.
+6. modules/Basic/Int128.jai — ifx внутри выражения.
+7. modules/Compiler/Compiler.jai — #c_call и процедурный тип / prototype context.
+8. modules/Memory/supplementary/candidates.jai — пустой #code block.
+9. modules/Subtitles.jai — iterator loop form: for < :utf8_iter last.
+
+### Остаток Jay — 3 файла
+
+1. engine/Jay_ECS/test/test_system_groups_rejected.jai — MISSING ).
+2. engine/Jay_ECS/query.jai — прежний ERROR в for_expansion.
+3. bin/profiles/ecs-fix-before/query.jai — копия того же ERROR.
+
+### Следующий приоритет
+
+1. Процедурные объявления, #c_call и modifier chains: Compiler.jai, examples/dll/main.jai, связанные примеры Metal/POSIX и nvtt.
+2. Специальный iterator loop form в Subtitles.jai.
+3. Локальные формы: ifx, пустой #code, using,except и XML #string.
+
+Перед следующими изменениями:
+- сохранить baseline 710/719, 187/190, 126/126;
+- запускать одну генерацию за раз;
+- после концептуальной правки выполнять tree-sitter test --rebuild и полные SDK/Jay scans;
+- не использовать --update без проверки фактического дерева;
+- при изменениях parser grammar повторно собирать ~/.local/share/nvim/parser/jai.so с backup.

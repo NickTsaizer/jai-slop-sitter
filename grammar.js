@@ -546,9 +546,62 @@ module.exports = grammar({
         optional(seq(',', field('index', alias($.declaration_identifier, $.identifier)))),
         ':',
       )),
-      field('iterable', $._expression),
+      field('iterable', $._for_iterable),
       repeat(prec.right(2, seq(field('modifier', choice('#no_abc', '#no_aoc'))))),
       field('body', $._body),
+    ),
+
+    // In a `for` header, `a+1..b-1` must stay one iterable. Without a
+    // dedicated bound, the prefix `a` can reduce as the iterable and unary
+    // `+1..b-1` can be mistaken for the loop body. Give binary bounds higher
+    // precedence only in this context; ordinary expression precedence stays
+    // unchanged.
+    _for_iterable: $ => choice(
+      alias($._for_range_expression, $.range_expression),
+      $._expression,
+    ),
+
+    // The left bound is a normal expression. Once the range operator is
+    // seen, parse the right bound with its own arithmetic grammar so end-1
+    // stays inside the iterable instead of becoming a unary expression body.
+    _for_range_expression: $ => prec(PREC.CALL + 2, seq(
+      field('start', $._expression),
+      token(prec(2, '..')),
+      field('end', $._for_range_bound),
+    )),
+
+    _for_range_bound: $ => prec(PREC.CALL + 1, choice(
+      alias($._for_range_binary_expression, $.binary_expression),
+      alias($._for_range_postfix_expression, $.postfix_expression),
+      $.unary_expression,
+      $.cast_expression,
+      $._primary_expression,
+    )),
+
+    // Postfix chains are limited to the range's right bound. This avoids
+    // interfering with ordinary non-range iterables while allowing
+    // decls.count-1 and get_count()-1.
+    _for_range_postfix_expression: $ => prec.left(
+      PREC.POSTFIX + PREC.CALL + 1,
+      choice(
+        seq(field('object', $._for_range_bound), '.', field('member', $.identifier)),
+        seq(field('object', $._for_range_bound), '[', field('index', $._expression), ']'),
+        seq(field('function', $._for_range_bound), field('arguments', $.parenthesized_list)),
+        seq(field('object', $._for_range_bound), '.*'),
+      ),
+    ),
+
+    _for_range_binary_expression: $ => choice(
+      ...BINARY_OPERATORS
+        .filter(([operator]) => ['+', '-', '*', '/', '%', '<<', '>>', '<<<', '>>>', '&', '|', '^'].includes(operator))
+        .map(([operator, precedence]) => prec.left(
+          precedence + PREC.CALL + 1,
+          seq(
+            field('left', $._for_range_bound),
+            field('operator', operator),
+            field('right', $._for_range_bound),
+          ),
+        )),
     ),
 
     // A context is a name or a dotted path, never a general expression: that
