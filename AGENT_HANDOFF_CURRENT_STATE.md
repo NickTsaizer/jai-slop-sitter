@@ -908,3 +908,47 @@ Native parser пересобран, установлен и проверен:
 ### Следующий приоритет
 
 Разобрать nested `for` expansion в `Jay_ECS/query.jai`, сначала сделать минимальный corpus case для пары циклов с backtick labels и `#insert(break = break label, ...)`, затем менять грамматику. Проверить оба одинаковых файла, полный corpus, SDK 719 файлов и Jay 190 файлов. После следующей рабочей версии — commit и обновление Neovim parser с backup.
+
+## 10. Контрольная точка 2026-12-09 — quoted for iterators
+
+Эта секция supersedes численные baseline из секций 8–9.
+
+### Подтверждённые результаты
+
+- Jai SDK: **719/719** файлов без ERROR/MISSING.
+- Jay Engine: **189/190** файлов без ERROR/MISSING.
+- Corpus: **137/137**.
+- Единственный Jay-файл с MISSING — намеренно malformed negative test `engine/Jay_ECS/test/test_system_groups_rejected.jai`.
+- `engine/Jay_ECS/query.jai` и его копия в `bin/profiles/ecs-fix-before/query.jai` теперь разбираются без ERROR/MISSING.
+- Последний commit: `0f19498 fix(tree-sitter): parse quoted for iterators`.
+
+### Quoted loop variables
+
+- `for_statement` теперь принимает `quoted_name` в позициях iterator и index наряду с `declaration_identifier`.
+- Оба варианта по-прежнему alias-ятся в AST как `identifier`.
+- Это покрывает вложенные циклы с backtick-именами, expansion range и `#insert` break remapping.
+- Corpus: `test/corpus/for-quoted-iterators-insert-remapping.txt`.
+
+### Метрики текущего parser.c
+
+- STATE_COUNT: 25 246
+- LARGE_STATE_COUNT: 18 170
+- SYMBOL_COUNT: 392
+- `src/parser.c`: 95 528 913 bytes
+- Native Neovim parser: 15 551 544 bytes
+- `tree-sitter generate`: 234.58 s; peak RSS около 11.9 GB.
+
+### Neovim
+
+Native parser пересобран, установлен и проверен:
+- `~/.local/share/nvim/parser/jai.so`
+- backup: `~/.local/share/nvim/parser/jai.so.before-quoted-iterators-20261209`
+- `nvim --headless` подтвердил загрузку Jai parser и `queries/jai/highlights.scm`.
+
+### Оставшийся Jay-файл
+
+`engine/Jay_ECS/test/test_system_groups_rejected.jai` намеренно содержит malformed `@run_on:created(Reject_Component {` без закрывающей `)`. Parser выдаёт MISSING `)`, что соответствует исходнику. Не расширять грамматику для принятия заведомо некорректного синтаксиса; считать это ожидаемым negative-test failure, а не регрессией.
+
+### Следующий шаг
+
+Текущий валидный корпус Jai SDK и Jay Engine разобран. При новых правках сохранять baseline **719/719, 189/190 (1 expected negative), 137/137**. Если потребуется формально закрыть negative test, добавить отдельный corpus test, который явно ожидает ERROR/MISSING для malformed attribute, не меняя production grammar.
