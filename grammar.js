@@ -654,8 +654,8 @@ module.exports = grammar({
       repeat(seq(optional(','), $._for_modifier)),
       optional(seq(':', field('expansion', $.identifier))),
       optional(seq(
-        field('iterator', alias($.declaration_identifier, $.identifier)),
-        optional(seq(',', field('index', alias($.declaration_identifier, $.identifier)))),
+        field('iterator', alias(choice($.declaration_identifier, $.quoted_name), $.identifier)),
+        optional(seq(',', field('index', alias(choice($.declaration_identifier, $.quoted_name), $.identifier)))),
         ':',
       )),
       field('iterable', $._for_iterable),

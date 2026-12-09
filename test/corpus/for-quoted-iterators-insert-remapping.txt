@@ -1,0 +1,76 @@
+==================
+For quoted iterators with nested insert remapping
+==================
+f :: (query: Query) {
+    for `__jay_a_index: 0..query.entities.count - 1 {
+        for `it, `__jay_b_index: query.entities[__jay_a_index] {
+            `it_index := query._offsets[__jay_a_index] + __jay_b_index;
+            #insert(break = break __jay_a_index, remove = {destroy(query.entities[__jay_a_index][__jay_b_index]);}) body;
+        }
+    }
+}
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list
+        (identifier)
+        (identifier))
+      (block
+        (for_statement
+          (identifier
+            (identifier))
+          (range_expression
+            (number)
+            (binary_expression
+              (postfix_expression
+                (postfix_expression
+                  (identifier)
+                  (identifier))
+                (identifier))
+              (number)))
+          (block
+            (for_statement
+              (identifier
+                (identifier))
+              (identifier
+                (identifier))
+              (postfix_expression
+                (postfix_expression
+                  (identifier)
+                  (identifier))
+                (identifier))
+              (block
+                (backticked_statement
+                  (declaration
+                    (identifier)
+                    (binary_expression
+                      (postfix_expression
+                        (postfix_expression
+                          (identifier)
+                          (identifier))
+                        (identifier))
+                      (identifier))))
+                (insert_statement
+                  (insert_remapping_list
+                    (insert_remapping
+                      (identifier)
+                      (break_statement
+                        (identifier)))
+                    (insert_remapping
+                      (identifier)
+                      (block
+                        (expression_statement
+                          (postfix_expression
+                            (identifier)
+                            (parenthesized_list
+                              (postfix_expression
+                                (postfix_expression
+                                  (postfix_expression
+                                    (identifier)
+                                    (identifier))
+                                  (identifier))
+                                (identifier))))))))
+                  (identifier))))))))))

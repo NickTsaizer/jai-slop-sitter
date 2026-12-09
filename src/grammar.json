@@ -3056,8 +3056,17 @@
                   "content": {
                     "type": "ALIAS",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "declaration_identifier"
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "declaration_identifier"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "quoted_name"
+                        }
+                      ]
                     },
                     "named": true,
                     "value": "identifier"
@@ -3079,8 +3088,17 @@
                           "content": {
                             "type": "ALIAS",
                             "content": {
-                              "type": "SYMBOL",
-                              "name": "declaration_identifier"
+                              "type": "CHOICE",
+                              "members": [
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "declaration_identifier"
+                                },
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "quoted_name"
+                                }
+                              ]
                             },
                             "named": true,
                             "value": "identifier"
