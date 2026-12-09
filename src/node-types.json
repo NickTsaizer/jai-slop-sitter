@@ -958,7 +958,7 @@
     "fields": {
       "left": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "array_literal",
@@ -1164,7 +1164,7 @@
       },
       "operator": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "%=",
@@ -1230,7 +1230,7 @@
       },
       "right": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "array_literal",
@@ -1446,12 +1446,249 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "array_literal",
+          "named": true
+        },
+        {
+          "type": "bake_directive",
+          "named": true
+        },
+        {
+          "type": "binary_expression",
+          "named": true
+        },
+        {
+          "type": "boolean",
+          "named": true
+        },
+        {
+          "type": "caller_code_directive",
+          "named": true
+        },
+        {
+          "type": "caller_location_directive",
+          "named": true
+        },
+        {
+          "type": "cast_expression",
+          "named": true
+        },
+        {
+          "type": "char_literal",
+          "named": true
+        },
+        {
+          "type": "code_directive",
+          "named": true
+        },
+        {
+          "type": "compile_time_directive",
+          "named": true
+        },
+        {
+          "type": "context_literal",
+          "named": true
+        },
+        {
+          "type": "enum_definition",
+          "named": true
+        },
+        {
+          "type": "enum_shorthand",
+          "named": true
+        },
+        {
+          "type": "exists_directive",
+          "named": true
+        },
+        {
+          "type": "file_directive",
+          "named": true
+        },
+        {
+          "type": "filepath_directive",
+          "named": true
+        },
+        {
+          "type": "heredoc",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "ifx_expression",
+          "named": true
+        },
+        {
+          "type": "import_statement",
+          "named": true
+        },
+        {
+          "type": "inline_expression",
+          "named": true
+        },
+        {
+          "type": "insert_statement",
+          "named": true
+        },
+        {
+          "type": "lambda_expression",
+          "named": true
+        },
+        {
+          "type": "library_statement",
+          "named": true
+        },
+        {
+          "type": "line_directive",
+          "named": true
+        },
+        {
+          "type": "location_directive",
+          "named": true
+        },
+        {
+          "type": "null_literal",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
+          "type": "parenthesized_list",
+          "named": true
+        },
+        {
+          "type": "pointer_expression",
+          "named": true
+        },
+        {
+          "type": "polymorph_variable",
+          "named": true
+        },
+        {
+          "type": "postfix_expression",
+          "named": true
+        },
+        {
+          "type": "prefix_dereference_expression",
+          "named": true
+        },
+        {
+          "type": "procedure_name_directive",
+          "named": true
+        },
+        {
+          "type": "procedure_of_call_directive",
+          "named": true
+        },
+        {
+          "type": "quoted_name",
+          "named": true
+        },
+        {
+          "type": "range_expression",
+          "named": true
+        },
+        {
+          "type": "run_statement",
+          "named": true
+        },
+        {
+          "type": "scope_directive",
+          "named": true
+        },
+        {
+          "type": "string",
+          "named": true
+        },
+        {
+          "type": "struct_definition",
+          "named": true
+        },
+        {
+          "type": "struct_literal",
+          "named": true
+        },
+        {
+          "type": "system_library_directive",
+          "named": true
+        },
+        {
+          "type": "this_directive",
+          "named": true
+        },
+        {
+          "type": "type_array_expression",
+          "named": true
+        },
+        {
+          "type": "type_directive",
+          "named": true
+        },
+        {
+          "type": "unary_expression",
+          "named": true
+        },
+        {
+          "type": "uninitialized_literal",
+          "named": true
+        },
+        {
+          "type": "varargs_expression",
+          "named": true
+        },
+        {
+          "type": "xx_expression",
+          "named": true
+        }
+      ]
     }
   },
   {
     "type": "backticked_statement",
     "named": true,
-    "fields": {},
+    "fields": {
+      "left": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "assignment",
+            "named": true
+          }
+        ]
+      },
+      "operator": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "assignment",
+            "named": true
+          }
+        ]
+      },
+      "right": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "assignment",
+            "named": true
+          }
+        ]
+      }
+    },
     "children": {
       "multiple": false,
       "required": false,
@@ -2346,7 +2583,38 @@
   {
     "type": "block",
     "named": true,
-    "fields": {},
+    "fields": {
+      "left": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "assignment",
+            "named": true
+          }
+        ]
+      },
+      "operator": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "assignment",
+            "named": true
+          }
+        ]
+      },
+      "right": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "assignment",
+            "named": true
+          }
+        ]
+      }
+    },
     "children": {
       "multiple": true,
       "required": false,
@@ -3164,6 +3432,36 @@
     "type": "case_clause",
     "named": true,
     "fields": {
+      "left": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "assignment",
+            "named": true
+          }
+        ]
+      },
+      "operator": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "assignment",
+            "named": true
+          }
+        ]
+      },
+      "right": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "assignment",
+            "named": true
+          }
+        ]
+      },
       "value": {
         "multiple": false,
         "required": false,
@@ -4689,6 +4987,32 @@
     }
   },
   {
+    "type": "compiler_modifier",
+    "named": true,
+    "fields": {
+      "foreign_name": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "string",
+            "named": true
+          }
+        ]
+      },
+      "message": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "string",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "continue_statement",
     "named": true,
     "fields": {
@@ -5838,6 +6162,36 @@
           },
           {
             "type": "while_statement",
+            "named": true
+          }
+        ]
+      },
+      "left": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "assignment",
+            "named": true
+          }
+        ]
+      },
+      "operator": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "assignment",
+            "named": true
+          }
+        ]
+      },
+      "right": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "assignment",
             "named": true
           }
         ]
@@ -7072,6 +7426,16 @@
           }
         ]
       },
+      "left": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "assignment",
+            "named": true
+          }
+        ]
+      },
       "modifier": {
         "multiple": true,
         "required": false,
@@ -7083,6 +7447,16 @@
           {
             "type": "#no_aoc",
             "named": false
+          }
+        ]
+      },
+      "operator": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "assignment",
+            "named": true
           }
         ]
       },
@@ -7494,6 +7868,16 @@
           },
           {
             "type": "xx_expression",
+            "named": true
+          }
+        ]
+      },
+      "right": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "assignment",
             "named": true
           }
         ]
@@ -8079,6 +8463,36 @@
             "named": true
           }
         ]
+      },
+      "left": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "assignment",
+            "named": true
+          }
+        ]
+      },
+      "operator": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "assignment",
+            "named": true
+          }
+        ]
+      },
+      "right": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "assignment",
+            "named": true
+          }
+        ]
       }
     }
   },
@@ -8296,6 +8710,16 @@
           }
         ]
       },
+      "arguments": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "parenthesized_list",
+            "named": true
+          }
+        ]
+      },
       "condition": {
         "multiple": false,
         "required": true,
@@ -8503,9 +8927,25 @@
         ]
       },
       "consequence": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": ".",
+            "named": false
+          },
+          {
+            "type": ".*",
+            "named": false
+          },
+          {
+            "type": "[",
+            "named": false
+          },
+          {
+            "type": "]",
+            "named": false
+          },
           {
             "type": "array_literal",
             "named": true
@@ -8520,6 +8960,220 @@
           },
           {
             "type": "block",
+            "named": true
+          },
+          {
+            "type": "boolean",
+            "named": true
+          },
+          {
+            "type": "caller_code_directive",
+            "named": true
+          },
+          {
+            "type": "caller_location_directive",
+            "named": true
+          },
+          {
+            "type": "cast_expression",
+            "named": true
+          },
+          {
+            "type": "char_literal",
+            "named": true
+          },
+          {
+            "type": "code_directive",
+            "named": true
+          },
+          {
+            "type": "compile_time_directive",
+            "named": true
+          },
+          {
+            "type": "context_literal",
+            "named": true
+          },
+          {
+            "type": "enum_definition",
+            "named": true
+          },
+          {
+            "type": "enum_shorthand",
+            "named": true
+          },
+          {
+            "type": "exists_directive",
+            "named": true
+          },
+          {
+            "type": "file_directive",
+            "named": true
+          },
+          {
+            "type": "filepath_directive",
+            "named": true
+          },
+          {
+            "type": "heredoc",
+            "named": true
+          },
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "ifx_expression",
+            "named": true
+          },
+          {
+            "type": "import_statement",
+            "named": true
+          },
+          {
+            "type": "inline_expression",
+            "named": true
+          },
+          {
+            "type": "insert_statement",
+            "named": true
+          },
+          {
+            "type": "lambda_expression",
+            "named": true
+          },
+          {
+            "type": "library_statement",
+            "named": true
+          },
+          {
+            "type": "line_directive",
+            "named": true
+          },
+          {
+            "type": "location_directive",
+            "named": true
+          },
+          {
+            "type": "null_literal",
+            "named": true
+          },
+          {
+            "type": "number",
+            "named": true
+          },
+          {
+            "type": "operator",
+            "named": false
+          },
+          {
+            "type": "operator_symbol",
+            "named": true
+          },
+          {
+            "type": "parenthesized_list",
+            "named": true
+          },
+          {
+            "type": "pointer_expression",
+            "named": true
+          },
+          {
+            "type": "polymorph_variable",
+            "named": true
+          },
+          {
+            "type": "postfix_expression",
+            "named": true
+          },
+          {
+            "type": "prefix_dereference_expression",
+            "named": true
+          },
+          {
+            "type": "procedure_name_directive",
+            "named": true
+          },
+          {
+            "type": "procedure_of_call_directive",
+            "named": true
+          },
+          {
+            "type": "quoted_name",
+            "named": true
+          },
+          {
+            "type": "range_expression",
+            "named": true
+          },
+          {
+            "type": "run_statement",
+            "named": true
+          },
+          {
+            "type": "scope_directive",
+            "named": true
+          },
+          {
+            "type": "string",
+            "named": true
+          },
+          {
+            "type": "struct_definition",
+            "named": true
+          },
+          {
+            "type": "struct_literal",
+            "named": true
+          },
+          {
+            "type": "system_library_directive",
+            "named": true
+          },
+          {
+            "type": "this_directive",
+            "named": true
+          },
+          {
+            "type": "type_array_expression",
+            "named": true
+          },
+          {
+            "type": "type_directive",
+            "named": true
+          },
+          {
+            "type": "unary_expression",
+            "named": true
+          },
+          {
+            "type": "uninitialized_literal",
+            "named": true
+          },
+          {
+            "type": "varargs_expression",
+            "named": true
+          },
+          {
+            "type": "xx_expression",
+            "named": true
+          }
+        ]
+      },
+      "index": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "array_literal",
+            "named": true
+          },
+          {
+            "type": "bake_directive",
+            "named": true
+          },
+          {
+            "type": "binary_expression",
             "named": true
           },
           {
@@ -8708,6 +9362,184 @@
           },
           {
             "type": "xx_expression",
+            "named": true
+          }
+        ]
+      },
+      "member": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "object": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "array_literal",
+            "named": true
+          },
+          {
+            "type": "bake_directive",
+            "named": true
+          },
+          {
+            "type": "boolean",
+            "named": true
+          },
+          {
+            "type": "caller_code_directive",
+            "named": true
+          },
+          {
+            "type": "caller_location_directive",
+            "named": true
+          },
+          {
+            "type": "char_literal",
+            "named": true
+          },
+          {
+            "type": "code_directive",
+            "named": true
+          },
+          {
+            "type": "compile_time_directive",
+            "named": true
+          },
+          {
+            "type": "context_literal",
+            "named": true
+          },
+          {
+            "type": "enum_definition",
+            "named": true
+          },
+          {
+            "type": "enum_shorthand",
+            "named": true
+          },
+          {
+            "type": "exists_directive",
+            "named": true
+          },
+          {
+            "type": "file_directive",
+            "named": true
+          },
+          {
+            "type": "filepath_directive",
+            "named": true
+          },
+          {
+            "type": "heredoc",
+            "named": true
+          },
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "import_statement",
+            "named": true
+          },
+          {
+            "type": "insert_statement",
+            "named": true
+          },
+          {
+            "type": "lambda_expression",
+            "named": true
+          },
+          {
+            "type": "library_statement",
+            "named": true
+          },
+          {
+            "type": "line_directive",
+            "named": true
+          },
+          {
+            "type": "location_directive",
+            "named": true
+          },
+          {
+            "type": "null_literal",
+            "named": true
+          },
+          {
+            "type": "number",
+            "named": true
+          },
+          {
+            "type": "parenthesized_list",
+            "named": true
+          },
+          {
+            "type": "polymorph_variable",
+            "named": true
+          },
+          {
+            "type": "procedure_name_directive",
+            "named": true
+          },
+          {
+            "type": "procedure_of_call_directive",
+            "named": true
+          },
+          {
+            "type": "quoted_name",
+            "named": true
+          },
+          {
+            "type": "run_statement",
+            "named": true
+          },
+          {
+            "type": "scope_directive",
+            "named": true
+          },
+          {
+            "type": "string",
+            "named": true
+          },
+          {
+            "type": "struct_definition",
+            "named": true
+          },
+          {
+            "type": "struct_literal",
+            "named": true
+          },
+          {
+            "type": "system_library_directive",
+            "named": true
+          },
+          {
+            "type": "this_directive",
+            "named": true
+          },
+          {
+            "type": "type_directive",
+            "named": true
+          },
+          {
+            "type": "uninitialized_literal",
+            "named": true
+          }
+        ]
+      },
+      "operator": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "operator_symbol",
             "named": true
           }
         ]
@@ -12475,6 +13307,10 @@
             "named": true
           },
           {
+            "type": "procedure_type",
+            "named": true
+          },
+          {
             "type": "quoted_name",
             "named": true
           },
@@ -14212,6 +15048,16 @@
         "types": [
           {
             "type": "parenthesized_list",
+            "named": true
+          }
+        ]
+      },
+      "prefix_modifier": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "procedure_modifier",
             "named": true
           }
         ]
@@ -17072,7 +17918,38 @@
     "type": "source_file",
     "named": true,
     "root": true,
-    "fields": {},
+    "fields": {
+      "left": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "assignment",
+            "named": true
+          }
+        ]
+      },
+      "operator": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "assignment",
+            "named": true
+          }
+        ]
+      },
+      "right": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "assignment",
+            "named": true
+          }
+        ]
+      }
+    },
     "children": {
       "multiple": true,
       "required": false,
@@ -18174,6 +19051,10 @@
           },
           {
             "type": "procedure_of_call_directive",
+            "named": true
+          },
+          {
+            "type": "procedure_type",
             "named": true
           },
           {
@@ -21059,6 +21940,36 @@
             "named": true
           }
         ]
+      },
+      "left": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "assignment",
+            "named": true
+          }
+        ]
+      },
+      "operator": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "assignment",
+            "named": true
+          }
+        ]
+      },
+      "right": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "assignment",
+            "named": true
+          }
+        ]
       }
     }
   },
@@ -21360,6 +22271,10 @@
   },
   {
     "type": "#code",
+    "named": false
+  },
+  {
+    "type": "#compiler",
     "named": false
   },
   {
@@ -21805,10 +22720,6 @@
   },
   {
     "type": "compile_time_directive",
-    "named": true
-  },
-  {
-    "type": "compiler_modifier",
     "named": true
   },
   {

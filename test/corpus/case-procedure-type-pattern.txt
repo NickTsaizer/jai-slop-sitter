@@ -1,0 +1,41 @@
+==================
+Case pattern with nested procedure type
+==================
+
+f :: (b: bool) {
+    if b == {
+        case [10] *(**void, [3] [5] Code) -> ([..] #Context);
+    }
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list
+        (identifier)
+        (identifier))
+      (block
+        (if_statement
+          (identifier)
+          (case_block
+            (case_clause
+              (type_array_expression
+                (number)
+                (pointer_expression
+                  (procedure_type
+                    (parenthesized_list
+                      (pointer_expression
+                        (pointer_expression
+                          (identifier)))
+                      (type_array_expression
+                        (number)
+                        (type_array_expression
+                          (number)
+                          (identifier))))
+                    (return_type
+                      (parenthesized_list
+                        (type_array_expression
+                          (identifier))))))))))))))

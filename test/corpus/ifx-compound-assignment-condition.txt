@@ -1,0 +1,36 @@
+==================
+Ifx with binary condition in compound assignment
+==================
+
+f :: (qhat: u64, c1: u64, c2: u64, den: u64) {
+    qhat -= ifx c1 - c2 > den then cast(u64)2 else 1;
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier))
+      (block
+        (assignment
+          (identifier)
+          (ifx_expression
+            (binary_expression
+              (binary_expression
+                (identifier)
+                (identifier))
+              (identifier))
+            (cast_expression
+              (identifier)
+              (number))
+            (number)))))))

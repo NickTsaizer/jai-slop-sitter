@@ -1,0 +1,35 @@
+==================
+Heredoc assignment before another statement
+==================
+
+f :: () {
+    extra_activity_attributes = #string DONE
+        android:resizeableActivity="false"
+    DONE
+
+    extra_intent_filters = #string DONE
+        <category android:name="org.khronos.openxr.intent.category.IMMERSIVE_HMD" />
+        <category android:name="com.oculus.intent.category.VR" />
+    DONE
+    after := true;
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list)
+      (block
+        (assignment
+          (identifier))
+        (assignment)
+        (assignment)
+        (assignment
+          (identifier))
+        (assignment)
+        (assignment)
+        (declaration
+          (identifier)
+          (boolean))))))

@@ -1,0 +1,60 @@
+==================
+Prototype with no_context and elsewhere
+==================
+
+do_something_simple :: () #no_context #elsewhere Helper;
+
+---
+
+(source_file
+  (declaration
+    (identifier)
+    (procedure_prototype
+      (parenthesized_list)
+      (procedure_modifier)
+      (elsewhere_modifier
+        (identifier)))))
+
+==================
+Compiler prototype with caller location
+==================
+
+add_build_file :: (filename: string, w: Workspace, loc := #caller_location) #compiler;
+
+---
+
+(source_file
+  (declaration
+    (identifier)
+    (procedure_prototype
+      (parenthesized_list
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (caller_location_directive))
+      (compiler_modifier))))
+
+==================
+Compiler prototype with external name and deprecation
+==================
+
+add_build_string :: (data: string, w: Workspace, loc := #caller_location) #compiler "add_build_string_scoped_by_code" #deprecated "Use the Scope version instead.";
+
+---
+
+(source_file
+  (declaration
+    (identifier)
+    (procedure_prototype
+      (parenthesized_list
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (caller_location_directive))
+      (compiler_modifier
+        (string)
+        (string)))))

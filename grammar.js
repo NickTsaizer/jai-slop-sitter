@@ -151,6 +151,13 @@ module.exports = grammar({
 
   word: $ => $.identifier,
 
+  // then is a control-flow separator in both if and ifx syntax, not a
+  // usable identifier. Reserving it prevents implicit ifx branches from
+  // consuming the explicit condition/consequence delimiter as a name.
+  reserved: {
+    global: _ => ['then'],
+  },
+
   // These are external tokens, not rules: the scanner decides them from the
   // characters that follow a name. They are aliased to `identifier` at every
   // use, so the tree still names them `identifier`.
@@ -204,6 +211,7 @@ module.exports = grammar({
       $.if_statement,
       $.while_statement,
       $.for_statement,
+      $._heredoc_assignment_statement,
       $.defer_statement,
       $.push_context_statement,
       $.block,
@@ -370,7 +378,11 @@ module.exports = grammar({
       optional(field('foreign_name', $.string)),
     )),
 
-    compiler_modifier: _ => '#compiler',
+    compiler_modifier: $ => prec.right(seq(
+      '#compiler',
+      optional(field('foreign_name', $.string)),
+      optional(seq('#deprecated', optional(field('message', $.string)))),
+    )),
 
     intrinsic_modifier: $ => prec.right(seq(
       '#intrinsic',
@@ -433,6 +445,14 @@ module.exports = grammar({
       ),
     )),
 
+    // A #string heredoc can terminate an assignment at its closing delimiter
+    // without a semicolon, even when another statement follows in the block.
+    _heredoc_assignment_statement: $ => prec(PREC.IFX + 3, alias(seq(
+      field('left', $._expression),
+      field('operator', choice(...ASSIGNMENT_OPERATORS)),
+      field('right', $.heredoc),
+    ), $.assignment)),
+
     // `a, b = f()`, `success=, value := f()`: storing into existing variables.
     multi_assignment: $ => choice(
       // A comma-separated target list. A target may be marked as discarded with
@@ -489,21 +509,52 @@ module.exports = grammar({
       ),
     ))),
 
-    // `ifx a then b else c`, `#ifx a { ... } else { ... }`
+    // Keep the explicit-then form separate from the implicit-branch forms.
+    // Otherwise a leading unary operator in the consequence can steal the
+    // tail of a binary condition before the parser reaches the then token.
     ifx_expression: $ => prec.right(
       PREC.IFX,
       seq(
         choice(token(prec(2, 'ifx')), token(prec(2, '#ifx'))),
-        field('condition', $._expression),
-        optional(seq(
-          optional('then'),
-          field('consequence', $._ifx_branch),
-        )),
-        optional(seq(
-          'else',
-          field('alternative', $._ifx_branch),
-        )),
+        choice(
+          // Explicit condition/consequence separator: the condition must
+          // consume its complete relational/arithmetic expression.
+          seq(
+            field('condition', $._ifx_condition),
+            'then',
+            field('consequence', $._ifx_branch),
+            optional(seq('else', field('alternative', $._ifx_branch))),
+          ),
+          // Legacy implicit branch form: ifx condition value [else fallback].
+          // Keep this branch value-leading (identifier/postfix/cast/block).
+          // A unary-leading implicit branch would steal the first operator of
+          // a relational condition in the explicit-then form.
+          seq(
+            field('condition', $._expression),
+            field('consequence', $._ifx_implicit_branch),
+            optional(seq('else', field('alternative', $._ifx_branch))),
+          ),
+          // The alternative may be provided without a consequence.
+          seq(
+            field('condition', $._expression),
+            'else',
+            field('alternative', $._ifx_branch),
+          ),
+          // A condition-only ifx is also valid.
+          field('condition', $._expression),
+        ),
       ),
+    ),
+
+    // Prefer a complete binary/relational condition in the explicit-then
+    // form. The generic expression choice otherwise reduces a primary name
+    // before a later operator when an implicit consequence is also possible.
+    _ifx_condition: $ => choice(
+      // Keep this wrapper below every binary operator (OR..MULTIPLICATIVE),
+      // otherwise it reduces the left identifier before the operator can
+      // extend the condition.
+      prec(PREC.IFX + 1, $.binary_expression),
+      $._expression,
     ),
 
     // ifx branches yield values: expressions or value-producing blocks,
@@ -512,6 +563,28 @@ module.exports = grammar({
       $.block,
       $._expression,
     ),
+
+    _ifx_implicit_branch: $ => choice(
+      $.block,
+      $.cast_expression,
+      $._ifx_postfix_expression,
+      $._primary_expression,
+    ),
+
+    // Unlike the general postfix_expression, this rule cannot start from an
+    // arbitrary _expression. That matters after an implicit-ifx condition:
+    // otherwise the parser can reinterpret -b as a unary consequence instead
+    // of continuing the binary condition a - b > c.
+    _ifx_postfix_expression: $ => prec.left(PREC.POSTFIX, seq(
+      field('object', $._primary_expression),
+      repeat1(choice(
+        seq('.', field('member', $.identifier)),
+        seq('.', 'operator', field('operator', $.operator_symbol)),
+        seq('[', field('index', $._expression), ']'),
+        '.*',
+        field('arguments', $.parenthesized_list),
+      )),
+    )),
 
     case_block: $ => prec(2, seq('{', repeat($.case_clause), '}')),
 
@@ -540,8 +613,8 @@ module.exports = grammar({
 
     for_statement: $ => seq(
       token(prec(2, 'for')),
-      optional(seq(':', field('expansion', $.identifier))),
       repeat(seq(optional(','), $._for_modifier)),
+      optional(seq(':', field('expansion', $.identifier))),
       optional(seq(
         field('iterator', alias($.declaration_identifier, $.identifier)),
         optional(seq(',', field('index', alias($.declaration_identifier, $.identifier)))),
@@ -1173,6 +1246,8 @@ module.exports = grammar({
 
     // Foreign and otherwise externally supplied procedures have a signature
     // but no body: e.g. `foo :: (x: s32) -> *void #foreign libc;`.
+    // Must win over the procedure-literal modifier run when a bodyless
+    // prototype has a leading modifier before its terminal #elsewhere/#compiler.
     _procedure_prototype_modifier: $ => prec(1, choice(
       $.procedure_modifier,
       '#cpp_method', '#no_reset', '#no_padding', '#no_call',
@@ -1214,14 +1289,22 @@ module.exports = grammar({
         $.procedure_return_type,
       ))),
       repeat(choice($.procedure_prototype_cpp_modifier_pair, $._procedure_prototype_modifier)),
-      field('modifier', choice(
-        $.deprecated_foreign_modifier,
-        $.foreign_modifier,
-        $.compiler_modifier,
-        $.intrinsic_modifier,
-        $.elsewhere_modifier,
-        '#entry_point',
-      )),
+      choice(
+        // A procedure modifier immediately followed by #elsewhere is the
+        // final prototype modifier pair, not a procedure-literal modifier run.
+        prec.right(3, seq(
+          field('prefix_modifier', $.procedure_modifier),
+          field('modifier', $.elsewhere_modifier),
+        )),
+        field('modifier', choice(
+          $.deprecated_foreign_modifier,
+          $.foreign_modifier,
+          $.compiler_modifier,
+          $.intrinsic_modifier,
+          $.elsewhere_modifier,
+          '#entry_point',
+        )),
+      ),
       repeat($._procedure_prototype_modifier),
     )),
 
@@ -1415,14 +1498,23 @@ module.exports = grammar({
       field('declaration', $.declaration),
     ),
 
+    // A procedure type is a type expression, but not a general value
+    // expression. Admit it only in nested type positions such as pointer
+    // targets and array element types; preferring it here keeps procedure
+    // literal modifier runs out of the ordinary expression grammar.
+    _type_expression: $ => choice(
+      prec.dynamic(100, $.procedure_type),
+      $._expression,
+    ),
+
     // Types are values in Jai, but these forms only exist in prefix position.
     type_array_expression: $ => prec(PREC.PREFIX, choice(
-      seq('[', field('size', $._expression), ']', field('element', $._expression)),
-      seq('[', ']', field('element', $._expression)),
-      seq('[', '..', ']', field('element', $._expression)),
+      seq('[', field('size', $._expression), ']', field('element', $._type_expression)),
+      seq('[', ']', field('element', $._type_expression)),
+      seq('[', '..', ']', field('element', $._type_expression)),
     )),
 
-    pointer_expression: $ => prec(PREC.PREFIX, seq('*', field('type', $._expression))),
+    pointer_expression: $ => prec(PREC.PREFIX, seq('*', field('type', $._type_expression))),
 
     prefix_dereference_expression: $ => prec(PREC.PREFIX, choice(
       seq('.*', field('value', $._expression)),

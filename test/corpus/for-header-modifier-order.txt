@@ -1,0 +1,59 @@
+==================
+For loop modifier before expansion label
+==================
+
+f :: (value: string, items: [] int) {
+    for < :utf8_iter value {
+        character := it;
+    }
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list
+        (identifier)
+        (identifier)
+        (identifier)
+        (type_array_expression
+          (identifier)))
+      (block
+        (for_statement
+          (identifier)
+          (identifier)
+          (block
+            (declaration
+              (identifier)
+              (identifier))))))))
+
+==================
+For expansion label before iterable
+==================
+
+f :: (items: [] int) {
+    for :positive_vibes_only items {
+        value := it;
+    }
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list
+        (identifier)
+        (type_array_expression
+          (identifier)))
+      (block
+        (for_statement
+          (identifier)
+          (identifier)
+          (block
+            (declaration
+              (identifier)
+              (identifier))))))))
