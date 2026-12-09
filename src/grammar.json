@@ -632,6 +632,15 @@
             "name": "run_statement"
           },
           {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_code_block_directive"
+            },
+            "named": true,
+            "value": "code_directive"
+          },
+          {
             "type": "SYMBOL",
             "name": "heredoc"
           },
@@ -4897,6 +4906,15 @@
           "name": "code_directive"
         },
         {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_code_block_directive"
+          },
+          "named": true,
+          "value": "code_directive"
+        },
+        {
           "type": "SYMBOL",
           "name": "bake_directive"
         },
@@ -5234,10 +5252,6 @@
                   "members": [
                     {
                       "type": "SYMBOL",
-                      "name": "block"
-                    },
-                    {
-                      "type": "SYMBOL",
                       "name": "code_declaration"
                     },
                     {
@@ -5255,6 +5269,48 @@
                 "type": "BLANK"
               }
             ]
+          }
+        ]
+      }
+    },
+    "_code_block_directive": {
+      "type": "PREC_DYNAMIC",
+      "value": 100,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "#code"
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "STRING",
+                    "value": ",typed"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": ",null"
+                  }
+                ]
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          },
+          {
+            "type": "FIELD",
+            "name": "value",
+            "content": {
+              "type": "SYMBOL",
+              "name": "block"
+            }
           }
         ]
       }

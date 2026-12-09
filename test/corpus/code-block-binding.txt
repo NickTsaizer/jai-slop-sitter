@@ -1,0 +1,39 @@
+==================
+Code block as declaration value
+==================
+
+f :: () {
+    copy_chunk :: #code {
+    }
+    overlapping := destination > source;
+    copy_chunk_typed :: #code,typed {
+        return;
+    }
+    after := true;
+}
+
+---
+
+(source_file
+  (block_declaration
+    (identifier)
+    (procedure_literal
+      (parenthesized_list)
+      (block
+        (block_declaration
+          (identifier)
+          (code_directive
+            (block)))
+        (declaration
+          (identifier)
+          (binary_expression
+            (identifier)
+            (identifier)))
+        (block_declaration
+          (identifier)
+          (code_directive
+            (block
+              (return_statement))))
+        (declaration
+          (identifier)
+          (boolean))))))

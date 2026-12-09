@@ -287,6 +287,7 @@ module.exports = grammar({
       $.struct_definition,
       $.enum_definition,
       $.run_statement,
+      alias($._code_block_directive, $.code_directive),
       $.heredoc,
       $.ifx_expression,
     )),
@@ -895,6 +896,7 @@ module.exports = grammar({
       $.exists_directive,
       $.type_directive,
       $.code_directive,
+      alias($._code_block_directive, $.code_directive),
       $.bake_directive,
       $.procedure_of_call_directive,
       $.insert_statement,
@@ -936,7 +938,16 @@ module.exports = grammar({
     code_directive: $ => prec.right(seq(
       '#code',
       optional(choice(',typed', ',null')),
-      optional(field('value', choice($.block, $.code_declaration, $.code_assignment, $._expression))),
+      optional(field('value', choice($.code_declaration, $.code_assignment, $._expression))),
+    )),
+
+    // A block-valued #code has the same public AST node but a dedicated path:
+    // it can terminate a declaration on its closing brace without allowing a
+    // prefix-only code_directive to split the block off as a second node.
+    _code_block_directive: $ => prec.dynamic(100, seq(
+      '#code',
+      optional(choice(',typed', ',null')),
+      field('value', $.block),
     )),
 
     // `#code a := Vector3.{1, 1, 1}` and `#code Banana :: 5`: one name with

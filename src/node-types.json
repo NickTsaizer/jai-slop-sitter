@@ -2733,6 +2733,10 @@
             "named": false
           },
           {
+            "type": "code_directive",
+            "named": true
+          },
+          {
             "type": "enum_definition",
             "named": true
           },
@@ -2810,6 +2814,10 @@
         "multiple": false,
         "required": true,
         "types": [
+          {
+            "type": "code_directive",
+            "named": true
+          },
           {
             "type": "enum_definition",
             "named": true
@@ -18943,6 +18951,10 @@
             "named": false
           },
           {
+            "type": "code_directive",
+            "named": true
+          },
+          {
             "type": "enum_definition",
             "named": true
           },
@@ -19000,6 +19012,10 @@
         "multiple": false,
         "required": false,
         "types": [
+          {
+            "type": "code_directive",
+            "named": true
+          },
           {
             "type": "enum_definition",
             "named": true
