@@ -861,3 +861,50 @@ nvim --headless подтвердил загрузку Jai parser и queries/jai/
 - после каждой концептуальной правки полный corpus и SDK/Jay scans;
 - не применять --update до просмотра фактического дерева;
 - после генерации собирать ~/.local/share/nvim/parser/jai.so с backup и проверять highlights headless.
+
+## 9. Контрольная точка 2026-12-09 — procedure-pointer case pattern
+
+Эта секция supersedes численные baseline из секции 8.
+
+### Подтверждённые результаты
+
+- Jai SDK: **719/719** файлов без ERROR/MISSING.
+- Jay Engine: **187/190** файлов без ERROR/MISSING.
+- Corpus: **136/136**.
+- Новых регрессий в Jai SDK нет; предыдущие четыре generic-interface ошибки устранены.
+- Последний commit: `9dbf721 fix(tree-sitter): parse procedure-pointer case patterns`.
+- Предыдущий commit: `73d5f09 fix(tree-sitter): parse Jai control flow and procedure types`.
+
+### Процедурный указатель в case type
+
+- `case_clause` имеет локальный путь `_case_type_pattern` для SDK-синтаксиса `[N] *(parameters) -> result`.
+- Специализированные скрытые правила разбирают type-only parameters, не подключая полную declaration-capable грамматику `parenthesized_list`.
+- AST сохраняет публичные узлы `type_array_expression`, `pointer_expression`, `procedure_type`, `parenthesized_list`, `return_type`.
+- Общие `pointer_expression` и `_expression` не расширялись: это сохраняет корректный разбор `*$T/interface T` в generic parameters.
+- `type_array_expression` сначала проверяет `[..]`, чтобы `..` не поглощался как varargs expression с MISSING identifier.
+- Corpus: `test/corpus/case-procedure-type-pattern.txt`.
+
+### Метрики текущего parser.c
+
+- STATE_COUNT: 25 142
+- LARGE_STATE_COUNT: 18 082
+- SYMBOL_COUNT: 392
+- `src/parser.c`: 94 955 071 bytes
+- Native Neovim parser: 15 481 912 bytes
+- `tree-sitter generate`: 231 s; peak RSS около 11.8 GB.
+
+### Neovim
+
+Native parser пересобран, установлен и проверен:
+- `~/.local/share/nvim/parser/jai.so`
+- backup: `~/.local/share/nvim/parser/jai.so.before-case-type-20261209`
+- `nvim --headless` подтвердил загрузку Jai parser и `queries/jai/highlights.scm`.
+
+### Остаток Jay — 3 файла / 2 уникальных случая
+
+1. `engine/Jay_ECS/query.jai` и `bin/profiles/ecs-fix-before/query.jai` — одинаковый ERROR в nested `for` expansion с backtick labels и `#insert` break remapping, около строки 89.
+2. `engine/Jay_ECS/test/test_system_groups_rejected.jai` — MISSING `)` в намеренно malformed `@run_on:created(Reject_Component {` negative test. Не расширять грамматику для принятия заведомо некорректного синтаксиса без отдельного обоснования; при подсчёте чистых production-файлов этот negative test можно учитывать отдельно.
+
+### Следующий приоритет
+
+Разобрать nested `for` expansion в `Jay_ECS/query.jai`, сначала сделать минимальный corpus case для пары циклов с backtick labels и `#insert(break = break label, ...)`, затем менять грамматику. Проверить оба одинаковых файла, полный corpus, SDK 719 файлов и Jay 190 файлов. После следующей рабочей версии — commit и обновление Neovim parser с backup.
