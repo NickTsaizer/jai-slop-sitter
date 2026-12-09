@@ -590,10 +590,48 @@ module.exports = grammar({
 
     case_clause: $ => seq(
       'case',
-      optional(field('value', $._expression)),
+      optional(field('value', choice(alias($._case_type_pattern, $.type_array_expression), $._expression))),
       ';',
       repeat($._statement),
     ),
+
+    // The SDK uses `[N] *(parameters) -> result` as a case type pattern.
+    // Keep this procedure-pointer form local to case patterns instead of
+    // widening pointer_expression and introducing conflicts in generic types.
+    _case_type_pattern: $ => prec(1, seq(
+      '[', field('size', $.number), ']',
+      field('element', alias($._case_pointer_procedure_type, $.pointer_expression)),
+    )),
+
+    // Narrow case-pattern procedure type. Reuse the public AST node names,
+    // but keep the parameter grammar to type-only entries instead of the full
+    // declaration-capable parenthesized_list rule.
+    _case_pointer_procedure_type: $ => seq(
+      '*', field('type', alias($._case_procedure_type, $.procedure_type)),
+    ),
+
+    _case_procedure_type: $ => seq(
+      alias($._case_parameter_list, $.parenthesized_list),
+      alias($._case_return_type, $.return_type),
+    ),
+
+    _case_parameter_list: $ => seq(
+      '(', optional(seq($._case_type, repeat(seq(',', $._case_type)))), ')',
+    ),
+
+    _case_return_type: $ => seq(
+      '->', alias($._case_return_list, $.parenthesized_list),
+    ),
+
+    _case_return_list: $ => seq('(', field('value', $._case_type), ')'),
+
+    _case_type: $ => prec(1, choice(
+      $.pointer_expression,
+      $.type_array_expression,
+      alias('#Context', $.identifier),
+      $.identifier,
+      $.number,
+    )),
 
     _while_condition: $ => prec.dynamic(100, choice($.declaration, $._expression)),
 
@@ -1498,23 +1536,14 @@ module.exports = grammar({
       field('declaration', $.declaration),
     ),
 
-    // A procedure type is a type expression, but not a general value
-    // expression. Admit it only in nested type positions such as pointer
-    // targets and array element types; preferring it here keeps procedure
-    // literal modifier runs out of the ordinary expression grammar.
-    _type_expression: $ => choice(
-      prec.dynamic(100, $.procedure_type),
-      $._expression,
-    ),
-
     // Types are values in Jai, but these forms only exist in prefix position.
     type_array_expression: $ => prec(PREC.PREFIX, choice(
-      seq('[', field('size', $._expression), ']', field('element', $._type_expression)),
-      seq('[', ']', field('element', $._type_expression)),
-      seq('[', '..', ']', field('element', $._type_expression)),
+      seq('[', '..', ']', field('element', $._expression)),
+      seq('[', field('size', $._expression), ']', field('element', $._expression)),
+      seq('[', ']', field('element', $._expression)),
     )),
 
-    pointer_expression: $ => prec(PREC.PREFIX, seq('*', field('type', $._type_expression))),
+    pointer_expression: $ => prec(PREC.PREFIX, seq('*', field('type', $._expression))),
 
     prefix_dereference_expression: $ => prec(PREC.PREFIX, choice(
       seq('.*', field('value', $._expression)),

@@ -13136,6 +13136,22 @@
       "required": false,
       "types": [
         {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
+          "type": "pointer_expression",
+          "named": true
+        },
+        {
+          "type": "type_array_expression",
+          "named": true
+        },
+        {
           "type": "using_modifier",
           "named": true
         }
@@ -15796,7 +15812,7 @@
       },
       "parameters": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "parenthesized_list",
@@ -15820,7 +15836,15 @@
       "required": false,
       "types": [
         {
+          "type": "parenthesized_list",
+          "named": true
+        },
+        {
           "type": "procedure_modifier",
+          "named": true
+        },
+        {
+          "type": "return_type",
           "named": true
         }
       ]
@@ -17638,6 +17662,10 @@
       "required": false,
       "types": [
         {
+          "type": "parenthesized_list",
+          "named": true
+        },
+        {
           "type": "using_modifier",
           "named": true
         }
@@ -19051,10 +19079,6 @@
           },
           {
             "type": "procedure_of_call_directive",
-            "named": true
-          },
-          {
-            "type": "procedure_type",
             "named": true
           },
           {
@@ -22892,11 +22916,11 @@
   },
   {
     "type": "string",
-    "named": true
+    "named": false
   },
   {
     "type": "string",
-    "named": false
+    "named": true
   },
   {
     "type": "struct",
