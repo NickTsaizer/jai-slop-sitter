@@ -1,0 +1,75 @@
+================================================================================
+Elsewhere and foreign suffixes on declarations
+================================================================================
+
+NSApp: *NSApplication #elsewhere;
+thing: int #foreign;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (declaration
+    (identifier)
+    (pointer_expression
+      (identifier))
+    (elsewhere_modifier))
+  (declaration
+    (identifier)
+    (identifier)
+    (foreign_modifier)))
+
+================================================================================
+Field suffix modifiers stay with their field
+================================================================================
+
+Thing :: struct {
+    crc: u32 #align 1;
+    proc: () -> void #cpp_method;
+    cb: #type () -> void #c_call #cpp_return_type_is_non_pod;
+} #no_padding
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (block_declaration
+    (identifier)
+    (struct_definition
+      (field_block
+        (declaration
+          (identifier)
+          (identifier)
+          (number))
+        (declaration
+          (identifier)
+          (procedure_type
+            (parenthesized_list)
+            (return_type
+              (identifier))))
+        (declaration
+          (identifier)
+          (type_directive
+            (parenthesized_list)
+            (procedure_return_type
+              (procedure_return_item
+                (identifier)))
+            (procedure_modifier)))))))
+
+================================================================================
+Elsewhere and foreign suffixes on declarations
+================================================================================
+
+NSApp: *NSApplication #elsewhere;
+thing: int #foreign;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (declaration
+    (identifier)
+    (pointer_expression
+      (identifier))
+    (elsewhere_modifier))
+  (declaration
+    (identifier)
+    (identifier)
+    (foreign_modifier)))

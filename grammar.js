@@ -23,7 +23,7 @@
 
 // Shared by `declaration` and `block_declaration`: they differ only in which
 // binding can follow the name list.
-function declaration_rule($, binding) {
+function declaration_rule($, binding, suffix) {
   return seq(
     repeat($._declaration_prefix),
     optional(choice('$$', '$')),
@@ -41,7 +41,7 @@ function declaration_rule($, binding) {
       optional('='),
     )),
     field('binding', binding),
-    repeat($._declaration_suffix),
+    repeat(suffix),
   );
 }
 
@@ -270,13 +270,13 @@ module.exports = grammar({
     // ------------------------------------------------------------------ declarations
 
     // `x := 1`, `x: int = 1`, `x: int`, `N :: 1`, `a, b: float`
-    declaration: $ => prec.dynamic(0, prec.right(declaration_rule($, $._declaration_binding))),
+    declaration: $ => prec.dynamic(0, prec.right(declaration_rule($, $._declaration_binding, $._declaration_suffix))),
 
     // A declaration whose value ends with `}` -- a struct, an enum or a
     // procedure -- ends its statement on its own, so its `;` is optional.
     // Trailing modifiers belong to that declaration: `} @NoProfile` and
     // `} #no_padding;` follow the closing brace of the body they describe.
-    block_declaration: $ => prec.dynamic(100, prec.right(declaration_rule($, $._block_binding))),
+    block_declaration: $ => prec.dynamic(100, prec.right(declaration_rule($, $._block_binding, $._block_suffix))),
 
     _block_binding: $ => prec(2, choice(
       seq(
@@ -362,7 +362,20 @@ module.exports = grammar({
     // steal the modifier from the next declaration after a closing brace:
     // `} #no_reset next: T;` binds to `next`, not to the block before it.
     _declaration_suffix: $ => prec.right(choice(
-      ...modifier_alternatives($).filter(m => m !== '#no_reset'),
+      $.note,
+      '#no_padding',
+      seq('#align', field('alignment', $._expression)),
+      '#cpp_method',
+      $.foreign_modifier,
+      $.elsewhere_modifier,
+    )),
+
+    // After a block value (`}`), only notes and `#no_padding` may trail.
+    // Anything else would steal a following declaration's prefix modifier:
+    // `} #expand next :: ...` binds to `next`, not to the block before it.
+    _block_suffix: $ => prec.right(choice(
+      $.note,
+      '#no_padding',
     )),
 
     // Every modifier directive lives here, and only here, so that a modifier
@@ -1054,7 +1067,7 @@ module.exports = grammar({
         seq(
           field('parameters', $.parenthesized_list),
           optional(field('returns', $.procedure_return_type)),
-          repeat(choice($.procedure_modifier, $.foreign_modifier)),
+          repeat(choice($.procedure_modifier, $.foreign_modifier, '#cpp_return_type_is_non_pod')),
         ),
       ),
     )),
