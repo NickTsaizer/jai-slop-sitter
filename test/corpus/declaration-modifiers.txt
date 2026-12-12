@@ -1,0 +1,29 @@
+==================
+a no_reset modifier prefixes its own declaration
+==================
+
+T :: struct {
+    a: s32;
+}
+
+#no_reset opaque_registry: [16] T;
+#no_reset opaque_count: s64;
+
+---
+
+(source_file
+  (block_declaration
+    name: (identifier)
+    value: (struct_definition
+      (field_block
+        (declaration
+          name: (identifier)
+          type: (identifier)))))
+  (declaration
+    name: (identifier)
+    type: (type_array_expression
+      size: (number)
+      element: (identifier)))
+  (declaration
+    name: (identifier)
+    type: (identifier)))

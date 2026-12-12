@@ -357,7 +357,12 @@ module.exports = grammar({
     )),
 
     _declaration_prefix: $ => $._modifier,
-    _declaration_suffix: $ => $._modifier,
+    // `#no_reset` only ever prefixes its declaration. As a suffix it would
+    // steal the modifier from the next declaration after a closing brace:
+    // `} #no_reset next: T;` binds to `next`, not to the block before it.
+    _declaration_suffix: $ => prec.right(choice(
+      ...modifier_alternatives($).filter(m => m !== '#no_reset'),
+    )),
 
     // Every modifier directive lives here, and only here, so that a modifier
     // token is never the whole right-hand side of two different rules.
