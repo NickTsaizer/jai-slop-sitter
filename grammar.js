@@ -963,7 +963,10 @@ module.exports = grammar({
       '#import',
       repeat(seq(',', field('modifier', choice('file', 'dir', 'unshared', 'string')))),
       field('module', choice($.string, $.heredoc)),
-      optional($.parenthesized_list),
+      // A module that declares its parameters with `#module_parameters () (...)`
+      // is imported with two lists: `#import "Basic"()(MEMORY_DEBUGGER = true);`
+      // The second list is still part of the import, not a call of it.
+      optional(seq($.parenthesized_list, optional($.parenthesized_list))),
     )),
 
     load_statement: $ => prec.right(seq(

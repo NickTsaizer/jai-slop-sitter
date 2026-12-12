@@ -1,0 +1,21 @@
+==================
+an import may carry two parameter lists
+==================
+
+#import "Basic"()(MEMORY_DEBUGGER = true);
+#import "Jay_Render"(DEBUG = true);
+
+---
+
+(source_file
+  (import_statement
+    module: (string)
+    (parenthesized_list)
+    (parenthesized_list
+      name: (identifier)
+      default: (boolean)))
+  (import_statement
+    module: (string)
+    (parenthesized_list
+      name: (identifier)
+      default: (boolean))))
