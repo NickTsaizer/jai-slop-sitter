@@ -952,3 +952,30 @@ Native parser пересобран, установлен и проверен:
 ### Следующий шаг
 
 Текущий валидный корпус Jai SDK и Jay Engine разобран. При новых правках сохранять baseline **719/719, 189/190 (1 expected negative), 137/137**. Если потребуется формально закрыть negative test, добавить отдельный corpus test, который явно ожидает ERROR/MISSING для malformed attribute, не меняя production grammar.
+
+## 11. Контрольная точка — Advent of Code добавлен в тестовый банк
+
+Эта секция дополняет baseline из секции 10; грамматика и scanner не менялись.
+
+### Новый банк
+
+- Репозиторий: https://github.com/lungsin/advent-of-code, клонирован в `/home/nick/Documents/advent-of-code`.
+- Список файлов: `/tmp/aoc-paths.txt` — 7 `.jai` файлов (`2026/day1`–`day6` и `modules/ring_queue.jai`).
+- Результат scan текущим парсером: **7/7 файлов без ERROR/MISSING**. Формы, которые он добавил в corpus раньше (`test/corpus/array-procedures.txt`: процедуры в array literal; `using coords[u]` без `;`), уже в грамматике.
+
+### Восстановление списков файлов банков
+
+Списки в `/tmp` не переживают очистку `/tmp`. Восстанавливать так:
+
+    find /home/nick/jai -name '*.jai' -not -path '/home/nick/jai/tree-sitter/*' | sort > /tmp/jai-sdk-paths-current.txt   # 719; без исключения даёт 723 за счёт test/fixtures
+    find /home/nick/Documents/Jay -name '*.jai' -not -path '*/.build/*' | sort > /tmp/jay-real-paths.txt   # 190
+    find /home/nick/Documents/advent-of-code -name '*.jai' | sort > /tmp/aoc-paths.txt   # 7
+
+### Подтверждённые результаты (повторный scan)
+
+- Jai SDK: **719/719** файлов без ERROR/MISSING.
+- Jay Engine: **189/190** файлов без ERROR/MISSING; единственный нечистый — намеренный negative test `engine/Jay_ECS/test/test_system_groups_rejected.jai`.
+- Advent of Code: **7/7** файлов без ERROR/MISSING.
+- Corpus: **137/137**.
+
+Baseline для следующих правок: **719/719, 189/190 (1 expected negative), 7/7, 137/137**. При обновлении банка AOC (`git pull` в клоне) пересобирать `/tmp/aoc-paths.txt` и повторять scan вместе с двумя остальными банками.
