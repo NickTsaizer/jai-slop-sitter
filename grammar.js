@@ -178,6 +178,10 @@ module.exports = grammar({
     [$.type_directive, $._primary_expression],
     [$._primary_expression, $._member_path],
     [$._expression, $._member_path],
+    // The comma after a type's first return item either continues the return
+    // list or separates parameters of the enclosing list; the token after
+    // the comma (`name:` versus a plain type) decides. Keep both forks.
+    [$.return_type],
   ],
 
   rules: {
@@ -1410,11 +1414,18 @@ module.exports = grammar({
     )),
 
     // Jai return declarations are comma-separated and may be named.
-    return_type: $ => prec.right(seq(
+    // A type context may list several returns without parentheses, but only
+    // the first may carry a name: `(a) -> bool, Simple_Gamepad`. Named
+    // returns after the first need the parenthesised form, because in a
+    // parameter list a following `name:` starts the next parameter:
+    // `(load: (slot) -> bool, unload: (slot))` is two parameters, and the
+    // scanner reports `unload` as a declaration identifier, which a plain
+    // expression item cannot take.
+    return_type: $ => seq(
       '->',
       $._list_item,
-      repeat(seq(',', $._list_item)),
-    )),
+      repeat(seq(',', $._expression)),
+    ),
 
     // One return item, or a comma-separated list of them. A parenthesised
     // group is not a separate tuple rule: `-> (a: int, b: int)` is one item

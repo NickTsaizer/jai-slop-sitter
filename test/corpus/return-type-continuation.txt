@@ -1,0 +1,63 @@
+==================
+a procedure type return list ends before the next parameter
+==================
+
+add_type :: (type: Type, load: (slot: *Asset_Slot) -> bool, unload: (slot: *Asset_Slot)) {
+    use(load, unload);
+}
+
+---
+
+(source_file
+  (block_declaration
+    name: (identifier)
+    value: (procedure_literal
+      parameters: (parenthesized_list
+        name: (identifier)
+        type: (identifier)
+        name: (identifier)
+        type: (procedure_type
+          parameters: (parenthesized_list
+            name: (identifier)
+            type: (pointer_expression
+              type: (identifier)))
+          returns: (return_type
+            name: (identifier)))
+        name: (identifier)
+        type: (parenthesized_list
+          name: (identifier)
+          type: (pointer_expression
+            type: (identifier))))
+      body: (block
+        (expression_statement
+          (postfix_expression
+            function: (identifier)
+            arguments: (parenthesized_list
+              value: (identifier)
+              value: (identifier))))))))
+
+==================
+a field type may list several unnamed returns
+==================
+
+T :: struct {
+    proc: (data: *u8) -> bool, Simple_Gamepad;
+}
+
+---
+
+(source_file
+  (block_declaration
+    name: (identifier)
+    value: (struct_definition
+      (field_block
+        (declaration
+          name: (identifier)
+          type: (procedure_type
+            parameters: (parenthesized_list
+              name: (identifier)
+              type: (pointer_expression
+                type: (identifier)))
+            returns: (return_type
+              value: (identifier)
+              (identifier))))))))

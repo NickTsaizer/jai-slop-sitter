@@ -16815,7 +16815,7 @@
     "named": true,
     "fields": {
       "constraint": {
-        "multiple": true,
+        "multiple": false,
         "required": false,
         "types": [
           {
@@ -17021,7 +17021,7 @@
         ]
       },
       "default": {
-        "multiple": true,
+        "multiple": false,
         "required": false,
         "types": [
           {
@@ -17231,7 +17231,7 @@
         ]
       },
       "name": {
-        "multiple": true,
+        "multiple": false,
         "required": false,
         "types": [
           {
@@ -17463,7 +17463,7 @@
         ]
       },
       "value": {
-        "multiple": true,
+        "multiple": false,
         "required": false,
         "types": [
           {
@@ -17678,11 +17678,207 @@
       "required": false,
       "types": [
         {
+          "type": "array_literal",
+          "named": true
+        },
+        {
+          "type": "bake_directive",
+          "named": true
+        },
+        {
+          "type": "binary_expression",
+          "named": true
+        },
+        {
+          "type": "boolean",
+          "named": true
+        },
+        {
+          "type": "caller_code_directive",
+          "named": true
+        },
+        {
+          "type": "caller_location_directive",
+          "named": true
+        },
+        {
+          "type": "cast_expression",
+          "named": true
+        },
+        {
+          "type": "char_literal",
+          "named": true
+        },
+        {
+          "type": "code_directive",
+          "named": true
+        },
+        {
+          "type": "compile_time_directive",
+          "named": true
+        },
+        {
+          "type": "context_literal",
+          "named": true
+        },
+        {
+          "type": "enum_definition",
+          "named": true
+        },
+        {
+          "type": "enum_shorthand",
+          "named": true
+        },
+        {
+          "type": "exists_directive",
+          "named": true
+        },
+        {
+          "type": "file_directive",
+          "named": true
+        },
+        {
+          "type": "filepath_directive",
+          "named": true
+        },
+        {
+          "type": "heredoc",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "ifx_expression",
+          "named": true
+        },
+        {
+          "type": "import_statement",
+          "named": true
+        },
+        {
+          "type": "inline_expression",
+          "named": true
+        },
+        {
+          "type": "insert_statement",
+          "named": true
+        },
+        {
+          "type": "lambda_expression",
+          "named": true
+        },
+        {
+          "type": "library_statement",
+          "named": true
+        },
+        {
+          "type": "line_directive",
+          "named": true
+        },
+        {
+          "type": "location_directive",
+          "named": true
+        },
+        {
+          "type": "null_literal",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
           "type": "parenthesized_list",
           "named": true
         },
         {
+          "type": "pointer_expression",
+          "named": true
+        },
+        {
+          "type": "polymorph_variable",
+          "named": true
+        },
+        {
+          "type": "postfix_expression",
+          "named": true
+        },
+        {
+          "type": "prefix_dereference_expression",
+          "named": true
+        },
+        {
+          "type": "procedure_name_directive",
+          "named": true
+        },
+        {
+          "type": "procedure_of_call_directive",
+          "named": true
+        },
+        {
+          "type": "quoted_name",
+          "named": true
+        },
+        {
+          "type": "range_expression",
+          "named": true
+        },
+        {
+          "type": "run_statement",
+          "named": true
+        },
+        {
+          "type": "scope_directive",
+          "named": true
+        },
+        {
+          "type": "string",
+          "named": true
+        },
+        {
+          "type": "struct_definition",
+          "named": true
+        },
+        {
+          "type": "struct_literal",
+          "named": true
+        },
+        {
+          "type": "system_library_directive",
+          "named": true
+        },
+        {
+          "type": "this_directive",
+          "named": true
+        },
+        {
+          "type": "type_array_expression",
+          "named": true
+        },
+        {
+          "type": "type_directive",
+          "named": true
+        },
+        {
+          "type": "unary_expression",
+          "named": true
+        },
+        {
+          "type": "uninitialized_literal",
+          "named": true
+        },
+        {
           "type": "using_modifier",
+          "named": true
+        },
+        {
+          "type": "varargs_expression",
+          "named": true
+        },
+        {
+          "type": "xx_expression",
           "named": true
         }
       ]
