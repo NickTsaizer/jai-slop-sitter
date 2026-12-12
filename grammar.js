@@ -1319,7 +1319,7 @@ module.exports = grammar({
     // NVTT uses this exact two-keyword combination before #foreign. Keep
     // the pair intact so the parser does not reduce the first token as a
     // procedure-literal modifier before it sees the mandatory prototype tail.
-    procedure_prototype_cpp_modifier_pair: $ => prec.right(3, choice(
+    procedure_prototype_cpp_modifier_pair: _ => prec.right(3, choice(
       seq('#cpp_method', '#cpp_return_type_is_non_pod'),
       seq('#cpp_return_type_is_non_pod', '#cpp_method'),
     )),
@@ -1395,6 +1395,24 @@ module.exports = grammar({
     // One item of a parenthesised list. A name the scanner saw followed by `:`
     // is a named parameter; anything else is a value or a type.
     _list_item: $ => prec.right(1, choice(
+      // A polymorphic parameter may name its constraint after a slash:
+      // `$T/MyVectors`, `*$T/Bucket_Array`, `[] *$T/Color_Keyframe`. Without
+      // this branch the slash is read as division and the type becomes a
+      // binary expression. Dynamic precedence keeps this reading.
+      prec.dynamic(100, prec.right(2, seq(
+        optional(choice(
+          seq('using', optional($.using_modifier)),
+          '#discard',
+        )),
+        optional(choice('$$', '$')),
+        field('name', alias(choice($.named_argument_identifier, $.declaration_identifier), $.identifier)),
+        ':',
+        field('type', choice($.polymorph_variable, $.pointer_expression, $.type_array_expression)),
+        '/',
+        optional('interface'),
+        field('constraint', $._expression),
+        optional(seq(choice('=', ':='), field('default', choice($.procedure_literal, $._expression)))),
+      ))),
       seq(
         // `(#discard arg: bool, #discard message := "")`
         optional(choice(

@@ -1,0 +1,31 @@
+==================
+a polymorphic parameter carries its constraint
+==================
+
+f :: (e_state: *$EST/World.Entity_State, arch: $AT/Archetype, sorted: [] *$T/Color_Keyframe) { }
+
+---
+
+(source_file
+  (block_declaration
+    name: (identifier)
+    value: (procedure_literal
+      parameters: (parenthesized_list
+        name: (identifier)
+        type: (pointer_expression
+          type: (polymorph_variable
+            name: (identifier)))
+        constraint: (postfix_expression
+          object: (identifier)
+          member: (identifier))
+        name: (identifier)
+        type: (polymorph_variable
+          name: (identifier))
+        constraint: (identifier)
+        name: (identifier)
+        type: (type_array_expression
+          element: (pointer_expression
+            type: (polymorph_variable
+              name: (identifier))))
+        constraint: (identifier))
+      body: (block))))
