@@ -22372,10 +22372,6 @@
             "named": true
           },
           {
-            "type": "range_expression",
-            "named": true
-          },
-          {
             "type": "run_statement",
             "named": true
           },

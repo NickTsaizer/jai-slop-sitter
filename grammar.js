@@ -88,17 +88,15 @@ const PREC = {
   RANGE: 2,
   OR: 3,
   AND: 4,
-  BIT_OR: 5,
-  BIT_XOR: 6,
-  BIT_AND: 7,
-  EQUALITY: 8,
-  RELATIONAL: 9,
+  EQUALITY: 5,
+  RELATIONAL: 6,
+  ADDITIVE: 7,
+  MULTIPLICATIVE: 8,
+  CAST: 9,
   SHIFT: 10,
-  ADDITIVE: 11,
-  MULTIPLICATIVE: 12,
-  PREFIX: 13,
-  POSTFIX: 14,
-  CALL: 15,
+  PREFIX: 11,
+  POSTFIX: 12,
+  CALL: 13,
 };
 
 // `x = 1` assigns, it does not declare. Kept separate from the declaration
@@ -124,9 +122,9 @@ const ASSIGNMENT_OPERATORS = [
 const BINARY_OPERATORS = [
   ['||', PREC.OR],
   ['&&', PREC.AND],
-  ['|', PREC.BIT_OR],
-  ['^', PREC.BIT_XOR],
-  ['&', PREC.BIT_AND],
+  ['|', PREC.SHIFT],
+  ['^', PREC.SHIFT],
+  ['&', PREC.SHIFT],
   ['==', PREC.EQUALITY],
   ['!=', PREC.EQUALITY],
   ['<', PREC.RELATIONAL],
@@ -182,6 +180,9 @@ module.exports = grammar({
     // list or separates parameters of the enclosing list; the token after
     // the comma (`name:` versus a plain type) decides. Keep both forks.
     [$.return_type],
+    // A cast operand atom is also a full expression; both forks must
+    // survive until an operator or postfix decides between them.
+    [$._expression, $._cast_atom],
   ],
 
   rules: {
@@ -1632,7 +1633,7 @@ module.exports = grammar({
       field('value', $._primary_expression),
     )),
 
-    cast_expression: $ => prec.right(PREC.PREFIX, seq(
+    cast_expression: $ => prec.right(PREC.CAST, seq(
       'cast',
       // `force` ties with the word token, so it needs lexical precedence.
       // `force` never reaches the keyword lexer, so it is lexed together with
@@ -1642,7 +1643,7 @@ module.exports = grammar({
         $.force_modifier,
       )),
       choice(
-        seq('(', field('type', $._expression), ')', field('value', $._expression)),
+        seq('(', field('type', $._expression), ')', field('value', $._cast_operand)),
         seq('(', field('type', $._expression), ',', field('value', $._expression), ')'),
       ),
     )),
@@ -1651,11 +1652,40 @@ module.exports = grammar({
     // identifier; named so queries can highlight it.
     force_modifier: _ => token(seq(',', 'force')),
 
-    xx_expression: $ => prec.right(PREC.PREFIX, seq(
+    xx_expression: $ => prec.right(PREC.CAST, seq(
       'xx',
       repeat(seq(',', field('modifier', $.identifier))),
-      field('value', $._expression),
+      field('value', $._cast_operand),
     )),
+
+    // The operand of a prefix cast absorbs shift-group operators
+    // (`<<`, `>>`, `<<<`, `>>>`, `^`, `|`) but not `&`, `*`, `+`:
+    // `cast(u32) x << 8` casts the shifted value, `cast(u32) x & 2`
+    // ANDs after the cast. Verified against the compiler.
+    _cast_operand: $ => choice(
+      alias($._cast_shift, $.binary_expression),
+      $._cast_atom,
+    ),
+
+    _cast_shift: $ => prec.left(PREC.SHIFT, seq(
+      field('left', $._cast_operand),
+      field('operator', choice('<<', '>>', '<<<', '>>>', '^', '|')),
+      field('right', $._cast_operand),
+    )),
+
+    _cast_atom: $ => choice(
+      $._primary_expression,
+      $.unary_expression,
+      $.pointer_expression,
+      $.prefix_dereference_expression,
+      $.type_array_expression,
+      $.varargs_expression,
+      prec.dynamic(50, $.postfix_expression),
+      $.ifx_expression,
+      $.inline_expression,
+      $.cast_expression,
+      $.xx_expression,
+    ),
 
     // ---------------------------------------------------------------------- extras
 

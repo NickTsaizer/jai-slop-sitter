@@ -1,0 +1,101 @@
+================================================================================
+Prefix cast absorbs the shift group but not &, *, +
+================================================================================
+
+f :: (x: u8) -> u32 {
+    a := cast(u32) x | 2;
+    b := cast(u32) x & 2;
+    c := cast(u32) x + 1;
+    d := cast(u32) x * 2;
+    return a;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (block_declaration
+    name: (identifier)
+    value: (procedure_literal
+      parameters: (parenthesized_list
+        name: (identifier)
+        type: (identifier))
+      returns: (procedure_return_type
+        (procedure_return_item
+          value: (identifier)))
+      body: (block
+        (declaration
+          name: (identifier)
+          value: (cast_expression
+            type: (identifier)
+            value: (binary_expression
+              left: (identifier)
+              right: (number))))
+        (declaration
+          name: (identifier)
+          value: (binary_expression
+            left: (cast_expression
+              type: (identifier)
+              value: (identifier))
+            right: (number)))
+        (declaration
+          name: (identifier)
+          value: (binary_expression
+            left: (cast_expression
+              type: (identifier)
+              value: (identifier))
+            right: (number)))
+        (declaration
+          name: (identifier)
+          value: (binary_expression
+            left: (cast_expression
+              type: (identifier)
+              value: (identifier))
+            right: (number)))
+        (return_statement
+          value: (identifier))))))
+
+================================================================================
+Shift binds tighter than additive and multiplicative
+================================================================================
+
+f :: () -> int {
+    a := 1 + 2 * 3;
+    b := 16 / 2 >> 1;
+    c := 1 | 2 & 3;
+    return a;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (block_declaration
+    name: (identifier)
+    value: (procedure_literal
+      parameters: (parenthesized_list)
+      returns: (procedure_return_type
+        (procedure_return_item
+          value: (identifier)))
+      body: (block
+        (declaration
+          name: (identifier)
+          value: (binary_expression
+            left: (number)
+            right: (binary_expression
+              left: (number)
+              right: (number))))
+        (declaration
+          name: (identifier)
+          value: (binary_expression
+            left: (number)
+            right: (binary_expression
+              left: (number)
+              right: (number))))
+        (declaration
+          name: (identifier)
+          value: (binary_expression
+            left: (binary_expression
+              left: (number)
+              right: (number))
+            right: (number)))
+        (return_statement
+          value: (identifier))))))

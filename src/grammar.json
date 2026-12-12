@@ -615,7 +615,7 @@
     },
     "_block_value": {
       "type": "PREC",
-      "value": 17,
+      "value": 15,
       "content": {
         "type": "CHOICE",
         "members": [
@@ -2670,7 +2670,7 @@
     },
     "_ifx_postfix_expression": {
       "type": "PREC_LEFT",
-      "value": 14,
+      "value": 12,
       "content": {
         "type": "SEQ",
         "members": [
@@ -3337,7 +3337,7 @@
     },
     "_for_range_expression": {
       "type": "PREC",
-      "value": 17,
+      "value": 15,
       "content": {
         "type": "SEQ",
         "members": [
@@ -3373,7 +3373,7 @@
     },
     "_for_range_bound": {
       "type": "PREC",
-      "value": 16,
+      "value": 14,
       "content": {
         "type": "CHOICE",
         "members": [
@@ -3412,7 +3412,7 @@
     },
     "_for_range_postfix_expression": {
       "type": "PREC_LEFT",
-      "value": 30,
+      "value": 26,
       "content": {
         "type": "CHOICE",
         "members": [
@@ -3516,7 +3516,7 @@
       "members": [
         {
           "type": "PREC_LEFT",
-          "value": 21,
+          "value": 24,
           "content": {
             "type": "SEQ",
             "members": [
@@ -3549,7 +3549,7 @@
         },
         {
           "type": "PREC_LEFT",
-          "value": 22,
+          "value": 24,
           "content": {
             "type": "SEQ",
             "members": [
@@ -3582,7 +3582,7 @@
         },
         {
           "type": "PREC_LEFT",
-          "value": 23,
+          "value": 24,
           "content": {
             "type": "SEQ",
             "members": [
@@ -3615,7 +3615,7 @@
         },
         {
           "type": "PREC_LEFT",
-          "value": 26,
+          "value": 24,
           "content": {
             "type": "SEQ",
             "members": [
@@ -3648,7 +3648,7 @@
         },
         {
           "type": "PREC_LEFT",
-          "value": 26,
+          "value": 24,
           "content": {
             "type": "SEQ",
             "members": [
@@ -3681,7 +3681,7 @@
         },
         {
           "type": "PREC_LEFT",
-          "value": 26,
+          "value": 24,
           "content": {
             "type": "SEQ",
             "members": [
@@ -3714,7 +3714,7 @@
         },
         {
           "type": "PREC_LEFT",
-          "value": 26,
+          "value": 24,
           "content": {
             "type": "SEQ",
             "members": [
@@ -3747,7 +3747,7 @@
         },
         {
           "type": "PREC_LEFT",
-          "value": 27,
+          "value": 21,
           "content": {
             "type": "SEQ",
             "members": [
@@ -3780,7 +3780,7 @@
         },
         {
           "type": "PREC_LEFT",
-          "value": 27,
+          "value": 21,
           "content": {
             "type": "SEQ",
             "members": [
@@ -3813,7 +3813,7 @@
         },
         {
           "type": "PREC_LEFT",
-          "value": 28,
+          "value": 22,
           "content": {
             "type": "SEQ",
             "members": [
@@ -3846,7 +3846,7 @@
         },
         {
           "type": "PREC_LEFT",
-          "value": 28,
+          "value": 22,
           "content": {
             "type": "SEQ",
             "members": [
@@ -3879,7 +3879,7 @@
         },
         {
           "type": "PREC_LEFT",
-          "value": 28,
+          "value": 22,
           "content": {
             "type": "SEQ",
             "members": [
@@ -7066,7 +7066,7 @@
       "value": 100,
       "content": {
         "type": "PREC_RIGHT",
-        "value": 19,
+        "value": 17,
         "content": {
           "type": "SEQ",
           "members": [
@@ -7481,7 +7481,7 @@
     },
     "procedure_prototype": {
       "type": "PREC_RIGHT",
-      "value": 17,
+      "value": 15,
       "content": {
         "type": "SEQ",
         "members": [
@@ -7646,7 +7646,7 @@
     },
     "procedure_type": {
       "type": "PREC_RIGHT",
-      "value": 17,
+      "value": 15,
       "content": {
         "type": "SEQ",
         "members": [
@@ -8972,7 +8972,7 @@
     },
     "type_array_expression": {
       "type": "PREC",
-      "value": 13,
+      "value": 11,
       "content": {
         "type": "CHOICE",
         "members": [
@@ -9056,7 +9056,7 @@
     },
     "pointer_expression": {
       "type": "PREC",
-      "value": 13,
+      "value": 11,
       "content": {
         "type": "SEQ",
         "members": [
@@ -9077,7 +9077,7 @@
     },
     "prefix_dereference_expression": {
       "type": "PREC",
-      "value": 13,
+      "value": 11,
       "content": {
         "type": "CHOICE",
         "members": [
@@ -9128,7 +9128,7 @@
     },
     "varargs_expression": {
       "type": "PREC",
-      "value": 13,
+      "value": 11,
       "content": {
         "type": "SEQ",
         "members": [
@@ -9149,7 +9149,7 @@
     },
     "unary_expression": {
       "type": "PREC",
-      "value": 13,
+      "value": 11,
       "content": {
         "type": "SEQ",
         "members": [
@@ -9300,7 +9300,7 @@
         },
         {
           "type": "PREC_LEFT",
-          "value": 5,
+          "value": 10,
           "content": {
             "type": "SEQ",
             "members": [
@@ -9333,7 +9333,7 @@
         },
         {
           "type": "PREC_LEFT",
-          "value": 6,
+          "value": 10,
           "content": {
             "type": "SEQ",
             "members": [
@@ -9366,7 +9366,7 @@
         },
         {
           "type": "PREC_LEFT",
-          "value": 7,
+          "value": 10,
           "content": {
             "type": "SEQ",
             "members": [
@@ -9399,7 +9399,7 @@
         },
         {
           "type": "PREC_LEFT",
-          "value": 8,
+          "value": 5,
           "content": {
             "type": "SEQ",
             "members": [
@@ -9432,7 +9432,7 @@
         },
         {
           "type": "PREC_LEFT",
-          "value": 8,
+          "value": 5,
           "content": {
             "type": "SEQ",
             "members": [
@@ -9465,7 +9465,7 @@
         },
         {
           "type": "PREC_LEFT",
-          "value": 9,
+          "value": 6,
           "content": {
             "type": "SEQ",
             "members": [
@@ -9498,7 +9498,7 @@
         },
         {
           "type": "PREC_LEFT",
-          "value": 9,
+          "value": 6,
           "content": {
             "type": "SEQ",
             "members": [
@@ -9531,7 +9531,7 @@
         },
         {
           "type": "PREC_LEFT",
-          "value": 9,
+          "value": 6,
           "content": {
             "type": "SEQ",
             "members": [
@@ -9564,7 +9564,7 @@
         },
         {
           "type": "PREC_LEFT",
-          "value": 9,
+          "value": 6,
           "content": {
             "type": "SEQ",
             "members": [
@@ -9729,7 +9729,7 @@
         },
         {
           "type": "PREC_LEFT",
-          "value": 11,
+          "value": 7,
           "content": {
             "type": "SEQ",
             "members": [
@@ -9762,7 +9762,7 @@
         },
         {
           "type": "PREC_LEFT",
-          "value": 11,
+          "value": 7,
           "content": {
             "type": "SEQ",
             "members": [
@@ -9795,7 +9795,7 @@
         },
         {
           "type": "PREC_LEFT",
-          "value": 12,
+          "value": 8,
           "content": {
             "type": "SEQ",
             "members": [
@@ -9828,7 +9828,7 @@
         },
         {
           "type": "PREC_LEFT",
-          "value": 12,
+          "value": 8,
           "content": {
             "type": "SEQ",
             "members": [
@@ -9861,7 +9861,7 @@
         },
         {
           "type": "PREC_LEFT",
-          "value": 12,
+          "value": 8,
           "content": {
             "type": "SEQ",
             "members": [
@@ -9896,7 +9896,7 @@
     },
     "postfix_expression": {
       "type": "PREC_LEFT",
-      "value": 14,
+      "value": 12,
       "content": {
         "type": "CHOICE",
         "members": [
@@ -10133,7 +10133,7 @@
     },
     "inline_expression": {
       "type": "PREC",
-      "value": 13,
+      "value": 11,
       "content": {
         "type": "SEQ",
         "members": [
@@ -10163,7 +10163,7 @@
     },
     "cast_expression": {
       "type": "PREC_RIGHT",
-      "value": 13,
+      "value": 9,
       "content": {
         "type": "SEQ",
         "members": [
@@ -10232,7 +10232,7 @@
                     "name": "value",
                     "content": {
                       "type": "SYMBOL",
-                      "name": "_expression"
+                      "name": "_cast_operand"
                     }
                   }
                 ]
@@ -10293,7 +10293,7 @@
     },
     "xx_expression": {
       "type": "PREC_RIGHT",
-      "value": 13,
+      "value": 9,
       "content": {
         "type": "SEQ",
         "members": [
@@ -10326,11 +10326,140 @@
             "name": "value",
             "content": {
               "type": "SYMBOL",
-              "name": "_expression"
+              "name": "_cast_operand"
             }
           }
         ]
       }
+    },
+    "_cast_operand": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_cast_shift"
+          },
+          "named": true,
+          "value": "binary_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_cast_atom"
+        }
+      ]
+    },
+    "_cast_shift": {
+      "type": "PREC_LEFT",
+      "value": 10,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "FIELD",
+            "name": "left",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_cast_operand"
+            }
+          },
+          {
+            "type": "FIELD",
+            "name": "operator",
+            "content": {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "<<"
+                },
+                {
+                  "type": "STRING",
+                  "value": ">>"
+                },
+                {
+                  "type": "STRING",
+                  "value": "<<<"
+                },
+                {
+                  "type": "STRING",
+                  "value": ">>>"
+                },
+                {
+                  "type": "STRING",
+                  "value": "^"
+                },
+                {
+                  "type": "STRING",
+                  "value": "|"
+                }
+              ]
+            }
+          },
+          {
+            "type": "FIELD",
+            "name": "right",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_cast_operand"
+            }
+          }
+        ]
+      }
+    },
+    "_cast_atom": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_primary_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "unary_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "pointer_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "prefix_dereference_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "type_array_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "varargs_expression"
+        },
+        {
+          "type": "PREC_DYNAMIC",
+          "value": 50,
+          "content": {
+            "type": "SYMBOL",
+            "name": "postfix_expression"
+          }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "ifx_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "inline_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "cast_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "xx_expression"
+        }
+      ]
     },
     "comment": {
       "type": "TOKEN",
@@ -10386,6 +10515,10 @@
     ],
     [
       "return_type"
+    ],
+    [
+      "_expression",
+      "_cast_atom"
     ]
   ],
   "precedences": [],
