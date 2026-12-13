@@ -61,7 +61,7 @@ Measured on 2026-12-13 with tree-sitter CLI 0.25.10:
 </thead>
 <tbody>
 <tr>
-<td valign="top">#import "Basic";<br>
+<td valign="top"><samp>#import "Basic";<br>
 <br>
 main :: () {<br>
 &nbsp;&nbsp;&nbsp;&nbsp;message: #string END<br>
@@ -74,8 +74,8 @@ main :: () {<br>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;total += value;<br>
 &nbsp;&nbsp;&nbsp;&nbsp;}<br>
 &nbsp;&nbsp;&nbsp;&nbsp;print("%\n", total);<br>
-}</td>
-<td valign="top">(source_file [0, 0] - [14, 0]<br>
+}</samp></td>
+<td valign="top"><samp>(source_file [0, 0] - [14, 0]<br>
 &nbsp;&nbsp;(import_statement [0, 0] - [0, 15]<br>
 &nbsp;&nbsp;&nbsp;&nbsp;module: (string [0, 8] - [0, 15]))<br>
 &nbsp;&nbsp;(block_declaration [2, 0] - [13, 1]<br>
@@ -108,7 +108,7 @@ main :: () {<br>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;function: (identifier [12, 4] - [12, 9])<br>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;arguments: (parenthesized_list [12, 9] - [12, 23]<br>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;value: (string [12, 10] - [12, 15])<br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;value: (identifier [12, 17] - [12, 22]))))))))</td>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;value: (identifier [12, 17] - [12, 22]))))))))</samp></td>
 </tr>
 </tbody>
 </table>
