@@ -61,7 +61,7 @@ Measured on 2026-12-13 with tree-sitter CLI 0.25.10:
 </thead>
 <tbody>
 <tr>
-<td>
+<td valign="top">
 <pre><code class="language-jai">#import "Basic";
 <!--
 -->
@@ -80,7 +80,7 @@ main :: () {
 }
 </code></pre>
 </td>
-<td>
+<td valign="top">
 <pre><code>(source_file [0, 0] - [14, 0]
   (import_statement [0, 0] - [0, 15]
     module: (string [0, 8] - [0, 15]))
