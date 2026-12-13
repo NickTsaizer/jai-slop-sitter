@@ -1,0 +1,11 @@
+# Local agent state and working notes (kept out of the public repo)
+.pi/
+AGENT_HANDOFF_CURRENT_STATE.md
+NEXT_BLOCKERS_PLAN.md
+
+# Build artifacts
+build/
+*.so
+*.dll
+*.dylib
+node_modules/

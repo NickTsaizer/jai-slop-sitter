@@ -2,10 +2,11 @@
 /**
  * Jai grammar for tree-sitter.
  *
- * Written from scratch against the Jai sources that ship in this repo:
- * `how_to/`, `examples/`, `modules/` (in particular the compiler's own
- * pretty-printer, `modules/Program_Print/module.jai`), plus the Jai
- * Community Library wiki. No pre-existing Jai grammar was consulted.
+ * Written from scratch against the Jai sources that ship with the Jai
+ * distribution: `how_to/`, `examples/`, `modules/` (in particular the
+ * compiler's own pretty-printer, `modules/Program_Print/module.jai`),
+ * plus the Jai Community Library wiki. No pre-existing Jai grammar was
+ * consulted.
  *
  * Two design points worth knowing before reading on:
  *

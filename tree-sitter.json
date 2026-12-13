@@ -24,12 +24,12 @@
       }
     ],
     "links": {
-      "repository": "https://example.invalid/tree-sitter-jai"
+      "repository": "https://github.com/NickTsaizer/jai-slop-sitter"
     }
   },
   "bindings": {
     "c": true,
-    "node": true,
+    "node": false,
     "rust": false,
     "python": false,
     "swift": false,
