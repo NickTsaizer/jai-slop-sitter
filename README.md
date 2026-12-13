@@ -52,22 +52,74 @@ Measured on 2026-12-13 with tree-sitter CLI 0.25.10:
 
 ## Example
 
-```jai
-#import "Basic";
-
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Parse</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<pre><code class="language-jai">#import "Basic";
+<!--
+-->
 main :: () {
     message: #string END
     hello
     END;
     print(message);
-
+<!--
+-->
     total := 0;
     for value: 0..5 {
         total += value;
     }
     print("%\n", total);
 }
-```
+</code></pre>
+</td>
+<td>
+<pre><code>(source_file [0, 0] - [14, 0]
+  (import_statement [0, 0] - [0, 15]
+    module: (string [0, 8] - [0, 15]))
+  (block_declaration [2, 0] - [13, 1]
+    name: (identifier [2, 0] - [2, 4])
+    value: (procedure_literal [2, 8] - [13, 1]
+      parameters: (parenthesized_list [2, 8] - [2, 10])
+      body: (block [2, 11] - [13, 1]
+        (declaration [3, 4] - [5, 7]
+          name: (identifier [3, 4] - [3, 11])
+          type: (heredoc [3, 13] - [5, 7]))
+        (expression_statement [6, 4] - [6, 18]
+          (postfix_expression [6, 4] - [6, 18]
+            function: (identifier [6, 4] - [6, 9])
+            arguments: (parenthesized_list [6, 9] - [6, 18]
+              value: (identifier [6, 10] - [6, 17]))))
+        (declaration [8, 4] - [8, 14]
+          name: (identifier [8, 4] - [8, 9])
+          value: (number [8, 13] - [8, 14]))
+        (for_statement [9, 4] - [11, 5]
+          iterator: (identifier [9, 8] - [9, 13])
+          iterable: (range_expression [9, 15] - [9, 19]
+            start: (number [9, 15] - [9, 16])
+            end: (number [9, 18] - [9, 19]))
+          body: (block [9, 20] - [11, 5]
+            (assignment [10, 8] - [10, 22]
+              left: (identifier [10, 8] - [10, 13])
+              right: (identifier [10, 17] - [10, 22]))))
+        (expression_statement [12, 4] - [12, 23]
+          (postfix_expression [12, 4] - [12, 23]
+            function: (identifier [12, 4] - [12, 9])
+            arguments: (parenthesized_list [12, 9] - [12, 23]
+              value: (string [12, 10] - [12, 15])
+              value: (identifier [12, 17] - [12, 22]))))))))
+</code></pre>
+</td>
+</tr>
+</tbody>
+</table>
 
 ## Installation
 
