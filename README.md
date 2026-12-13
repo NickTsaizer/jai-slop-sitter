@@ -61,19 +61,19 @@ Measured on 2026-12-13 with tree-sitter CLI 0.25.10:
 </thead>
 <tbody>
 <tr>
-<td valign="top"><samp><strong>#import</strong> <mark>"Basic"</mark>;<br>
+<td valign="top"><samp><strong>#import</strong> "Basic";<br>
 <br>
 <strong><em>main</em></strong> :: () {<br>
-&nbsp;&nbsp;&nbsp;&nbsp;message: <mark>#string END</mark><br>
-&nbsp;&nbsp;&nbsp;&nbsp;<mark>hello</mark><br>
-&nbsp;&nbsp;&nbsp;&nbsp;<mark>END</mark>;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;message: #string END<br>
+&nbsp;&nbsp;&nbsp;&nbsp;hello<br>
+&nbsp;&nbsp;&nbsp;&nbsp;END;<br>
 &nbsp;&nbsp;&nbsp;&nbsp;<strong><em>print</em></strong>(message);<br>
 <br>
 &nbsp;&nbsp;&nbsp;&nbsp;total := <em>0</em>;<br>
 &nbsp;&nbsp;&nbsp;&nbsp;<strong>for</strong> value: <em>0</em>..<em>5</em> {<br>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;total += value;<br>
 &nbsp;&nbsp;&nbsp;&nbsp;}<br>
-&nbsp;&nbsp;&nbsp;&nbsp;<strong><em>print</em></strong>(<mark>"%\n"</mark>, total);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<strong><em>print</em></strong>("%\n", total);<br>
 }</samp></td>
 <td valign="top"><samp>(source_file [0, 0] - [14, 0]<br>
 &nbsp;&nbsp;(import_statement [0, 0] - [0, 15]<br>
