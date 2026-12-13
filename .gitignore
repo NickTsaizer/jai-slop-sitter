@@ -5,6 +5,7 @@ NEXT_BLOCKERS_PLAN.md
 
 # Build artifacts
 build/
+.build/
 *.so
 *.dll
 *.dylib

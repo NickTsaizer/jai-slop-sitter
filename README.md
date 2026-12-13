@@ -69,6 +69,20 @@ main :: () {
 }
 ```
 
+What the parser produces for this example (`tree-sitter parse`, no
+`ERROR`/`MISSING` nodes):
+
+| Code | Parse tree |
+| --- | --- |
+| `#import "Basic";` | `import_statement` with `module: (string)` |
+| `main :: () { ... }` | `block_declaration` with `name: (identifier)` and `value: (procedure_literal)` whose `parameters` are an empty `parenthesized_list` |
+| `message: #string END` … `END;` | `declaration` with `name: (identifier)` and `type: (heredoc)` — the heredoc is the type expression |
+| `print(message);` | `expression_statement` containing a `postfix_expression` call: `function: (identifier)`, `arguments: (parenthesized_list)` with one `value: (identifier)` |
+| `total := 0;` | `declaration` with `name: (identifier)` and `value: (number)` — introducing a name, not an assignment |
+| `for value: 0..5 { ... }` | `for_statement` with `iterator: (identifier)` and `iterable: (range_expression)` with `start:`/`end:` numbers |
+| `total += value;` | `assignment` with `left:`/`right:` identifiers — a different node type from `declaration` |
+| `print("%\n", total);` | `expression_statement` → `postfix_expression` call with two argument values: `(string)` and `(identifier)` |
+
 ## Installation
 
 The parser is distributed as C source (`src/parser.c` plus `src/scanner.c`),
