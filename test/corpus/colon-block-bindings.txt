@@ -12,18 +12,19 @@ SOME_COUNT :: 999;
 ---
 
 (source_file
-  (block_declaration
-    name: (identifier)
-    value: (enum_definition
-      base_type: (identifier)
-      (field_block
-        (bare_declaration
-          name: (identifier))
-        (bare_declaration
-          name: (identifier)))))
   (declaration
     name: (identifier)
-    value: (number)))
+    type: (enum_type
+      backing_type: (identifier)
+      body: (enum_body
+        (expression_statement
+          (identifier))
+        (expression_statement
+          (identifier)))))
+  (declaration
+    name: (identifier)
+    value: (value_list
+      (number))))
 
 ==================
 a colon binding may define a struct
@@ -38,15 +39,16 @@ f :: () { }
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     name: (identifier)
-    value: (struct_definition
-      (field_block
+    type: (struct_type
+      body: (struct_body
         (declaration
           name: (identifier)
           type: (identifier)))))
-  (block_declaration
+  (declaration
     name: (identifier)
-    value: (procedure_literal
-      parameters: (parenthesized_list)
-      body: (block))))
+    value: (value_list
+      (procedure
+        parameters: (parameter_list)
+        body: (block)))))

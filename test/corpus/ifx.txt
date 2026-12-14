@@ -6,12 +6,13 @@ x := ifx condition then true_value else false_value;
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     (identifier)
-    (ifx_expression
-      (identifier)
-      (identifier)
-      (identifier))))
+    (value_list
+      (ifx_expression
+        (identifier)
+        (identifier)
+        (identifier)))))
 
 ==================
 ifx without else
@@ -21,11 +22,12 @@ x := ifx condition then value;
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     (identifier)
-    (ifx_expression
-      (identifier)
-      (identifier))))
+    (value_list
+      (ifx_expression
+        (identifier)
+        (identifier)))))
 
 ==================
 ifx else without then
@@ -35,11 +37,12 @@ x := ifx condition else fallback;
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     (identifier)
-    (ifx_expression
-      (identifier)
-      (identifier))))
+    (value_list
+      (ifx_expression
+        (identifier)
+        (identifier)))))
 
 ==================
 ifx block branches
@@ -55,26 +58,27 @@ x := ifx condition {
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     (identifier)
-    (ifx_expression
-      (identifier)
-      (block
-        (expression_statement
-          (postfix_expression
-            (identifier)
-            (parenthesized_list
-              (string))))
-        (expression_statement
-          (identifier)))
-      (block
-        (expression_statement
-          (postfix_expression
-            (identifier)
-            (parenthesized_list
-              (string))))
-        (expression_statement
-          (identifier))))))
+    (value_list
+      (ifx_expression
+        (identifier)
+        (block
+          (expression_statement
+            (call_expression
+              (identifier)
+              (argument_list
+                (string_literal))))
+          (expression_statement
+            (identifier)))
+        (block
+          (expression_statement
+            (call_expression
+              (identifier)
+              (argument_list
+                (string_literal))))
+          (expression_statement
+            (identifier)))))))
 
 ==================
 ifx omitted then
@@ -84,11 +88,12 @@ x := ifx condition value;
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     (identifier)
-    (ifx_expression
-      (identifier)
-      (identifier))))
+    (value_list
+      (ifx_expression
+        (identifier)
+        (identifier)))))
 
 ==================
 ifx implicit branch
@@ -98,10 +103,11 @@ x := ifx condition;
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     (identifier)
-    (ifx_expression
-      (identifier))))
+    (value_list
+      (ifx_expression
+        (identifier)))))
 
 ==================
 static ifx expression
@@ -111,12 +117,13 @@ x := #ifx OS == .WINDOWS then "Windows" else "Linux";
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     (identifier)
-    (ifx_expression
-      (binary_expression
-        (identifier)
-        (enum_shorthand
-          (identifier)))
-      (string)
-      (string))))
+    (value_list
+      (ifx_expression
+        (binary_expression
+          (identifier)
+          (unary_dot
+            (identifier)))
+        (string_literal)
+        (string_literal)))))

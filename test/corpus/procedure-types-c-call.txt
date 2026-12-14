@@ -9,24 +9,31 @@ metal_fn :: () {
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     name: (identifier)
-    value: (procedure_literal
-      parameters: (parenthesized_list)
-      body: (block
-        (declaration
-          name: (identifier)
-          type: (zero_return_c_call_type
-            parameters: (parenthesized_list
-              name: (identifier)
-              type: (pointer_expression
-                type: (identifier))
-              name: (identifier)
-              type: (pointer_expression
-                type: (identifier))
-              name: (identifier)
-              type: (pointer_expression
-                type: (identifier)))))))))
+    value: (value_list
+      (procedure
+        parameters: (parameter_list)
+        body: (block
+          (declaration
+            name: (identifier)
+            type: (procedure
+              parameters: (parameter_list
+                (parameter
+                  name: (identifier)
+                  type: (pointer_type
+                    (identifier)))
+                (parameter
+                  name: (identifier)
+                  type: (pointer_type
+                    (identifier)))
+                (parameter
+                  name: (identifier)
+                  type: (pointer_type
+                    (identifier))))
+              result: (return_list
+                type: (procedure
+                  parameters: (parameter_list))))))))))
 
 ==================
 procedure type as a procedure return type
@@ -39,25 +46,32 @@ signal :: (sig: s32, handler: #type (arg: s32) -> void #c_call) -> ((arg: s32) -
 (source_file
   (declaration
     name: (identifier)
-    value: (procedure_prototype
-      parameters: (parenthesized_list
-        name: (identifier)
-        type: (identifier)
-        name: (identifier)
-        type: (type_directive
-          parameters: (parenthesized_list
+    value: (value_list
+      (procedure
+        parameters: (parameter_list
+          (parameter
             name: (identifier)
             type: (identifier))
-          returns: (procedure_return_type
-            (procedure_return_item
-              value: (identifier)))
-          (procedure_modifier)))
-      returns: (procedure_prototype_return_type
-        target: (c_call_procedure_type
-          parameters: (parenthesized_list
+          (parameter
             name: (identifier)
-            type: (identifier))
-          returns: (return_type
-            value: (identifier))))
-      modifier: (foreign_modifier
-        library: (identifier)))))
+            type: (type_directive
+              (procedure
+                parameters: (parameter_list
+                  (parameter
+                    name: (identifier)
+                    type: (identifier)))
+                result: (return_list
+                  type: (identifier))))))
+        result: (return_list
+          type: (procedure
+            parameters: (parameter_list
+              (parameter
+                type: (procedure
+                  parameters: (parameter_list
+                    (parameter
+                      name: (identifier)
+                      type: (identifier)))
+                  result: (return_list
+                    type: (identifier)))))
+            (foreign_directive
+              library: (identifier))))))))

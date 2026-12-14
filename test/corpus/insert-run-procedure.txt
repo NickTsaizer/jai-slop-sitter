@@ -11,23 +11,25 @@ foo :: () {
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     (identifier)
-    (procedure_literal
-      (parenthesized_list)
-      (block
-        (insert_statement
-          (postfix_expression
-            (run_statement
-              (procedure_literal
-                (parenthesized_list)
-                (procedure_return_type
-                  (procedure_return_item
-                    (identifier)))
-                (block
-                  (return_statement
-                    (string)))))
-            (parenthesized_list)))))))
+    (value_list
+      (procedure
+        (parameter_list)
+        (block
+          (expression_statement
+            (insert_expression
+              (run_expression
+                (call_expression
+                  (procedure
+                    (parameter_list)
+                    (return_list
+                      (identifier))
+                    (block
+                      (return_statement
+                        (return_value_list
+                          (string_literal)))))
+                  (argument_list))))))))))
 
 ==================
 Insert shorthand returns Code with assignment
@@ -42,23 +44,23 @@ foo :: () {
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     (identifier)
-    (procedure_literal
-      (parenthesized_list)
-      (block
-        (insert_block_statement
-          (procedure_return_type
-            (procedure_return_item
-              (identifier)))
-          (block
-            (return_statement
-              (code_directive
-                (code_assignment
-                  (identifier)
-                  (binary_expression
-                    (parenthesized_list
+    (value_list
+      (procedure
+        (parameter_list)
+        (block
+          (expression_statement
+            (insert_expression
+              (identifier)
+              (block
+                (return_statement
+                  (return_value_list
+                    (code_expression
+                      (identifier)
                       (binary_expression
-                        (identifier)
-                        (number)))
-                    (number)))))))))))
+                        (parenthesized_expression
+                          (binary_expression
+                            (identifier)
+                            (number)))
+                        (number)))))))))))))

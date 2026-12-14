@@ -2,14 +2,15 @@
 
 [
   (block)
-  (field_block)
+  (struct_body)
+  (enum_body)
   (asm_statement)
-  (parenthesized_list)
+  (argument_list)
+  (parameter_list)
+  (parenthesized_expression)
   (array_literal)
-  (array_literal_members)
   (struct_literal)
-  (struct_literal_members)
-  (module_parameters_statement)
+  (brace_literal)
 ] @fold
 
 (comment) @fold

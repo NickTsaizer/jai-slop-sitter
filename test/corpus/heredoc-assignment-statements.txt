@@ -17,19 +17,27 @@ f :: () {
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     (identifier)
-    (procedure_literal
-      (parenthesized_list)
-      (block
-        (assignment
-          (identifier))
-        (assignment)
-        (assignment)
-        (assignment
-          (identifier))
-        (assignment)
-        (assignment)
-        (declaration
-          (identifier)
-          (boolean))))))
+    (value_list
+      (procedure
+        (parameter_list)
+        (block
+          (assignment_statement
+            (identifier)
+            (value_list
+              (here_string
+                (here_string_delimiter)
+                (here_string_body)
+                (here_string_delimiter))))
+          (assignment_statement
+            (identifier)
+            (value_list
+              (here_string
+                (here_string_delimiter)
+                (here_string_body)
+                (here_string_delimiter))))
+          (declaration
+            (identifier)
+            (value_list
+              (boolean))))))))

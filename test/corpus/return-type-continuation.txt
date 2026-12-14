@@ -9,32 +9,39 @@ add_type :: (type: Type, load: (slot: *Asset_Slot) -> bool, unload: (slot: *Asse
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     name: (identifier)
-    value: (procedure_literal
-      parameters: (parenthesized_list
-        name: (identifier)
-        type: (identifier)
-        name: (identifier)
-        type: (procedure_type
-          parameters: (parenthesized_list
+    value: (value_list
+      (procedure
+        parameters: (parameter_list
+          (parameter
             name: (identifier)
-            type: (pointer_expression
-              type: (identifier)))
-          returns: (return_type
-            name: (identifier)))
-        name: (identifier)
-        type: (parenthesized_list
-          name: (identifier)
-          type: (pointer_expression
-            type: (identifier))))
-      body: (block
-        (expression_statement
-          (postfix_expression
-            function: (identifier)
-            arguments: (parenthesized_list
-              value: (identifier)
-              value: (identifier))))))))
+            type: (identifier))
+          (parameter
+            name: (identifier)
+            type: (procedure
+              parameters: (parameter_list
+                (parameter
+                  name: (identifier)
+                  type: (pointer_type
+                    (identifier))))
+              result: (return_list
+                type: (identifier))))
+          (parameter
+            name: (identifier)
+            type: (procedure
+              parameters: (parameter_list
+                (parameter
+                  name: (identifier)
+                  type: (pointer_type
+                    (identifier)))))))
+        body: (block
+          (expression_statement
+            (call_expression
+              function: (identifier)
+              arguments: (argument_list
+                (identifier)
+                (identifier)))))))))
 
 ==================
 a field type may list several unnamed returns
@@ -47,17 +54,19 @@ T :: struct {
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     name: (identifier)
-    value: (struct_definition
-      (field_block
-        (declaration
-          name: (identifier)
-          type: (procedure_type
-            parameters: (parenthesized_list
-              name: (identifier)
-              type: (pointer_expression
-                type: (identifier)))
-            returns: (return_type
-              value: (identifier)
-              (identifier))))))))
+    value: (value_list
+      (struct_type
+        body: (struct_body
+          (declaration
+            name: (identifier)
+            type: (procedure
+              parameters: (parameter_list
+                (parameter
+                  name: (identifier)
+                  type: (pointer_type
+                    (identifier))))
+              result: (return_list
+                type: (identifier)
+                type: (identifier)))))))))

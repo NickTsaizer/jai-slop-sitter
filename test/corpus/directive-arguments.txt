@@ -12,8 +12,12 @@ DONE
 ---
 
 (source_file
-  (import_statement
-    (heredoc)))
+  (expression_statement
+    (import_expression
+      (here_string
+        (here_string_delimiter)
+        (here_string_body)
+        (here_string_delimiter)))))
 
 ==================
 discard parameter modifier
@@ -25,17 +29,21 @@ assert :: (#discard arg: bool, #discard message := "", #discard loc := #caller_l
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     (identifier)
-    (procedure_literal
-      (parenthesized_list
-        (identifier)
-        (identifier)
-        (identifier)
-        (string)
-        (identifier)
-        (caller_location_directive))
-      (block))))
+    (value_list
+      (procedure
+        (parameter_list
+          (parameter
+            (identifier)
+            (identifier))
+          (parameter
+            (identifier)
+            (string_literal))
+          (parameter
+            (identifier)
+            (directive_expression)))
+        (block)))))
 
 ==================
 cast with force modifier
@@ -49,28 +57,30 @@ f :: () -> S128 {
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     (identifier)
-    (procedure_literal
-      (parenthesized_list)
-      (procedure_return_type
-        (procedure_return_item
-          (identifier)))
-      (block
-        (declaration
-          (identifier)
-          (cast_expression
-            (force_modifier)
+    (value_list
+      (procedure
+        (parameter_list)
+        (return_list
+          (identifier))
+        (block
+          (declaration
             (identifier)
-            (parenthesized_list
-              (binary_expression
-                (cast_expression
-                  (force_modifier)
-                  (identifier)
-                  (identifier))
-                (cast_expression
-                  (force_modifier)
-                  (identifier)
-                  (identifier))))))
-        (return_statement
-          (identifier))))))
+            (value_list
+              (cast_expression
+                (identifier)
+                (identifier)
+                (parenthesized_expression
+                  (binary_expression
+                    (cast_expression
+                      (identifier)
+                      (identifier)
+                      (identifier))
+                    (cast_expression
+                      (identifier)
+                      (identifier)
+                      (identifier)))))))
+          (return_statement
+            (return_value_list
+              (identifier))))))))

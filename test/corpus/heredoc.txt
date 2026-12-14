@@ -9,7 +9,10 @@ END;
 
 (source_file
   (expression_statement
-    (heredoc)))
+    (here_string
+      (here_string_delimiter)
+      (here_string_body)
+      (here_string_delimiter))))
 
 ==================
 heredoc with cr option
@@ -23,7 +26,10 @@ END;
 
 (source_file
   (expression_statement
-    (heredoc)))
+    (here_string
+      (here_string_delimiter)
+      (here_string_body)
+      (here_string_delimiter))))
 
 ==================
 heredoc with percent option
@@ -36,7 +42,10 @@ END;
 
 (source_file
   (expression_statement
-    (heredoc)))
+    (here_string
+      (here_string_delimiter)
+      (here_string_body)
+      (here_string_delimiter))))
 
 ==================
 heredoc with multiple options
@@ -50,4 +59,7 @@ END;
 
 (source_file
   (expression_statement
-    (heredoc)))
+    (here_string
+      (here_string_delimiter)
+      (here_string_body)
+      (here_string_delimiter))))

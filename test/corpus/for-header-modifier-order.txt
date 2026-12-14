@@ -11,23 +11,28 @@ f :: (value: string, items: [] int) {
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     (identifier)
-    (procedure_literal
-      (parenthesized_list
-        (identifier)
-        (identifier)
-        (identifier)
-        (type_array_expression
-          (identifier)))
-      (block
-        (for_statement
-          (identifier)
-          (identifier)
-          (block
-            (declaration
-              (identifier)
-              (identifier))))))))
+    (value_list
+      (procedure
+        (parameter_list
+          (parameter
+            (identifier)
+            (identifier))
+          (parameter
+            (identifier)
+            (array_type
+              (identifier))))
+        (block
+          (for_statement
+            (for_modifier)
+            (identifier)
+            (identifier)
+            (block
+              (declaration
+                (identifier)
+                (value_list
+                  (identifier))))))))))
 
 ==================
 For expansion label before iterable
@@ -42,18 +47,21 @@ f :: (items: [] int) {
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     (identifier)
-    (procedure_literal
-      (parenthesized_list
-        (identifier)
-        (type_array_expression
-          (identifier)))
-      (block
-        (for_statement
-          (identifier)
-          (identifier)
-          (block
-            (declaration
-              (identifier)
-              (identifier))))))))
+    (value_list
+      (procedure
+        (parameter_list
+          (parameter
+            (identifier)
+            (array_type
+              (identifier))))
+        (block
+          (for_statement
+            (identifier)
+            (identifier)
+            (block
+              (declaration
+                (identifier)
+                (value_list
+                  (identifier))))))))))

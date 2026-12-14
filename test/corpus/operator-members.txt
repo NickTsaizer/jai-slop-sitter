@@ -11,18 +11,21 @@ f :: () {
 ---
 
 (source_file
-  (operator_declaration
-    operator: (operator_symbol)
-    value: (postfix_expression
-      object: (identifier)
-      operator: (operator_symbol)))
-  (block_declaration
+  (declaration
+    name: (operator_name)
+    value: (value_list
+      (member_expression
+        object: (identifier)
+        member: (operator_name))))
+  (declaration
     name: (identifier)
-    value: (procedure_literal
-      parameters: (parenthesized_list)
-      body: (block
-        (declaration
-          name: (identifier)
-          value: (postfix_expression
-            object: (identifier)
-            operator: (operator_symbol)))))))
+    value: (value_list
+      (procedure
+        parameters: (parameter_list)
+        body: (block
+          (declaration
+            name: (identifier)
+            value: (value_list
+              (member_expression
+                object: (identifier)
+                member: (operator_name)))))))))

@@ -4,11 +4,15 @@
 
 [
   (block)
-  (field_block)
+  (struct_body)
+  (enum_body)
   (asm_statement)
-  (parenthesized_list)
+  (argument_list)
+  (parameter_list)
+  (parenthesized_expression)
   (array_literal)
   (struct_literal)
+  (brace_literal)
 ] @indent.begin
 
 [
@@ -25,7 +29,7 @@
 
 [
   (comment)
-  (string)
-  (heredoc)
+  (string_literal)
+  (here_string)
   (ERROR)
 ] @indent.auto

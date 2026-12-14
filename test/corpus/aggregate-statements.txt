@@ -15,34 +15,41 @@ frexp :: (x: float64) -> (result: float64, pow2: s32) {
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     (identifier)
-    (procedure_literal
-      (parenthesized_list
-        (identifier)
-        (identifier))
-      (procedure_return_type
-        (procedure_return_item
-          (parenthesized_list
+    (value_list
+      (procedure
+        (parameter_list
+          (parameter
             (identifier)
-            (identifier)
-            (identifier)
-            (identifier))))
-      (block
-        (struct_definition
-          (field_block
-            (declaration
-              (identifier)
-              (identifier))
-            (declaration
-              (identifier)
-              (identifier))))
-        (assignment
-          (identifier)
-          (identifier))
-        (return_statement
-          (struct_literal)
-          (number))))))
+            (identifier)))
+        (return_list
+          (procedure
+            (parameter_list
+              (parameter
+                (identifier)
+                (identifier))
+              (parameter
+                (identifier)
+                (identifier)))
+            (block
+              (expression_statement
+                (struct_type
+                  (struct_body
+                    (declaration
+                      (identifier)
+                      (identifier))
+                    (declaration
+                      (identifier)
+                      (identifier)))))
+              (assignment_statement
+                (identifier)
+                (value_list
+                  (identifier)))
+              (return_statement
+                (return_value_list
+                  (struct_literal)
+                  (number))))))))))
 
 ==================
 nested aggregate definition
@@ -58,17 +65,19 @@ Outer :: struct {
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     (identifier)
-    (struct_definition
-      (field_block
-        (declaration
-          (identifier)
-          (struct_definition
-            (field_block
-              (declaration
-                (identifier)
-                (identifier)))))
-        (declaration
-          (identifier)
-          (identifier))))))
+    (value_list
+      (struct_type
+        (struct_body
+          (declaration
+            (identifier)
+            (value_list
+              (struct_type
+                (struct_body
+                  (declaration
+                    (identifier)
+                    (identifier))))))
+          (declaration
+            (identifier)
+            (identifier)))))))

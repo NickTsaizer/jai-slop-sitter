@@ -9,17 +9,15 @@ value :: #code a := Vector3.{1, 1, 1};
 (source_file
   (declaration
     (identifier)
-    (code_directive
-      (code_declaration
-        (identifier)
-        (struct_literal
+    (value_list
+      (code_expression
+        (declaration
           (identifier)
-          (struct_literal_members
-            (struct_literal_member
-              (number))
-            (struct_literal_member
-              (number))
-            (struct_literal_member
+          (value_list
+            (struct_literal
+              (identifier)
+              (number)
+              (number)
               (number))))))))
 
 ==================
@@ -33,16 +31,18 @@ make_code :: () -> Code {
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     (identifier)
-    (procedure_literal
-      (parenthesized_list)
-      (procedure_return_type
-        (procedure_return_item
-          (identifier)))
-      (block
-        (return_statement
-          (code_directive
-            (code_declaration
-              (identifier)
-              (number))))))))
+    (value_list
+      (procedure
+        (parameter_list)
+        (return_list
+          (identifier))
+        (block
+          (return_statement
+            (return_value_list
+              (code_expression
+                (declaration
+                  (identifier)
+                  (value_list
+                    (number)))))))))))

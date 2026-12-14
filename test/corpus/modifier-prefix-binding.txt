@@ -10,13 +10,13 @@ thing: int #foreign;
 (source_file
   (declaration
     (identifier)
-    (pointer_expression
+    (pointer_type
       (identifier))
-    (elsewhere_modifier))
+    (elsewhere_directive))
   (declaration
     (identifier)
     (identifier)
-    (foreign_modifier)))
+    (foreign_directive)))
 
 ================================================================================
 Field suffix modifiers stay with their field
@@ -31,28 +31,29 @@ Thing :: struct {
 --------------------------------------------------------------------------------
 
 (source_file
-  (block_declaration
+  (declaration
     (identifier)
-    (struct_definition
-      (field_block
-        (declaration
-          (identifier)
-          (identifier)
-          (number))
-        (declaration
-          (identifier)
-          (procedure_type
-            (parenthesized_list)
-            (return_type
-              (identifier))))
-        (declaration
-          (identifier)
-          (type_directive
-            (parenthesized_list)
-            (procedure_return_type
-              (procedure_return_item
-                (identifier)))
-            (procedure_modifier)))))))
+    (value_list
+      (struct_type
+        (struct_body
+          (declaration
+            (identifier)
+            (identifier)
+            (align_directive
+              (number)))
+          (declaration
+            (identifier)
+            (procedure
+              (parameter_list)
+              (return_list
+                (identifier))))
+          (declaration
+            (identifier)
+            (type_directive
+              (procedure
+                (parameter_list)
+                (return_list
+                  (identifier))))))))))
 
 ================================================================================
 Elsewhere and foreign suffixes on declarations
@@ -66,10 +67,10 @@ thing: int #foreign;
 (source_file
   (declaration
     (identifier)
-    (pointer_expression
+    (pointer_type
       (identifier))
-    (elsewhere_modifier))
+    (elsewhere_directive))
   (declaration
     (identifier)
     (identifier)
-    (foreign_modifier)))
+    (foreign_directive)))

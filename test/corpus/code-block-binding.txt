@@ -15,25 +15,30 @@ f :: () {
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     (identifier)
-    (procedure_literal
-      (parenthesized_list)
-      (block
-        (block_declaration
-          (identifier)
-          (code_directive
-            (block)))
-        (declaration
-          (identifier)
-          (binary_expression
+    (value_list
+      (procedure
+        (parameter_list)
+        (block
+          (declaration
             (identifier)
-            (identifier)))
-        (block_declaration
-          (identifier)
-          (code_directive
-            (block
-              (return_statement))))
-        (declaration
-          (identifier)
-          (boolean))))))
+            (value_list
+              (code_expression
+                (brace_literal))))
+          (declaration
+            (identifier)
+            (value_list
+              (binary_expression
+                (identifier)
+                (identifier))))
+          (declaration
+            (identifier)
+            (value_list
+              (code_expression
+                (block
+                  (return_statement)))))
+          (declaration
+            (identifier)
+            (value_list
+              (boolean))))))))

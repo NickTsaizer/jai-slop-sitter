@@ -9,26 +9,31 @@ f :: (using v: Vector3_With_Length, using,except(x,y,z) q: Quaternion, #discard 
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     (identifier)
-    (procedure_literal
-      (parenthesized_list
-        (identifier)
-        (identifier)
-        (using_modifier
-          (parenthesized_list
+    (value_list
+      (procedure
+        (parameter_list
+          (parameter
+            (using_clause)
             (identifier)
+            (identifier))
+          (parameter
+            (using_clause
+              (using_modifier
+                (identifier)
+                (identifier)
+                (identifier)))
+            (identifier)
+            (identifier))
+          (parameter
             (identifier)
             (identifier)))
-        (identifier)
-        (identifier)
-        (identifier)
-        (identifier))
-      (block
-        (expression_statement
-          (postfix_expression
-            (identifier)
-            (parenthesized_list
-              (string)
+        (block
+          (expression_statement
+            (call_expression
               (identifier)
-              (identifier))))))))
+              (argument_list
+                (string_literal)
+                (identifier)
+                (identifier)))))))))

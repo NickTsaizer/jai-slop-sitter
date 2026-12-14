@@ -7,14 +7,14 @@ for 1..5 print("number");
 
 (source_file
   (for_statement
-    (range_expression
+    (binary_expression
       (number)
       (number))
     (expression_statement
-      (postfix_expression
+      (call_expression
         (identifier)
-        (parenthesized_list
-          (string))))))
+        (argument_list
+          (string_literal))))))
 
 ==================
 for expansion loop
@@ -28,10 +28,10 @@ for :utf8_iter LYRICS print("%c", it);
     (identifier)
     (identifier)
     (expression_statement
-      (postfix_expression
+      (call_expression
         (identifier)
-        (parenthesized_list
-          (string)
+        (argument_list
+          (string_literal)
           (identifier))))))
 
 ==================
@@ -42,14 +42,14 @@ order2 = {flavor="strawberry", num_scoops=1};
 ---
 
 (source_file
-  (assignment
+  (assignment_statement
     (identifier)
-    (struct_literal
-      (struct_literal_members
-        (struct_literal_member
+    (value_list
+      (brace_literal
+        (named_literal_field
           (identifier)
-          (string))
-        (struct_literal_member
+          (string_literal))
+        (named_literal_field
           (identifier)
           (number))))))
 
@@ -61,18 +61,15 @@ result = {3, 2, 1} + w;
 ---
 
 (source_file
-  (assignment
+  (assignment_statement
     (identifier)
-    (binary_expression
-      (struct_literal
-        (struct_literal_members
-          (struct_literal_member
-            (number))
-          (struct_literal_member
-            (number))
-          (struct_literal_member
-            (number))))
-      (identifier))))
+    (value_list
+      (binary_expression
+        (brace_literal
+          (number)
+          (number)
+          (number))
+        (identifier)))))
 
 ==================
 if block assignments
@@ -89,17 +86,19 @@ if thing {
   (if_statement
     (identifier)
     (block
-      (assignment
+      (assignment_statement
         (identifier)
-        (postfix_expression
-          (identifier)
-          (identifier))))
+        (value_list
+          (member_expression
+            (identifier)
+            (identifier)))))
     (block
-      (assignment
+      (assignment_statement
         (identifier)
-        (postfix_expression
-          (identifier)
-          (parenthesized_list))))))
+        (value_list
+          (call_expression
+            (identifier)
+            (argument_list)))))))
 
 ==================
 compile time if block
@@ -114,9 +113,10 @@ compile time if block
   (if_statement
     (boolean)
     (block
-      (assignment
+      (assignment_statement
         (identifier)
-        (number)))))
+        (value_list
+          (number))))))
 
 ==================
 library directive as declaration value
@@ -128,8 +128,9 @@ kernel32 :: #library,system "kernel32";
 (source_file
   (declaration
     (identifier)
-    (library_statement
-      (string))))
+    (value_list
+      (library_expression
+        (string_literal)))))
 
 ==================
 if relational expression with block comment
@@ -144,12 +145,13 @@ if state.memsize + len < 16 { /* inline block comment */
   (if_statement
     (binary_expression
       (binary_expression
-        (postfix_expression
+        (member_expression
           (identifier)
           (identifier))
         (identifier))
       (number))
     (block
+      (block_comment)
       (return_statement))))
 
 ==================
@@ -165,27 +167,31 @@ d := xx,trunc source;
 (source_file
   (declaration
     (identifier)
-    (xx_expression
-      (identifier)
-      (identifier)))
+    (value_list
+      (autocast_expression
+        (identifier)
+        (identifier))))
   (declaration
     (identifier)
-    (xx_expression
-      (identifier)
-      (identifier)
-      (identifier)))
+    (value_list
+      (autocast_expression
+        (identifier)
+        (identifier)
+        (identifier))))
   (declaration
     (identifier)
-    (xx_expression
-      (identifier)
-      (identifier)
-      (identifier)
-      (identifier)))
+    (value_list
+      (autocast_expression
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier))))
   (declaration
     (identifier)
-    (xx_expression
-      (identifier)
-      (identifier))))
+    (value_list
+      (autocast_expression
+        (identifier)
+        (identifier)))))
 
 ==================
 postfix type cast
@@ -198,18 +204,20 @@ b := address.(*u8 ).*.(u64);
 (source_file
   (declaration
     (identifier)
-    (postfix_expression
-      (identifier)
-      (identifier)))
+    (value_list
+      (postfix_cast
+        (identifier)
+        (identifier))))
   (declaration
     (identifier)
-    (postfix_expression
-      (postfix_expression
-        (postfix_expression
-          (identifier)
-          (pointer_expression
-            (identifier))))
-      (identifier))))
+    (value_list
+      (postfix_cast
+        (pointer_dereference
+          (postfix_cast
+            (identifier)
+            (pointer_type
+              (identifier))))
+        (identifier)))))
 
 ==================
 insert directive in expression position
@@ -221,9 +229,11 @@ value := #insert,scope() generated_value;
 (source_file
   (declaration
     (identifier)
-    (insert_statement
-      (parenthesized_list)
-      (identifier))))
+    (value_list
+      (insert_expression
+        (modifier
+          (identifier))
+        (identifier)))))
 
 ==================
 while comparison followed by block
@@ -241,18 +251,19 @@ while offset + count < data.count && data[index] != 0 {
         (binary_expression
           (identifier)
           (identifier))
-        (postfix_expression
+        (member_expression
           (identifier)
           (identifier)))
       (binary_expression
-        (postfix_expression
+        (index_expression
           (identifier)
           (identifier))
         (number)))
     (block
-      (assignment
+      (assignment_statement
         (identifier)
-        (number)))))
+        (value_list
+          (number))))))
 
 ==================
 procedure literal as assignment value
@@ -264,13 +275,15 @@ callback = () {
 ---
 
 (source_file
-  (assignment
+  (assignment_statement
     (identifier)
-    (procedure_literal
-      (parenthesized_list)
-      (block
-        (return_statement
-          (boolean))))))
+    (value_list
+      (procedure
+        (parameter_list)
+        (block
+          (return_statement
+            (return_value_list
+              (boolean))))))))
 
 ==================
 run directive as block declaration value
@@ -282,14 +295,15 @@ NINTENDO_SUPPORT :: #run -> bool {
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     (identifier)
-    (run_statement
-      (return_type
-        (identifier))
-      (block
-        (return_statement
-          (boolean))))))
+    (value_list
+      (run_expression
+        (identifier)
+        (block
+          (return_statement
+            (return_value_list
+              (boolean))))))))
 
 ==================
 elsewhere modifier with external symbol
@@ -302,15 +316,15 @@ NSDeviceRGBColorSpace: NSColorSpaceName #elsewhere AppKit "NSDeviceRGBColorSpace
 (source_file
   (declaration
     (identifier)
-    (pointer_expression
+    (pointer_type
       (identifier))
-    (elsewhere_modifier))
+    (elsewhere_directive))
   (declaration
     (identifier)
     (identifier)
-    (elsewhere_modifier
+    (elsewhere_directive
       (identifier)
-      (string))))
+      (string_literal))))
 
 ==================
 using declaration with anonymous enum body
@@ -322,14 +336,17 @@ using anon_enum_3 :: enum u32 {
 ---
 
 (source_file
-  (using_block_statement
-    (declaration_identifier)
-    (enum_definition
-      (identifier)
-      (field_block
-        (declaration
-          (identifier)
-          (number))))))
+  (declaration
+    (using_clause)
+    (identifier)
+    (value_list
+      (enum_type
+        (identifier)
+        (enum_body
+          (declaration
+            (identifier)
+            (value_list
+              (number))))))))
 
 ==================
 module parameters with two parenthesized groups
@@ -339,13 +356,15 @@ module parameters with two parenthesized groups
 ---
 
 (source_file
-  (module_parameters_statement
-    (parenthesized_list
-      (identifier)
-      (boolean))
-    (parenthesized_list
-      (identifier)
-      (boolean))))
+  (module_parameters_directive
+    (parameter_list
+      (parameter
+        (identifier)
+        (boolean)))
+    (parameter_list
+      (parameter
+        (identifier)
+        (boolean)))))
 
 ==================
 for loop with no_abc and no_aoc modifiers
@@ -358,15 +377,18 @@ for 0..size-1 #no_abc #no_aoc {
 
 (source_file
   (for_statement
-    (range_expression
+    (binary_expression
       (number)
       (binary_expression
         (identifier)
         (number)))
+    (for_directive)
+    (for_directive)
     (block
-      (assignment
+      (assignment_statement
         (identifier)
-        (number)))))
+        (value_list
+          (number))))))
 
 ==================
 prefix load operator
@@ -378,8 +400,9 @@ value := <<pointer;
 (source_file
   (declaration
     (identifier)
-    (unary_expression
-      (identifier))))
+    (value_list
+      (unary_expression
+        (identifier)))))
 
 ==================
 backticked assignments in expanded procedure
@@ -392,22 +415,24 @@ thread_exit :: (value: u64) #expand {
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     (identifier)
-    (procedure_literal
-      (parenthesized_list
-        (identifier)
-        (identifier))
-      (block
-        (assignment
-          (postfix_expression
-            (quoted_name
+    (value_list
+      (procedure
+        (parameter_list
+          (parameter
+            (identifier)
+            (identifier)))
+        (block
+          (assignment_statement
+            (member_expression
+              (backtick_identifier)
               (identifier))
-            (identifier))
-          (identifier))
-        (assignment
-          (postfix_expression
-            (quoted_name
+            (value_list
+              (identifier)))
+          (assignment_statement
+            (member_expression
+              (backtick_identifier)
               (identifier))
-            (identifier))
-          (boolean))))))
+            (value_list
+              (boolean))))))))

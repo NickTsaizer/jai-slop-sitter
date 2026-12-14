@@ -5,9 +5,9 @@
 
 [
   (block)
-  (field_block)
-  (procedure_literal)
-  (procedure_type)
+  (struct_body)
+  (enum_body)
+  (procedure)
   (for_statement)
   (while_statement)
 ] @local.scope
@@ -15,25 +15,19 @@
 (declaration
   name: (identifier) @local.definition.var)
 
-(multi_assignment
+(parameter
+  name: (identifier) @local.definition.parameter)
+
+(named_return
+  name: (identifier) @local.definition.parameter)
+
+(lambda_expression
+  parameters: (identifier) @local.definition.parameter)
+
+(for_statement
   name: (identifier) @local.definition.var)
 
-(for_statement
-  iterator: (identifier) @local.definition.var)
-
-(for_statement
-  index: (identifier) @local.definition.var)
-
-(for_statement
-  expansion: (identifier) @local.definition.var)
-
-(procedure_literal
-  parameters: (parenthesized_list name: (identifier) @local.definition.parameter))
-
-(procedure_type
-  parameters: (parenthesized_list name: (identifier) @local.definition.parameter))
-
-(procedure_return_item
+(while_statement
   name: (identifier) @local.definition.var)
 
 (identifier) @local.reference

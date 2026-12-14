@@ -1,40 +1,26 @@
-; Highlights for Jai.
+; Highlights for Jai (type-centric AST).
 ;
-; Directive words are anonymous tokens. A query cannot match the "#" prefix of
-; a token, so every directive is listed by its exact text.
+; Directive words are anonymous tokens. A query cannot match the "#" prefix
+; of a token, so every directive is listed by its exact text.
 ;
 ; Order matters: a later capture wins over an earlier one for the same node.
-; The generic ALL_CAPS constant rule is therefore placed before the type rules.
-
-; -------------------------------------------------------------------- comments
 
 (comment) @comment @spell
-
-; -------------------------------------------------------------------- literals
-
-(string) @string
-
-(heredoc) @string.special
-
-(char_literal) @character
+(block_comment) @comment
+(note) @attribute
 
 (number) @number
-
 (boolean) @boolean
+(null) @constant.builtin
+(uninitialized) @constant.builtin
 
-[
-  (null_literal)
-  (uninitialized_literal)
-] @constant.builtin
+(string_literal) @string
+(escape_sequence) @string.escape
+(here_string) @string
+(here_string_delimiter) @string.special
+(char_literal (string_literal) @string.special)
 
-(context_literal) @variable.builtin
-
-[
-  (this_directive)
-  (polymorph_variable)
-] @variable.builtin
-
-; -------------------------------------------------------------------- keywords
+(context_type) @type
 
 [
   "if"
@@ -51,8 +37,10 @@
 ] @keyword.repeat
 
 "return" @keyword.return
+"`return" @keyword.return
 
 "defer" @keyword
+"`defer" @keyword
 
 [
   "struct"
@@ -62,36 +50,16 @@
   "interface"
   "operator"
   "cast"
+  "xx"
   "using"
   "remove"
   "push_context"
+  "`push_context"
   "inline"
   "no_inline"
-  "no_check"
-  "xx"
-  "trunc"
-  (force_modifier) @keyword
+  "interface"
 ] @keyword
 
-; Words that select a directive variant: `#import,file`, `#library,system`.
-[
-  "dir"
-  "file"
-  "host"
-  "system"
-  "sandbox"
-  "link_always"
-  "no_dll"
-  "no_static_library"
-  "unshared"
-  "stallable"
-  "scope"
-  "only"
-  "except"
-  "map"
-] @keyword
-
-; Directives.
 [
   "#add_context"
   "#align"
@@ -102,29 +70,39 @@
   "#bake_constants"
   "#bytes"
   "#c_call"
+  "#caller_code"
+  "#caller_location"
   "#char"
   "#code"
+  "#command_line_arguments"
+  "#compile_time"
+  "#compiler"
   "#complete"
   "#cpp_method"
   "#cpp_return_type_is_non_pod"
   "#deprecated"
+  "#discard"
   "#dump"
-  "#dynamic_specialize"
   "#elsewhere"
   "#entry_point"
   "#exists"
   "#expand"
+  "#file"
+  "#filepath"
   "#foreign"
   "#if"
   "#ifx"
   "#import"
   "#insert"
+  "#insert_internal"
   "#intrinsic"
   "#library"
+  "#line"
   "#load"
   "#location"
   "#modify"
   "#module_parameters"
+  "#must"
   "#no_abc"
   "#no_alias"
   "#no_aoc"
@@ -135,213 +113,148 @@
   "#no_reset"
   "#overlay"
   "#placeholder"
+  "#poke_name"
   "#procedure_name"
   "#procedure_of_call"
   "#program_export"
   "#run"
+  "#scope_arguments"
+  "#scope_bind"
+  "#scope_body"
+  "#scope_caller"
+  "#scope_constants"
+  "#scope_current"
   "#scope_export"
   "#scope_file"
+  "#scope_ident"
+  "#scope_make"
   "#scope_module"
+  "#scope_parent"
+  "#scope_returns"
   "#specified"
+  "#string"
   "#symmetric"
   "#this"
+  "#through"
   "#type"
   "#type_info_no_size_complaint"
   "#type_info_none"
   "#type_info_procedures_are_void_pointers"
 ] @keyword.directive
 
-; These directives are the whole node, so they are matched as nodes.
+; Words that select a using variant: `using,except(...)`.
 [
-  (caller_code_directive)
-  (caller_location_directive)
-  (compile_time_directive)
-  (compiler_modifier)
-  (deprecated_foreign_modifier)
-  (file_directive)
-  (filepath_directive)
-  (line_directive)
-  (through_statement)
-] @keyword.directive
+  "only"
+  "except"
+  "map"
+] @keyword
 
-; Notes: `@NoProfile`, `@run_on:created(A)`, `@after:Group_Order.second`.
-(note
-  name: (identifier) @attribute)
+(declaration type: (identifier) @type)
+(parameter type: (identifier) @type)
+(named_return type: (identifier) @type)
+(pointer_type (identifier) @type)
+(array_type element: (identifier) @type)
+(member_type (identifier) @type)
+(parameterized_type (identifier) @type)
+(polymorphic_type name: (identifier) @type)
+(polymorphic_type constraint: (identifier) @type)
+(cast_expression type: (identifier) @type)
+(postfix_cast type: (identifier) @type)
+(struct_literal type: (identifier) @type)
+(array_literal type: (identifier) @type)
+(enum_type backing_type: (identifier) @type)
+(struct_type tag_type: (identifier) @type)
+(type_directive (identifier) @type)
 
-(note
-  value: (identifier) @attribute)
-
-(note
-  member: (identifier) @attribute)
-
-; --------------------------------------------------------------------- modules
-
-[
-  (import_statement)
-  (load_statement)
-  (library_statement)
-] @include
-
-(import_statement
-  module: (string) @module)
-
-; ----------------------------------------------------------------------- types
-
-; A definition names a type or a procedure, not a constant, even though it is
-; also bound with `::`. Those two rules sit after the constant rules at the
-; bottom of this file, because the later pattern wins.
-
-(declaration
-  type: (identifier) @type)
-
-(procedure_return_item
-  type: (identifier) @type)
-
-(cast_expression
-  type: (identifier) @type)
-
-(struct_literal
-  type: (identifier) @type)
-
-(enum_definition
-  base_type: (identifier) @type)
-
-(type_array_expression
-  element: (identifier) @type)
-
-(using_member
-  type: (identifier) @type)
-
-(procedure_literal
-  parameters: (parenthesized_list type: (identifier) @type))
-
-(procedure_type
-  parameters: (parenthesized_list type: (identifier) @type))
-
-; Builtin types are ordinary names in Jai, so they are matched by text.
 ((identifier) @type.builtin
   (#any-of? @type.builtin
-    "bool"
-    "int"
-    "float"
-    "float32"
-    "float64"
-    "s8"
-    "s16"
-    "s32"
-    "s64"
-    "u8"
-    "u16"
-    "u32"
-    "u64"
-    "string"
-    "Type"
-    "Any"
-    "void"))
+    "int" "s8" "s16" "s32" "s64" "u8" "u16" "u32" "u64"
+    "float" "float32" "float64" "bool" "string" "void"
+    "Any" "Type" "Code" "Scope"))
 
-; ------------------------------------------------------------------- functions
+(declaration
+  name: (identifier) @function.definition
+  value: (value_list (procedure)))
 
-(postfix_expression
-  function: (identifier) @function.call
-  arguments: (parenthesized_list))
+(declaration
+  name: (identifier) @function.definition
+  value: (value_list (inline_expression (procedure))))
 
-(postfix_expression
-  function: (postfix_expression member: (identifier) @function.method)
-  arguments: (parenthesized_list))
+(declaration
+  name: (identifier) @type.definition
+  value: (value_list (struct_type)))
 
-; ------------------------------------------------------------------- variables
+(declaration
+  name: (identifier) @type.definition
+  value: (value_list (enum_type)))
 
-; A declaration introduces a name. `@variable.definition` is the capture a theme
-; can style differently from a plain use of the same name.
+(declaration
+  name: (identifier) @type.definition
+  value: (value_list (type_directive)))
+
+(declaration
+  name: (operator_name) @function.definition)
+
+(call_expression
+  function: (identifier) @function.call)
+
+(call_expression
+  function: (member_expression
+    member: (identifier) @function.method))
+
 (declaration
   name: (identifier) @variable.definition)
 
-(operator_declaration
-  operator: (operator_symbol) @operator)
-
-(multi_assignment
-  name: (identifier) @variable)
-
 (for_statement
-  iterator: (identifier) @variable.definition)
-
-(for_statement
-  index: (identifier) @variable.definition)
+  name: (identifier) @variable.definition)
 
 (for_statement
   expansion: (identifier) @variable.definition)
 
-; A constant is a binding with `::`, whatever its spelling: `KB :: 1000` and
-; `Numbers :: Type.[s8, u8]` are constants, `x := 5` is not. Capitalization is
-; only a habit, so `KiB` counts the same as `KB`.
+(while_statement
+  name: (identifier) @variable.definition)
+
 (declaration
   name: (identifier) @constant
-  operator: "::")
+  "::")
 
-; A typed constant writes its value after a second colon: `n : int : 5`.
-(declaration
-  name: (identifier) @constant
-  type: (_)
-  operator: ":")
-
-; A declaration whose value needs a block is a constant too, except the values
-; that define a type or a procedure under that name.
-(block_declaration
-  name: (identifier) @constant
-  operator: "::"
-  value: [
-    (heredoc)
-    (ifx_expression)
-    (run_statement)
-  ])
-
-; A `::` binding that defines a type or a procedure keeps its own capture.
-; Last of all the name rules, so it also overrides the constant rule for the
-; statement-prototype form `f :: (n: int) -> int;`, which is a declaration.
-[(declaration
-  name: (identifier) @type.definition
-  value: [(struct_definition) (enum_definition)])
- (block_declaration
-  name: (identifier) @type.definition
-  value: [(struct_definition) (enum_definition)])]
-
-[(declaration
-  name: (identifier) @function.definition
-  value: [(procedure_literal) (procedure_prototype)])
- (block_declaration
-  name: (identifier) @function.definition
-  value: [(procedure_literal) (procedure_prototype)])]
-
-; Placed last so it wins for plain uses of a capitals name.
 ((identifier) @constant
   (#match? @constant "^_*[A-Z][A-Z0-9_]*$"))
 
-(procedure_literal
-  parameters: (parenthesized_list name: (identifier) @variable.parameter))
+(lambda_expression
+  parameters: (identifier) @variable.parameter)
 
-(procedure_type
-  parameters: (parenthesized_list name: (identifier) @variable.parameter))
+(named_return name: (identifier) @variable.parameter)
+(parameter name: (identifier) @variable.parameter)
 
-; A field in a struct body is a member, not a local.
-(field_block
+(struct_body
   (declaration name: (identifier) @property))
 
-; ---------------------------------------------------------------------- fields
+(member_expression member: (identifier) @property)
+(named_argument name: (identifier) @property)
+(named_literal_field name: (identifier) @property)
+(named_value name: (identifier) @property)
 
-(postfix_expression
-  member: (identifier) @property)
+(unary_dot member: (identifier) @constant)
 
-(struct_literal_member
-  field: (identifier) @property)
+(enum_body
+  (declaration name: (identifier) @constant))
 
-(enum_shorthand
-  name: (identifier) @constant)
+(enum_body
+  (expression_statement (identifier) @constant))
 
-; ------------------------------------------------------------------- operators
+(backtick_identifier) @variable.special
 
-; Binding operators. `::` and `:=` declare a name, `:` binds a type to it, and
-; the `=` of `x: T = v` initialises it. They are one construct, so they share
-; one capture. Same for the `x : = v` form.
+((identifier) @variable.special
+  (#any-of? @variable.special "it" "it_index" "context" "temp"))
+
+(modifier name: (identifier) @keyword.modifier)
+
+(break_statement label: (identifier) @label)
+(continue_statement label: (identifier) @label)
+
+(asm_body) @embedded
+
 [
   "::"
   ":="
@@ -394,13 +307,8 @@
   "$$"
 ] @operator
 
-; `*` that marks a pointer type is not multiplication. This is the capture
-; nvim-treesitter uses for pointer declarators in C. It must stay after the
-; operator list so it wins for the star inside `pointer_expression`.
-(pointer_expression
+(pointer_type
   "*" @punctuation.special)
-
-; ------------------------------------------------------------------ punctuation
 
 [
   "("
@@ -415,11 +323,7 @@
   "."
   ","
   ";"
-  "`"
-  "@"
   ",,"
 ] @punctuation.delimiter
-
-; ----------------------------------------------------------------------- errors
 
 (ERROR) @error

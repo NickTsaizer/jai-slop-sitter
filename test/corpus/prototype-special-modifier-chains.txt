@@ -9,11 +9,11 @@ do_something_simple :: () #no_context #elsewhere Helper;
 (source_file
   (declaration
     (identifier)
-    (procedure_prototype
-      (parenthesized_list)
-      (procedure_modifier)
-      (elsewhere_modifier
-        (identifier)))))
+    (value_list
+      (procedure
+        (parameter_list)
+        (elsewhere_directive
+          (identifier))))))
 
 ==================
 Compiler prototype with caller location
@@ -26,15 +26,19 @@ add_build_file :: (filename: string, w: Workspace, loc := #caller_location) #com
 (source_file
   (declaration
     (identifier)
-    (procedure_prototype
-      (parenthesized_list
-        (identifier)
-        (identifier)
-        (identifier)
-        (identifier)
-        (identifier)
-        (caller_location_directive))
-      (compiler_modifier))))
+    (value_list
+      (procedure
+        (parameter_list
+          (parameter
+            (identifier)
+            (identifier))
+          (parameter
+            (identifier)
+            (identifier))
+          (parameter
+            (identifier)
+            (directive_expression)))
+        (compiler_directive)))))
 
 ==================
 Compiler prototype with external name and deprecation
@@ -47,14 +51,18 @@ add_build_string :: (data: string, w: Workspace, loc := #caller_location) #compi
 (source_file
   (declaration
     (identifier)
-    (procedure_prototype
-      (parenthesized_list
-        (identifier)
-        (identifier)
-        (identifier)
-        (identifier)
-        (identifier)
-        (caller_location_directive))
-      (compiler_modifier
-        (string)
-        (string)))))
+    (value_list
+      (procedure
+        (parameter_list
+          (parameter
+            (identifier)
+            (identifier))
+          (parameter
+            (identifier)
+            (identifier))
+          (parameter
+            (identifier)
+            (directive_expression)))
+        (compiler_directive
+          (string_literal)
+          (string_literal))))))

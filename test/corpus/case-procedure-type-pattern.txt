@@ -11,31 +11,36 @@ f :: (b: bool) {
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     (identifier)
-    (procedure_literal
-      (parenthesized_list
-        (identifier)
-        (identifier))
-      (block
-        (if_statement
-          (identifier)
-          (case_block
+    (value_list
+      (procedure
+        (parameter_list
+          (parameter
+            (identifier)
+            (identifier)))
+        (block
+          (if_case_statement
+            (identifier)
             (case_clause
-              (type_array_expression
+              (array_type
                 (number)
-                (pointer_expression
-                  (procedure_type
-                    (parenthesized_list
-                      (pointer_expression
-                        (pointer_expression
-                          (identifier)))
-                      (type_array_expression
-                        (number)
-                        (type_array_expression
+                (pointer_type
+                  (procedure
+                    (parameter_list
+                      (parameter
+                        (pointer_type
+                          (pointer_type
+                            (identifier))))
+                      (parameter
+                        (array_type
                           (number)
-                          (identifier))))
-                    (return_type
-                      (parenthesized_list
-                        (type_array_expression
-                          (identifier))))))))))))))
+                          (array_type
+                            (number)
+                            (identifier)))))
+                    (return_list
+                      (procedure
+                        (parameter_list
+                          (parameter
+                            (array_type
+                              (context_type))))))))))))))))

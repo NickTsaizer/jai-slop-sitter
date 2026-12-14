@@ -11,22 +11,25 @@ procedure literal as a list default
 ---
 
 (source_file
-  (module_parameters_statement
-    (parenthesized_list
-      name: (identifier)
-      default: (boolean)
-      name: (identifier)
-      default: (procedure_literal
-        parameters: (parenthesized_list)
-        returns: (procedure_return_type
-          (procedure_return_item
-            value: (pointer_expression
-              type: (identifier))))
-        body: (block
-          (return_statement
-            value: (null_literal))))
-      name: (identifier)
-      default: (boolean))))
+  (module_parameters_directive
+    (parameter_list
+      (parameter
+        name: (identifier)
+        default: (boolean))
+      (parameter
+        name: (identifier)
+        default: (procedure
+          parameters: (parameter_list)
+          result: (return_list
+            type: (pointer_type
+              (identifier)))
+          body: (block
+            (return_statement
+              value: (return_value_list
+                (null))))))
+      (parameter
+        name: (identifier)
+        default: (boolean)))))
 
 ==================
 procedure literal as a struct literal member
@@ -46,35 +49,36 @@ p :: Entity_Procs.{
 (source_file
   (declaration
     name: (identifier)
-    value: (struct_literal
-      type: (identifier)
-      (struct_literal_members
-        (struct_literal_member
-          field: (identifier)
-          value: (procedure_literal
-            parameters: (parenthesized_list
-              name: (identifier)
-              type: (varargs_expression
-                value: (identifier)))
-            returns: (procedure_return_type
-              (procedure_return_item
-                value: (identifier)))
-            body: (block
-              (return_statement
-                value: (number)))))
-        (struct_literal_member
-          field: (identifier)
-          value: (procedure_literal
-            parameters: (parenthesized_list
-              name: (identifier)
+    value: (value_list
+      (struct_literal
+        type: (identifier)
+        (named_literal_field
+          name: (identifier)
+          value: (procedure
+            parameters: (parameter_list
+              (parameter
+                name: (identifier)
+                type: (identifier)))
+            result: (return_list
               type: (identifier))
-            returns: (procedure_return_type
-              (procedure_return_item
-                value: (pointer_expression
-                  type: (identifier))))
             body: (block
               (return_statement
-                value: (null_literal)))))))))
+                value: (return_value_list
+                  (number))))))
+        (named_literal_field
+          name: (identifier)
+          value: (procedure
+            parameters: (parameter_list
+              (parameter
+                name: (identifier)
+                type: (identifier)))
+            result: (return_list
+              type: (pointer_type
+                (identifier)))
+            body: (block
+              (return_statement
+                value: (return_value_list
+                  (null))))))))))
 
 ==================
 procedure literal default in a call
@@ -87,23 +91,26 @@ f :: () {
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     name: (identifier)
-    value: (procedure_literal
-      parameters: (parenthesized_list)
-      body: (block
-        (expression_statement
-          (postfix_expression
-            function: (identifier)
-            arguments: (parenthesized_list
-              name: (identifier)
-              default: (procedure_literal
-                parameters: (parenthesized_list
+    value: (value_list
+      (procedure
+        parameters: (parameter_list)
+        body: (block
+          (expression_statement
+            (call_expression
+              function: (identifier)
+              arguments: (argument_list
+                (named_argument
                   name: (identifier)
-                  type: (identifier))
-                returns: (procedure_return_type
-                  (procedure_return_item
-                    value: (identifier)))
-                body: (block
-                  (return_statement
-                    value: (identifier)))))))))))
+                  value: (procedure
+                    parameters: (parameter_list
+                      (parameter
+                        name: (identifier)
+                        type: (identifier)))
+                    result: (return_list
+                      type: (identifier))
+                    body: (block
+                      (return_statement
+                        value: (return_value_list
+                          (identifier))))))))))))))

@@ -14,37 +14,41 @@ SAMPLE :: Op.[
 (source_file
   (declaration
     name: (identifier)
-    value: (type_directive
-      parameters: (parenthesized_list
-        value: (identifier))
-      returns: (procedure_return_type
-        (procedure_return_item
-          value: (identifier)))))
+    value: (value_list
+      (type_directive
+        (procedure
+          parameters: (parameter_list
+            (parameter
+              type: (identifier)))
+          result: (return_list
+            type: (identifier))))))
   (declaration
     name: (identifier)
-    value: (array_literal
-      type: (literal_type_identifier)
-      (array_literal_members
-        (procedure_literal
-          parameters: (parenthesized_list
-            name: (identifier)
+    value: (value_list
+      (array_literal
+        type: (identifier)
+        (procedure
+          parameters: (parameter_list
+            (parameter
+              name: (identifier)
+              type: (identifier)))
+          result: (return_list
             type: (identifier))
-          returns: (procedure_return_type
-            (procedure_return_item
-              value: (identifier)))
           body: (block
             (return_statement
-              value: (number))))
-        (procedure_literal
-          parameters: (parenthesized_list
-            name: (identifier)
+              value: (return_value_list
+                (number)))))
+        (procedure
+          parameters: (parameter_list
+            (parameter
+              name: (identifier)
+              type: (identifier)))
+          result: (return_list
             type: (identifier))
-          returns: (procedure_return_type
-            (procedure_return_item
-              value: (identifier)))
           body: (block
             (return_statement
-              value: (number))))))))
+              value: (return_value_list
+                (number)))))))))
 
 ==================
 a using statement may bring one indexed element into scope
@@ -60,23 +64,26 @@ f :: () {
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     name: (identifier)
-    value: (procedure_literal
-      parameters: (parenthesized_list)
-      body: (block
-        (for_statement
-          iterator: (identifier)
-          iterable: (identifier)
-          body: (block
-            (using_namespace_statement
-              namespace: (postfix_expression
-                object: (identifier)
-                index: (identifier)))
-            (assignment
-              left: (postfix_expression
-                object: (postfix_expression
+    value: (value_list
+      (procedure
+        parameters: (parameter_list)
+        body: (block
+          (for_statement
+            name: (identifier)
+            iterable: (identifier)
+            body: (block
+              (using_statement
+                (using_clause)
+                target: (index_expression
                   object: (identifier)
+                  index: (identifier)))
+              (assignment_statement
+                (index_expression
+                  object: (index_expression
+                    object: (identifier)
+                    index: (identifier))
                   index: (identifier))
-                index: (identifier))
-              right: (identifier))))))))
+                right: (value_list
+                  (identifier))))))))))

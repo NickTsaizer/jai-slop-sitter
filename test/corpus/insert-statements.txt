@@ -12,20 +12,22 @@ f :: () {
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     name: (identifier)
-    value: (procedure_literal
-      parameters: (parenthesized_list)
-      body: (block
-        (insert_block_statement
-          returns: (procedure_return_type
-            (procedure_return_item
-              value: (identifier)))
-          body: (block
-            (return_statement
-              value: (string))))
-        (return_statement
-          value: (number))))))
+    value: (value_list
+      (procedure
+        parameters: (parameter_list)
+        body: (block
+          (expression_statement
+            (insert_expression
+              (identifier)
+              (block
+                (return_statement
+                  value: (return_value_list
+                    (string_literal))))))
+          (return_statement
+            value: (return_value_list
+              (number))))))))
 
 ==================
 insert block with semicolon
@@ -40,18 +42,19 @@ f :: () {
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     name: (identifier)
-    value: (procedure_literal
-      parameters: (parenthesized_list)
-      body: (block
-        (insert_block_statement
-          returns: (procedure_return_type
-            (procedure_return_item
-              value: (identifier)))
-          body: (block
-            (return_statement
-              value: (string))))))))
+    value: (value_list
+      (procedure
+        parameters: (parameter_list)
+        body: (block
+          (expression_statement
+            (insert_expression
+              (identifier)
+              (block
+                (return_statement
+                  value: (return_value_list
+                    (string_literal)))))))))))
 
 ==================
 insert block as expression
@@ -66,20 +69,21 @@ f :: () {
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     name: (identifier)
-    value: (procedure_literal
-      parameters: (parenthesized_list)
-      body: (block
-        (declaration
-          name: (identifier)
-          value: (insert_statement
-            returns: (procedure_return_type
-              (procedure_return_item
-                value: (identifier)))
-            value: (block
-              (return_statement
-                value: (string)))))))))
+    value: (value_list
+      (procedure
+        parameters: (parameter_list)
+        body: (block
+          (declaration
+            name: (identifier)
+            value: (value_list
+              (insert_expression
+                (identifier)
+                (block
+                  (return_statement
+                    value: (return_value_list
+                      (string_literal))))))))))))
 
 ==================
 insert block in struct body
@@ -95,19 +99,20 @@ T :: struct {
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     name: (identifier)
-    value: (struct_definition
-      (field_block
-        (assert_statement
-          condition: (binary_expression
-            left: (number)
-            right: (number))
-          message: (string))
-        (insert_statement
-          returns: (procedure_return_type
-            (procedure_return_item
-              value: (identifier)))
-          value: (block
-            (return_statement
-              value: (string))))))))
+    value: (value_list
+      (struct_type
+        body: (struct_body
+          (assert_directive
+            (binary_expression
+              left: (number)
+              right: (number))
+            message: (string_literal))
+          (expression_statement
+            (insert_expression
+              (identifier)
+              (block
+                (return_statement
+                  value: (return_value_list
+                    (string_literal)))))))))))

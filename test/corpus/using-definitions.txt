@@ -13,25 +13,28 @@ f :: () {
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     name: (identifier)
-    value: (procedure_literal
-      parameters: (parenthesized_list)
-      body: (block
-        (using_block_statement
-          (enum_definition
-            base_type: (identifier)
-            (field_block
-              (declaration
-                name: (identifier)
-                value: (number))
-              (bare_declaration
-                name: (identifier)))))
-        (expression_statement
-          (postfix_expression
-            function: (identifier)
-            arguments: (parenthesized_list
-              value: (string))))))))
+    value: (value_list
+      (procedure
+        parameters: (parameter_list)
+        body: (block
+          (using_statement
+            (using_clause)
+            target: (enum_type
+              backing_type: (identifier)
+              body: (enum_body
+                (declaration
+                  name: (identifier)
+                  value: (value_list
+                    (number)))
+                (expression_statement
+                  (identifier)))))
+          (expression_statement
+            (call_expression
+              function: (identifier)
+              arguments: (argument_list
+                (string_literal)))))))))
 
 ==================
 using statement with a named union
@@ -48,24 +51,27 @@ f :: () {
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     name: (identifier)
-    value: (procedure_literal
-      parameters: (parenthesized_list)
-      body: (block
-        (using_block_statement
-          name: (declaration_identifier)
-          value: (struct_definition
-            (field_block
-              (declaration
-                name: (identifier)
-                type: (identifier))
-              (declaration
-                name: (identifier)
-                type: (identifier)))))
-        (assignment
-          left: (identifier)
-          right: (identifier))))))
+    value: (value_list
+      (procedure
+        parameters: (parameter_list)
+        body: (block
+          (declaration
+            (using_clause)
+            name: (identifier)
+            type: (struct_type
+              body: (struct_body
+                (declaration
+                  name: (identifier)
+                  type: (identifier))
+                (declaration
+                  name: (identifier)
+                  type: (identifier)))))
+          (assignment_statement
+            (identifier)
+            right: (value_list
+              (identifier))))))))
 
 ==================
 quoted note name
@@ -79,20 +85,21 @@ T :: struct {
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     name: (identifier)
-    value: (struct_definition
-      (field_block
-        (declaration
-          name: (identifier)
-          value: (string))
-        (note
-          name: (string))
-        (declaration
-          name: (identifier)
-          value: (string))
-        (note
-          name: (string))))))
+    value: (value_list
+      (struct_type
+        body: (struct_body
+          (declaration
+            name: (identifier)
+            value: (value_list
+              (string_literal)))
+          (note)
+          (declaration
+            name: (identifier)
+            value: (value_list
+              (string_literal)))
+          (note))))))
 
 ==================
 typed constant without a type
@@ -106,10 +113,12 @@ INVALID_WINDOW : Window_Type : 0;
 (source_file
   (declaration
     name: (identifier)
-    value: (postfix_expression
-      object: (identifier)
-      member: (identifier)))
+    value: (value_list
+      (member_expression
+        object: (identifier)
+        member: (identifier))))
   (declaration
     name: (identifier)
     type: (identifier)
-    value: (number)))
+    value: (value_list
+      (number))))

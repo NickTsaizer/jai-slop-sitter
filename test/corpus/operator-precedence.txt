@@ -13,46 +13,52 @@ f :: (x: u8) -> u32 {
 --------------------------------------------------------------------------------
 
 (source_file
-  (block_declaration
+  (declaration
     name: (identifier)
-    value: (procedure_literal
-      parameters: (parenthesized_list
-        name: (identifier)
-        type: (identifier))
-      returns: (procedure_return_type
-        (procedure_return_item
-          value: (identifier)))
-      body: (block
-        (declaration
-          name: (identifier)
-          value: (cast_expression
-            type: (identifier)
-            value: (binary_expression
-              left: (identifier)
-              right: (number))))
-        (declaration
-          name: (identifier)
-          value: (binary_expression
-            left: (cast_expression
-              type: (identifier)
-              value: (identifier))
-            right: (number)))
-        (declaration
-          name: (identifier)
-          value: (binary_expression
-            left: (cast_expression
-              type: (identifier)
-              value: (identifier))
-            right: (number)))
-        (declaration
-          name: (identifier)
-          value: (binary_expression
-            left: (cast_expression
-              type: (identifier)
-              value: (identifier))
-            right: (number)))
-        (return_statement
-          value: (identifier))))))
+    value: (value_list
+      (procedure
+        parameters: (parameter_list
+          (parameter
+            name: (identifier)
+            type: (identifier)))
+        result: (return_list
+          type: (identifier))
+        body: (block
+          (declaration
+            name: (identifier)
+            value: (value_list
+              (binary_expression
+                left: (cast_expression
+                  type: (identifier)
+                  operand: (identifier))
+                right: (number))))
+          (declaration
+            name: (identifier)
+            value: (value_list
+              (binary_expression
+                left: (cast_expression
+                  type: (identifier)
+                  operand: (identifier))
+                right: (number))))
+          (declaration
+            name: (identifier)
+            value: (value_list
+              (binary_expression
+                left: (cast_expression
+                  type: (identifier)
+                  operand: (identifier))
+                right: (number))))
+          (declaration
+            name: (identifier)
+            value: (value_list
+              (binary_expression
+                left: (cast_expression
+                  type: (identifier)
+                  operand: (identifier))
+                right: (number))))
+          (return_statement
+            value: (return_value_list
+              (identifier))))))))
 
 ================================================================================
 Shift binds tighter than additive and multiplicative
@@ -68,34 +74,38 @@ f :: () -> int {
 --------------------------------------------------------------------------------
 
 (source_file
-  (block_declaration
+  (declaration
     name: (identifier)
-    value: (procedure_literal
-      parameters: (parenthesized_list)
-      returns: (procedure_return_type
-        (procedure_return_item
-          value: (identifier)))
-      body: (block
-        (declaration
-          name: (identifier)
-          value: (binary_expression
-            left: (number)
-            right: (binary_expression
-              left: (number)
-              right: (number))))
-        (declaration
-          name: (identifier)
-          value: (binary_expression
-            left: (number)
-            right: (binary_expression
-              left: (number)
-              right: (number))))
-        (declaration
-          name: (identifier)
-          value: (binary_expression
-            left: (binary_expression
-              left: (number)
-              right: (number))
-            right: (number)))
-        (return_statement
-          value: (identifier))))))
+    value: (value_list
+      (procedure
+        parameters: (parameter_list)
+        result: (return_list
+          type: (identifier))
+        body: (block
+          (declaration
+            name: (identifier)
+            value: (value_list
+              (binary_expression
+                left: (number)
+                right: (binary_expression
+                  left: (number)
+                  right: (number)))))
+          (declaration
+            name: (identifier)
+            value: (value_list
+              (binary_expression
+                left: (number)
+                right: (binary_expression
+                  left: (number)
+                  right: (number)))))
+          (declaration
+            name: (identifier)
+            value: (value_list
+              (binary_expression
+                left: (binary_expression
+                  left: (number)
+                  right: (number))
+                right: (number))))
+          (return_statement
+            value: (return_value_list
+              (identifier))))))))

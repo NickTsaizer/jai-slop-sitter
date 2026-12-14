@@ -8,13 +8,13 @@ tagged :: () {
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     (identifier)
-    (procedure_literal
-      (parenthesized_list)
-      (block))
-    (note
-      (identifier))))
+    (value_list
+      (procedure
+        (parameter_list)
+        (block))))
+  (note))
 
 ==================
 note with a value
@@ -25,17 +25,17 @@ sys_begin :: () { begin_seen += 1; } @run_on:begin
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     (identifier)
-    (procedure_literal
-      (parenthesized_list)
-      (block
-        (assignment
-          (identifier)
-          (number))))
-    (note
-      (identifier)
-      (identifier))))
+    (value_list
+      (procedure
+        (parameter_list)
+        (block
+          (assignment_statement
+            (identifier)
+            (value_list
+              (number)))))))
+  (note))
 
 ==================
 note value with arguments
@@ -47,18 +47,16 @@ on_created :: (e: Entity) {
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     (identifier)
-    (procedure_literal
-      (parenthesized_list
-        (identifier)
-        (identifier))
-      (block))
-    (note
-      (identifier)
-      (identifier)
-      (parenthesized_list
-        (identifier)))))
+    (value_list
+      (procedure
+        (parameter_list
+          (parameter
+            (identifier)
+            (identifier)))
+        (block))))
+  (note))
 
 ==================
 note with dotted and numeric values
@@ -69,18 +67,14 @@ first :: () { } @after:Group_Order.second @batch_size:4
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     (identifier)
-    (procedure_literal
-      (parenthesized_list)
-      (block))
-    (note
-      (identifier)
-      (identifier)
-      (identifier))
-    (note
-      (identifier)
-      (number))))
+    (value_list
+      (procedure
+        (parameter_list)
+        (block))))
+  (note)
+  (note))
 
 ==================
 note before a declaration
@@ -93,14 +87,11 @@ main :: () {
 ---
 
 (source_file
-  (block_declaration
-    (note
-      (identifier)
-      (identifier))
-    (note
-      (identifier)
-      (identifier))
+  (note)
+  (note)
+  (declaration
     (identifier)
-    (procedure_literal
-      (parenthesized_list)
-      (block))))
+    (value_list
+      (procedure
+        (parameter_list)
+        (block)))))

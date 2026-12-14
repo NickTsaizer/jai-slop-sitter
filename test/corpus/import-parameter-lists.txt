@@ -8,14 +8,18 @@ an import may carry two parameter lists
 ---
 
 (source_file
-  (import_statement
-    module: (string)
-    (parenthesized_list)
-    (parenthesized_list
-      name: (identifier)
-      default: (boolean)))
-  (import_statement
-    module: (string)
-    (parenthesized_list
-      name: (identifier)
-      default: (boolean))))
+  (expression_statement
+    (import_expression
+      name: (string_literal)
+      (argument_list)
+      (argument_list
+        (named_argument
+          name: (identifier)
+          value: (boolean)))))
+  (expression_statement
+    (import_expression
+      name: (string_literal)
+      (argument_list
+        (named_argument
+          name: (identifier)
+          value: (boolean))))))

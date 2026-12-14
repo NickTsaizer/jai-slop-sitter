@@ -9,20 +9,21 @@ create_map :: (this: *Surface, power: float) -> Surface #cpp_method #cpp_return_
 (source_file
   (declaration
     name: (identifier)
-    value: (procedure_prototype
-      parameters: (parenthesized_list
-        name: (identifier)
-        type: (pointer_expression
+    value: (value_list
+      (procedure
+        parameters: (parameter_list
+          (parameter
+            name: (identifier)
+            type: (pointer_type
+              (identifier)))
+          (parameter
+            name: (identifier)
+            type: (identifier)))
+        result: (return_list
           type: (identifier))
-        name: (identifier)
-        type: (identifier))
-      returns: (procedure_return_type
-        (procedure_return_item
-          value: (identifier)))
-      (procedure_prototype_cpp_modifier_pair)
-      modifier: (foreign_modifier
-        library: (identifier)
-        foreign_name: (string)))))
+        (foreign_directive
+          library: (identifier)
+          link_name: (string_literal))))))
 
 ==================
 foreign prototype with one modifier
@@ -35,17 +36,18 @@ create_map :: (this: *Surface) -> Surface #cpp_method #foreign libnvtt "symbol";
 (source_file
   (declaration
     name: (identifier)
-    value: (procedure_prototype
-      parameters: (parenthesized_list
-        name: (identifier)
-        type: (pointer_expression
-          type: (identifier)))
-      returns: (procedure_return_type
-        (procedure_return_item
-          value: (identifier)))
-      modifier: (foreign_modifier
-        library: (identifier)
-        foreign_name: (string)))))
+    value: (value_list
+      (procedure
+        parameters: (parameter_list
+          (parameter
+            name: (identifier)
+            type: (pointer_type
+              (identifier))))
+        result: (return_list
+          type: (identifier))
+        (foreign_directive
+          library: (identifier)
+          link_name: (string_literal))))))
 
 ==================
 procedure literal with two C++ modifiers
@@ -58,17 +60,19 @@ create_map :: (this: *Surface) -> Surface #cpp_method #cpp_return_type_is_non_po
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     name: (identifier)
-    value: (procedure_literal
-      parameters: (parenthesized_list
-        name: (identifier)
-        type: (pointer_expression
-          type: (identifier)))
-      returns: (procedure_return_type
-        (procedure_return_item
-          value: (identifier)))
-      body: (block
-        (return_statement
-          value: (postfix_expression
-            object: (identifier)))))))
+    value: (value_list
+      (procedure
+        parameters: (parameter_list
+          (parameter
+            name: (identifier)
+            type: (pointer_type
+              (identifier))))
+        result: (return_list
+          type: (identifier))
+        body: (block
+          (return_statement
+            value: (return_value_list
+              (pointer_dereference
+                object: (identifier)))))))))

@@ -7,25 +7,29 @@ f :: (e_state: *$EST/World.Entity_State, arch: $AT/Archetype, sorted: [] *$T/Col
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     name: (identifier)
-    value: (procedure_literal
-      parameters: (parenthesized_list
-        name: (identifier)
-        type: (pointer_expression
-          type: (polymorph_variable
-            name: (identifier)))
-        constraint: (postfix_expression
-          object: (identifier)
-          member: (identifier))
-        name: (identifier)
-        type: (polymorph_variable
-          name: (identifier))
-        constraint: (identifier)
-        name: (identifier)
-        type: (type_array_expression
-          element: (pointer_expression
-            type: (polymorph_variable
-              name: (identifier))))
-        constraint: (identifier))
-      body: (block))))
+    value: (value_list
+      (procedure
+        parameters: (parameter_list
+          (parameter
+            name: (identifier)
+            type: (pointer_type
+              (polymorphic_type
+                name: (identifier)
+                constraint: (member_type
+                  (identifier)
+                  member: (identifier)))))
+          (parameter
+            name: (identifier)
+            type: (polymorphic_type
+              name: (identifier)
+              constraint: (identifier)))
+          (parameter
+            name: (identifier)
+            type: (array_type
+              element: (pointer_type
+                (polymorphic_type
+                  name: (identifier)
+                  constraint: (identifier))))))
+        body: (block)))))

@@ -9,23 +9,25 @@ egl_create_context :: (wanted_msaa: s32 = 0) -> EGL_Info, chosen_msaa: s32 {
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     (identifier)
-    (procedure_literal
-      (parenthesized_list
-        (identifier)
-        (identifier)
-        (number))
-      (procedure_return_type
-        (procedure_return_item
-          (identifier))
-        (procedure_return_item
+    (value_list
+      (procedure
+        (parameter_list
+          (parameter
+            (identifier)
+            (identifier)
+            (number)))
+        (return_list
           (identifier)
-          (identifier)))
-      (block
-        (return_statement
-          (struct_literal)
-          (boolean))))))
+          (named_return
+            (identifier)
+            (identifier)))
+        (block
+          (return_statement
+            (return_value_list
+              (struct_literal)
+              (boolean))))))))
 
 ==================
 return list with three types
@@ -38,22 +40,21 @@ split :: () -> bool, string, int {
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     (identifier)
-    (procedure_literal
-      (parenthesized_list)
-      (procedure_return_type
-        (procedure_return_item
+    (value_list
+      (procedure
+        (parameter_list)
+        (return_list
+          (identifier)
+          (identifier)
           (identifier))
-        (procedure_return_item
-          (identifier))
-        (procedure_return_item
-          (identifier)))
-      (block
-        (return_statement
-          (boolean)
-          (string)
-          (number))))))
+        (block
+          (return_statement
+            (return_value_list
+              (boolean)
+              (string_literal)
+              (number))))))))
 
 ==================
 return list with all names
@@ -66,21 +67,23 @@ describe :: () -> error: string, description: string {
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     (identifier)
-    (procedure_literal
-      (parenthesized_list)
-      (procedure_return_type
-        (procedure_return_item
-          (identifier)
-          (identifier))
-        (procedure_return_item
-          (identifier)
-          (identifier)))
-      (block
-        (return_statement
-          (string)
-          (string))))))
+    (value_list
+      (procedure
+        (parameter_list)
+        (return_list
+          (named_return
+            (identifier)
+            (identifier))
+          (named_return
+            (identifier)
+            (identifier)))
+        (block
+          (return_statement
+            (return_value_list
+              (string_literal)
+              (string_literal))))))))
 
 ==================
 return list with pointer and array types
@@ -93,25 +96,24 @@ shape :: () -> *void, [4] u8, int {
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     (identifier)
-    (procedure_literal
-      (parenthesized_list)
-      (procedure_return_type
-        (procedure_return_item
-          (pointer_expression
-            (identifier)))
-        (procedure_return_item
-          (type_array_expression
+    (value_list
+      (procedure
+        (parameter_list)
+        (return_list
+          (pointer_type
+            (identifier))
+          (array_type
             (number)
-            (identifier)))
-        (procedure_return_item
-          (identifier)))
-      (block
-        (return_statement
-          (null_literal)
-          (struct_literal)
-          (number))))))
+            (identifier))
+          (identifier))
+        (block
+          (return_statement
+            (return_value_list
+              (null)
+              (struct_literal)
+              (number))))))))
 
 ==================
 empty tuple return
@@ -123,14 +125,15 @@ nothing :: () -> () {
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     (identifier)
-    (procedure_literal
-      (parenthesized_list)
-      (procedure_return_type
-        (procedure_return_item
-          (parenthesized_list)))
-      (block))))
+    (value_list
+      (procedure
+        (parameter_list)
+        (return_list
+          (procedure
+            (parameter_list)
+            (block)))))))
 
 ==================
 named tuple return in literal and prototype
@@ -145,32 +148,39 @@ declare :: () -> (int, int) #foreign libc;
 ---
 
 (source_file
-  (block_declaration
-    (identifier)
-    (procedure_literal
-      (parenthesized_list)
-      (procedure_return_type
-        (procedure_return_item
-          (parenthesized_list
-            (identifier)
-            (identifier)
-            (identifier)
-            (identifier))))
-      (block
-        (return_statement
-          (number)
-          (number)))))
   (declaration
     (identifier)
-    (procedure_prototype
-      (parenthesized_list)
-      (procedure_return_type
-        (procedure_return_item
-          (parenthesized_list
-            (identifier)
-            (identifier))))
-      (foreign_modifier
-        (identifier)))))
+    (value_list
+      (procedure
+        (parameter_list)
+        (return_list
+          (procedure
+            (parameter_list
+              (parameter
+                (identifier)
+                (identifier))
+              (parameter
+                (identifier)
+                (identifier)))
+            (block
+              (return_statement
+                (return_value_list
+                  (number)
+                  (number)))))))))
+  (declaration
+    (identifier)
+    (value_list
+      (procedure
+        (parameter_list)
+        (return_list
+          (procedure
+            (parameter_list
+              (parameter
+                (identifier))
+              (parameter
+                (identifier)))
+            (foreign_directive
+              (identifier))))))))
 
 ==================
 return shorthand literal before another value
@@ -184,21 +194,23 @@ pick :: () -> bool {
 ---
 
 (source_file
-  (block_declaration
+  (declaration
     (identifier)
-    (procedure_literal
-      (parenthesized_list)
-      (procedure_return_type
-        (procedure_return_item
-          (identifier)))
-      (block
-        (if_statement
-          (unary_expression
-            (boolean))
+    (value_list
+      (procedure
+        (parameter_list)
+        (return_list
+          (identifier))
+        (block
+          (if_statement
+            (unary_expression
+              (boolean))
+            (return_statement
+              (return_value_list
+                (struct_literal)
+                (boolean))))
           (return_statement
-            (struct_literal)
-            (boolean)))
-        (return_statement
-          (boolean)
-          (string)
-          (string))))))
+            (return_value_list
+              (boolean)
+              (string_literal)
+              (string_literal))))))))
